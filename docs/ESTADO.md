@@ -2,7 +2,7 @@
 
 > **Leer esto primero al empezar cada conversación nueva.** Se actualiza al cerrar cada sesión de trabajo.
 
-**Última actualización:** 04/12/2026 · **Fase actual:** Fase 0 — ADR-0008: ingreso con contraseña y sin MFA, backend en PR #22 y pantallas a continuación; después 0.7 (suite de aislamiento)
+**Última actualización:** 04/12/2026 · **Fase actual:** Fase 0 — ADR-0008: ingreso con contraseña y sin MFA, backend en PR #22 y pantallas en PR #23 (mergear juntos); después 0.7 (suite de aislamiento)
 
 ---
 
@@ -180,5 +180,7 @@ Plan completo de la Fase 0:
   "recordarme" lo hace el navegador; sin MFA (se borran TOTP, `MfaController`, `IngresoPendiente`, `CifradoDeDatos`;
   V8 borra `usuario_mfa`, `codigo_recuperacion` y `rol.mfa`); sesión de 2 h sin uso (máximo 12 h). Reemplaza el MFA
   del ADR-0003/0005 y el ingreso con código del ADR-0006. `RecuperacionClaveIT`.
-  - Pendiente: pantallas de Angular (ingreso con contraseña, "Olvidé mi contraseña", contraseña en la ficha, borrar MFA).
-    Hasta entonces, el frontend de `main` todavía llama a los endpoints viejos del ingreso con código.
+- [x] **ADR-0008: pantallas — PR #23 (frontend, mergear junto con #22):** ingreso con correo + contraseña
+  (`PasoClave`, con `autocomplete` para que el navegador la guarde), "Olvidé mi contraseña" (`PasoOlvide` →
+  `PasoRestablecer`, reenvío con cuenta regresiva) y sección "Tu contraseña" en la ficha por invitación. Se borran
+  las pantallas del MFA y del ingreso con código, y la librería `qrcode` (después del merge: `npm ci`). 37 tests.
