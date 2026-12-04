@@ -2,7 +2,7 @@
 
 > **Leer esto primero al empezar cada conversación nueva.** Se actualiza al cerrar cada sesión de trabajo.
 
-**Última actualización:** 04/12/2026 · **Fase actual:** Fase 0 — ADR-0008: ingreso con contraseña y sin MFA, backend en PR #21 y pantallas a continuación; después 0.7 (suite de aislamiento)
+**Última actualización:** 04/12/2026 · **Fase actual:** Fase 0 — ADR-0008: ingreso con contraseña y sin MFA, backend en PR #22 y pantallas a continuación; después 0.7 (suite de aislamiento)
 
 ---
 
@@ -173,7 +173,7 @@ Plan completo de la Fase 0:
 - DBeaver: conexión "gym-platform DEV (3307)" a `127.0.0.1:3307` (con `allowPublicKeyRetrieval=true`).
 - GitHub: usuario `GuilleAV`.
 - Identidad git del repo: `GuilleAV <GuilleAV@users.noreply.github.com>`.
-- [x] **ADR-0008: ingreso con contraseña, sin MFA — PR #21 (backend):** decisión del dueño tras probar el sistema:
+- [x] **ADR-0008: ingreso con contraseña, sin MFA — PR #22 (backend):** decisión del dueño tras probar el sistema:
   entrar con correo y contraseña, igual para todos; contraseña de 4 a 128 caracteres, sin reglas ni lista de
   prohibidas (Argon2id); el código por correo solo para "Olvidé mi contraseña" (`/api/sesion/clave/olvide` y
   `/restablecer`, que además cierra las sesiones viejas); la persona elige su contraseña al completar la ficha;
