@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -26,26 +26,22 @@ export type EstadoCarga = 'cargando' | 'listo' | 'gimnasio-desconocido';
 /**
  * Resultado de un intento de ingreso. Un "union type": TypeScript obliga a quien lo usa a contemplar
  * todos los casos, y solo el caso 'bloqueado' trae los segundos de espera.
- *
- * 'codigo-mfa' y 'configurar-mfa': la contraseña es correcta pero algún rol del usuario exige MFA
- * (ADR-0005). Todavía NO hay sesión autenticada: falta el segundo paso.
  */
 export type ResultadoIngreso =
-  | { tipo: 'ok' }
-  | { tipo: 'invalido' }
-  | { tipo: 'bloqueado'; segundos: number }
-  | { tipo: 'codigo-mfa' }
-  | { tipo: 'configurar-mfa' };
-
-/** Resultado de enviar un código de MFA (de la app o de recuperación). */
-export type ResultadoMfa =
   { tipo: 'ok' } | { tipo: 'invalido' } | { tipo: 'bloqueado'; segundos: number };
 
-/** Datos para configurar la app de códigos: el QR se dibuja a partir de `uri`. */
-export interface ConfiguracionMfa {
-  secreto: string;
-  uri: string;
-}
+/**
+ * Resultado de "Olvidé mi contraseña" (ADR-0008): 'invalido' = el código no es correcto o venció;
+ * 'clave-invalida' = la contraseña nueva no cumple el largo (el código sigue sirviendo).
+ */
+export type ResultadoRestablecer =
+  | { tipo: 'ok' }
+  | { tipo: 'invalido' }
+  | { tipo: 'clave-invalida'; mensaje: string }
+  | { tipo: 'bloqueado'; segundos: number };
+
+/** Largo mínimo de la contraseña (igual que el backend, ADR-0008). Solo para avisar antes de enviar. */
+export const LARGO_MINIMO_CLAVE = 4;
 
 /**
  * Estado de la sesión del usuario en el gimnasio del dominio.
@@ -71,11 +67,6 @@ export class SesionService {
     (this.usuario()?.roles ?? []).some((rol) => ROLES_DE_PERSONAL.includes(rol)),
   );
   private carga: Promise<void> | null = null;
-  /**
-   * Códigos de recuperación recién generados. Se guardan ANTES de cargar al usuario para que la
-   * pantalla los muestre primero (si no, se vería un instante la bienvenida). Solo viven en memoria.
-   */
-  readonly codigosRecuperacion = signal<string[] | null>(null);
 
   /**
    * Espera a que termine la carga inicial. La usan los guards de rutas: si alguien entra directo a
@@ -119,41 +110,8 @@ export class SesionService {
    * 'bloqueado' si hubo demasiados intentos fallidos (429), con los segundos que indica Retry-After.
    */
   async ingresar(email: string, clave: string): Promise<ResultadoIngreso> {
-    return this.primerFactor('/api/sesion/ingresar', { email, clave });
-  }
-
-  /**
-   * Pide que le manden un código al correo (ADR-0006). Devuelve false solo si el correo es inválido:
-   * el backend responde lo mismo exista o no, así que acá nunca se sabe si está registrado.
-   */
-  async solicitarCodigo(email: string): Promise<boolean> {
     try {
-      await firstValueFrom(this.http.post<unknown>('/api/sesion/codigo/solicitar', { email }));
-      return true;
-    } catch (error) {
-      if (esEstado(error, 400)) {
-        return false;
-      }
-      throw error;
-    }
-  }
-
-  /** Ingresa con el código que llegó por correo. Mismas respuestas que con la contraseña. */
-  async ingresarConCodigo(email: string, codigo: string): Promise<ResultadoIngreso> {
-    return this.primerFactor('/api/sesion/codigo/ingresar', { email, codigo });
-  }
-
-  /**
-   * Contraseña o código por correo: el backend responde igual en los dos casos (ADR-0006 §2).
-   * 204 = adentro; 200 con "paso" = falta el segundo factor; 401/400 = inválido; 429 = bloqueado.
-   */
-  private async primerFactor(url: string, cuerpo: object): Promise<ResultadoIngreso> {
-    let respuesta: HttpResponse<{ paso?: string } | null>;
-    try {
-      // observe: 'response' para ver el código HTTP, no solo el cuerpo.
-      respuesta = await firstValueFrom(
-        this.http.post<{ paso?: string } | null>(url, cuerpo, { observe: 'response' }),
-      );
+      await firstValueFrom(this.http.post<void>('/api/sesion/ingresar', { email, clave }));
     } catch (error) {
       if (esEstado(error, 401) || esEstado(error, 400)) {
         return { tipo: 'invalido' };
@@ -163,60 +121,51 @@ export class SesionService {
       }
       throw error;
     }
-    const paso = respuesta.body?.paso;
-    if (paso === 'CODIGO_MFA') {
-      return { tipo: 'codigo-mfa' };
-    }
-    if (paso === 'CONFIGURAR_MFA') {
-      return { tipo: 'configurar-mfa' };
-    }
     await this.alCompletarIngreso();
     return { tipo: 'ok' };
-  }
-
-  /** Segundo paso: código de 6 dígitos de la app, o un código de recuperación. */
-  async verificarMfa(codigo: string): Promise<ResultadoMfa> {
-    const error = await this.postMfa('/api/sesion/mfa/verificar', { codigo });
-    if (error) {
-      return error;
-    }
-    await this.alCompletarIngreso();
-    return { tipo: 'ok' };
-  }
-
-  /** Primera vez: pide un secreto nuevo para dibujar el QR. null si el ingreso pendiente venció. */
-  async iniciarConfiguracionMfa(): Promise<ConfiguracionMfa | null> {
-    try {
-      return await firstValueFrom(
-        this.http.post<ConfiguracionMfa>('/api/sesion/mfa/configurar', {}),
-      );
-    } catch (error) {
-      if (esEstado(error, 401)) {
-        return null;
-      }
-      throw error;
-    }
   }
 
   /**
-   * Confirma la configuración con el primer código. Si es correcto deja los códigos de recuperación
-   * en {@link codigosRecuperacion}: es la ÚNICA vez que el servidor los muestra.
+   * "Olvidé mi contraseña": pide que le manden un código al correo. Devuelve false solo si el correo
+   * es inválido: el backend responde lo mismo exista o no, así que acá nunca se sabe si está registrado.
    */
-  async confirmarMfa(codigo: string): Promise<ResultadoMfa> {
+  async solicitarRecuperacion(email: string): Promise<boolean> {
     try {
-      const respuesta = await firstValueFrom(
-        this.http.post<{ codigosRecuperacion: string[] }>('/api/sesion/mfa/confirmar', { codigo }),
-      );
-      this.codigosRecuperacion.set(respuesta.codigosRecuperacion);
-      await this.alCompletarIngreso();
-      return { tipo: 'ok' };
+      await firstValueFrom(this.http.post<unknown>('/api/sesion/clave/olvide', { email }));
+      return true;
     } catch (error) {
-      const conocido = errorDeMfa(error);
-      if (conocido) {
-        return conocido;
+      if (esEstado(error, 400)) {
+        return false;
       }
       throw error;
     }
+  }
+
+  /** Con el código del correo, elige una contraseña nueva. Si sale bien, queda adentro. */
+  async restablecerClave(
+    email: string,
+    codigo: string,
+    clave: string,
+  ): Promise<ResultadoRestablecer> {
+    try {
+      await firstValueFrom(
+        this.http.post<void>('/api/sesion/clave/restablecer', { email, codigo, clave }),
+      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 400 && error.error?.errores) {
+        const mensaje = String(error.error.errores[0] ?? '').replace(/^clave:\s*/, '');
+        return { tipo: 'clave-invalida', mensaje };
+      }
+      if (esEstado(error, 401) || esEstado(error, 400)) {
+        return { tipo: 'invalido' };
+      }
+      if (error instanceof HttpErrorResponse && error.status === 429) {
+        return { tipo: 'bloqueado', segundos: segundosDeEspera(error) };
+      }
+      throw error;
+    }
+    await this.alCompletarIngreso();
+    return { tipo: 'ok' };
   }
 
   /** Al quedar autenticado el backend cambia el token CSRF: hay que pedir el nuevo antes del próximo POST. */
@@ -225,31 +174,9 @@ export class SesionService {
     await this.cargarUsuario();
   }
 
-  private async postMfa(
-    url: string,
-    cuerpo: object,
-  ): Promise<Exclude<ResultadoMfa, { tipo: 'ok' }> | null> {
-    try {
-      await firstValueFrom(this.http.post<void>(url, cuerpo));
-      return null;
-    } catch (error) {
-      const conocido = errorDeMfa(error);
-      if (conocido) {
-        return conocido;
-      }
-      throw error;
-    }
-  }
-
-  /** El usuario confirmó que guardó los códigos: se borran de la memoria. */
-  descartarCodigosRecuperacion(): void {
-    this.codigosRecuperacion.set(null);
-  }
-
   async salir(): Promise<void> {
     await firstValueFrom(this.http.post<void>('/api/sesion/salir', {}));
     this.usuario.set(null);
-    this.codigosRecuperacion.set(null);
     await this.refrescarCsrf(); // al salir también se descarta el token anterior
   }
 
@@ -269,17 +196,6 @@ export class SesionService {
       throw error;
     }
   }
-}
-
-/** 401/400 → código inválido (o venció el paso); 429 → bloqueado. Cualquier otro error, desconocido. */
-function errorDeMfa(error: unknown): Exclude<ResultadoMfa, { tipo: 'ok' }> | null {
-  if (esEstado(error, 401) || esEstado(error, 400)) {
-    return { tipo: 'invalido' };
-  }
-  if (error instanceof HttpErrorResponse && error.status === 429) {
-    return { tipo: 'bloqueado', segundos: segundosDeEspera(error) };
-  }
-  return null;
 }
 
 /** Lee Retry-After (segundos). Si falta o no es un número, asume 60: mejor esperar de más que de menos. */

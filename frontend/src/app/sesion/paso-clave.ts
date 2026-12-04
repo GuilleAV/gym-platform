@@ -3,21 +3,34 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { textoDeEspera } from './texto-de-espera';
 import { SesionService } from './sesion.service';
 
-/** Ingreso con contraseña: opcional, para quien la prefiera (ADR-0006). */
+/**
+ * Ingreso con correo y contraseña (ADR-0008): la pantalla principal, igual para todos.
+ *
+ * Los atributos `autocomplete` ("username" y "current-password") son los que le dicen al navegador que
+ * este formulario es de ingreso: así Chrome, Edge o el celular ofrecen guardar la contraseña y la
+ * completan solos la próxima vez. Ese es el "recordarme": lo resuelve el navegador, no el sistema.
+ */
 @Component({
   selector: 'app-paso-clave',
   imports: [ReactiveFormsModule],
   template: `
     <form class="tarjeta" [formGroup]="formulario" (ngSubmit)="ingresar()">
-      <h2>Ingresar con contraseña</h2>
+      <h2>Ingresar</h2>
       <label>
         Correo
-        <input type="email" formControlName="email" autocomplete="username" inputmode="email" />
+        <input
+          type="email"
+          name="email"
+          formControlName="email"
+          autocomplete="username"
+          inputmode="email"
+        />
       </label>
       <label>
         Contraseña
         <input
           [type]="verClave() ? 'text' : 'password'"
+          name="password"
           formControlName="clave"
           autocomplete="current-password"
         />
@@ -32,9 +45,9 @@ import { SesionService } from './sesion.service';
       <button
         type="button"
         class="secundaria"
-        (click)="volver.emit(formulario.controls.email.value)"
+        (click)="olvide.emit(formulario.controls.email.value)"
       >
-        Mejor mandame un código al correo
+        Olvidé mi contraseña
       </button>
     </form>
   `,
@@ -43,10 +56,10 @@ export class PasoClave implements OnInit {
   private readonly sesion = inject(SesionService);
 
   readonly emailInicial = input('');
-  readonly segundoFactor = output<'codigo-mfa' | 'configurar-mfa'>();
-  readonly volver = output<string>();
+  /** Quiere recuperar la contraseña: se pasa el correo que ya escribió, para no tipearlo dos veces. */
+  readonly olvide = output<string>();
 
-  /** Mostrar lo que se escribe: menos errores al tipear en el celular (NIST lo recomienda). */
+  /** Mostrar lo que se escribe: menos errores al tipear en el celular. */
   protected readonly verClave = signal(false);
   protected readonly error = signal('');
   protected readonly enviando = signal(false);
@@ -73,7 +86,7 @@ export class PasoClave implements OnInit {
       const resultado = await this.sesion.ingresar(email.trim(), clave);
       switch (resultado.tipo) {
         case 'ok':
-          this.formulario.reset();
+          this.formulario.reset(); // el servicio ya cargó al usuario: la pantalla principal lo muestra
           break;
         case 'invalido':
           this.error.set('Correo o contraseña incorrectos');
@@ -82,12 +95,6 @@ export class PasoClave implements OnInit {
           this.error.set(
             `Demasiados intentos fallidos. Probá de nuevo en ${textoDeEspera(resultado.segundos)}.`,
           );
-          break;
-        case 'codigo-mfa':
-        case 'configurar-mfa':
-          // La contraseña es correcta pero el rol exige MFA: se borra la clave y se pasa al segundo paso.
-          this.formulario.controls.clave.reset();
-          this.segundoFactor.emit(resultado.tipo);
           break;
       }
     } catch {

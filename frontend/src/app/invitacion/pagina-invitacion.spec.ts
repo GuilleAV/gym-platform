@@ -99,6 +99,12 @@ describe('PaginaInvitacion (/invitacion#t=...)', () => {
       .forEach((c) => c.click());
   }
 
+  /** Acepta los documentos y elige la contraseña: lo mínimo para poder enviar. */
+  function completarLoObligatorio(): void {
+    aceptarTodo();
+    escribir('input[name=new-password]', '1234');
+  }
+
   it('abre la invitación con el token del fragmento y lo borra de la barra de direcciones', async () => {
     await abrirCon('t=TOKEN-DE-PRUEBA');
 
@@ -127,13 +133,19 @@ describe('PaginaInvitacion (/invitacion#t=...)', () => {
     expect(texto()).toContain('Pedile a la recepción');
   });
 
-  it('no deja enviar hasta aceptar todos los documentos y al enviar en modo simple da la bienvenida', async () => {
+  it('no deja enviar sin aceptar los documentos y elegir la contraseña; en modo simple da la bienvenida', async () => {
     await abrirCon('t=TOKEN');
     http.expectOne('/api/invitacion/abrir').flush(ficha());
     await refrescar();
     expect(boton('Enviar ficha').disabled).toBe(true);
 
     aceptarTodo();
+    await refrescar();
+    expect(boton('Enviar ficha').disabled).toBe(true); // falta la contraseña
+    escribir('input[name=new-password]', '123');
+    await refrescar();
+    expect(boton('Enviar ficha').disabled).toBe(true); // menos de 4 caracteres
+    escribir('input[name=new-password]', '1234');
     await refrescar();
     expect(boton('Enviar ficha').disabled).toBe(false);
     escribir('input[formcontrolname=direccion]', 'Av. Siempre Viva 742');
@@ -146,17 +158,19 @@ describe('PaginaInvitacion (/invitacion#t=...)', () => {
       { codigo: 'DESLINDE', version: 1 },
       { codigo: 'PRIVACIDAD', version: 1 },
     ]);
+    expect(envio.request.body.clave).toBe('1234');
     envio.flush({ estado: 'ACTIVO' });
     await refrescar();
 
     expect(texto()).toContain('ya sos parte del gimnasio');
+    expect(texto()).toContain('con tu correo y la contraseña que elegiste');
   });
 
   it('muestra los errores del backend con el nombre de cada campo', async () => {
     await abrirCon('t=TOKEN');
     http.expectOne('/api/invitacion/abrir').flush(ficha());
     await refrescar();
-    aceptarTodo();
+    completarLoObligatorio();
     await refrescar();
     elemento<HTMLFormElement>('form').dispatchEvent(new Event('submit'));
     await esperar();
@@ -197,7 +211,7 @@ describe('PaginaInvitacion (/invitacion#t=...)', () => {
     await abrirCon('t=TOKEN');
     http.expectOne('/api/invitacion/abrir').flush(ficha());
     await refrescar();
-    aceptarTodo();
+    completarLoObligatorio();
     await refrescar();
     elemento<HTMLFormElement>('form').dispatchEvent(new Event('submit'));
     await esperar();
