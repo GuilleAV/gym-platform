@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.gimnasio.auditoria.Auditoria;
+import com.gimnasio.identidad.Contrasenias;
 import com.gimnasio.identidad.ServicioUsuarios;
 import com.gimnasio.plataforma.BaseDelGimnasio;
 import com.gimnasio.plataforma.ContextoGimnasio;
@@ -84,12 +85,14 @@ public class ServicioFicha {
     /**
      * Guarda los datos y, si están completos y se aceptaron todos los documentos vigentes, envía la ficha.
      *
+     * @param clave         la contraseña que elige la persona (ADR-0008 §4): obligatoria por invitación; en el
+     *                      mostrador es null (si tiene correo, entra la primera vez con "Olvidé mi contraseña")
      * @param actor         para la auditoría: {@code usuario:12} (mostrador) o {@code invitacion}
      * @param registradoPor usuario del personal si fue en el mostrador; null por invitación
      * @param ip            desde dónde se aceptó (solo por invitación)
      */
-    public ResultadoEnvio enviar(long inscripcionId, DatosFicha datos, List<DocumentoAceptado> aceptados, Medio medio,
-            String actor, Long registradoPor, String ip) {
+    public ResultadoEnvio enviar(long inscripcionId, DatosFicha datos, List<DocumentoAceptado> aceptados, String clave,
+            Medio medio, String actor, Long registradoPor, String ip) {
         FichaAlumno ficha = leer(inscripcionId).filter(f -> "FICHA_PENDIENTE".equals(f.estado()))
                 .orElseThrow(FichaNoEditable::new);
         DatosFicha d = datos.normalizados();
@@ -98,6 +101,10 @@ public class ServicioFicha {
                 .map(doc -> new DocumentoAceptado(doc.codigo(), doc.version())).collect(Collectors.toSet());
         if (!new HashSet<>(aceptados == null ? List.of() : aceptados).containsAll(pedidos)) {
             errores.add("documentos: hay que aceptar todos los documentos vigentes (si cambiaron, volvé a leerlos)");
+        }
+        boolean eligeClave = medio == Medio.INVITACION && ficha.email() != null;
+        if (eligeClave && !Contrasenias.largoValido(clave)) {
+            errores.add("clave: " + ServicioUsuarios.mensajeDeLargo());
         }
         if (!errores.isEmpty()) {
             return ResultadoEnvio.conErrores(errores);
@@ -125,6 +132,9 @@ public class ServicioFicha {
 
             Long usuarioId = base.jdbc().queryForObject("SELECT usuario_id FROM alumno WHERE id = ?", Long.class, alumnoId);
             if (usuarioId != null) {
+                if (eligeClave) {
+                    usuarios.cambiarClave(usuarioId, clave);
+                }
                 usuarios.avanzarInscripcion(usuarioId, estadoFinal);
                 if ("ACTIVO".equals(estadoFinal)) {
                     // El rol lo asigna el sistema, nunca el solicitante (INS-05).

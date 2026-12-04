@@ -10,6 +10,7 @@ Formato: `NNNN-titulo-corto.md` (copiar `0000-plantilla.md`). Un ADR aceptado no
 | 0002 | Sesiones, secretos y conexiones por tenant | Aceptado |
 | 0003 | Superadministrador con acceso total y soporte acotado | Aceptado |
 | 0004 | Almacenamiento y procesamiento de multimedia (disco del servidor) | Aceptado |
-| 0005 | Roles como datos y MFA definido por rol | Aceptado |
-| 0006 | Formas de ingreso: código por correo, passkeys y contraseña opcional | Aceptado |
+| 0005 | Roles como datos y MFA definido por rol (MFA reemplazado por 0008) | Aceptado |
+| 0006 | Formas de ingreso (ingreso con código reemplazado por 0008) | Aceptado |
 | 0007 | Inscripción de alumnos (mostrador primero, aprobación configurable) | Aceptado |
+| 0008 | Ingreso con contraseña, sin MFA (reemplaza partes de 0003, 0005 y 0006) | Aceptado |

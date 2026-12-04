@@ -54,7 +54,7 @@ public record PropiedadesSeguridad(Ingreso ingreso, Sesion sesion, CodigoCorreo 
     }
 
     /**
-     * Ingreso con código por correo (ADR-0006 §3).
+     * Código por correo para "Olvidé mi contraseña" (ADR-0008 §3, reglas del ADR-0006 §3).
      *
      * @param vigencia          cuánto vale un código desde que se envía
      * @param intentosPorCodigo intentos fallidos con un mismo código antes de anularlo

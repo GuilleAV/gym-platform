@@ -12,8 +12,11 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
  */
 public final class Contrasenias {
 
-    /** Mínimo razonable sin obligar a "símbolos raros" (NIST 800-63B). */
-    public static final int LARGO_MINIMO = 12;
+    /**
+     * Mínimo decidido por el dueño del producto (ADR-0008): 4 caracteres, sin reglas de composición.
+     * Contra quien prueba desde la página protege el límite de intentos (LimitadorDeIntentos).
+     */
+    public static final int LARGO_MINIMO = 4;
     /** Tope: sin él, alguien podría mandar una "clave" de 10 MB y hacer trabajar a Argon2 de más (DoS). */
     public static final int LARGO_MAXIMO = 128;
 

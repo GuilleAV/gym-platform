@@ -70,8 +70,8 @@ class Invitaciones {
 
                 %s
 
-                El enlace vence en %d días y sirve una sola vez. No necesitás inventar ninguna contraseña:
-                para entrar después, te vamos a mandar un código a este correo.
+                El enlace vence en %d días y sirve una sola vez. En la ficha vas a elegir tu contraseña:
+                después entrás con este correo y esa contraseña.
 
                 Si no te inscribiste en %s, ignorá este mensaje.
                 """.formatted(nombre, gimnasio, enlace, VIGENCIA.toDays(), gimnasio);

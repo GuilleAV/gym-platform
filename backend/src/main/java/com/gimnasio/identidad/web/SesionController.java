@@ -74,9 +74,8 @@ class SesionController {
     /**
      * {@code POST /api/sesion/ingresar}: {"email": "...", "clave": "..."} → 204 + cookie de sesión.
      *
-     * <p>Respuestas: 204 si ingresó; 200 con {@code {"paso": "CODIGO_MFA" | "CONFIGURAR_MFA"}} si la clave es
-     * correcta pero falta el segundo factor (la sesión todavía NO está autenticada); 401 si el correo o la clave
-     * no son válidos (sin decir cuál); 429 con {@code Retry-After} si hay demasiados fallos; 400 si faltan datos.</p>
+     * <p>Respuestas: 204 si ingresó; 401 si el correo o la clave no son válidos (sin decir cuál); 429 con
+     * {@code Retry-After} si hay demasiados fallos; 400 si faltan datos. Sin MFA (ADR-0008).</p>
      */
     @PostMapping("/api/sesion/ingresar")
     ResponseEntity<?> ingresar(@RequestBody Credenciales credenciales, HttpServletRequest request,
@@ -104,7 +103,8 @@ class SesionController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(CREDENCIALES_INVALIDAS);
         }
         limitador.registrarExito(email);
-        return finalizador.trasPrimerFactor(email, autenticado, request, response);
+        finalizador.finalizar(autenticado, request, response);
+        return ResponseEntity.noContent().build();
     }
 
     /** 429 + Retry-After en segundos (redondeado hacia arriba: nunca decir "ya podés" antes de tiempo). */

@@ -28,7 +28,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-import com.gimnasio.identidad.ServicioRoles;
 import com.gimnasio.identidad.ServicioUsuarios;
 import com.gimnasio.plataforma.BaseDelGimnasio;
 import com.gimnasio.plataforma.ContextoGimnasio;
@@ -61,7 +60,6 @@ class FichaIT extends MysqlPlataformaContenedor {
     @Autowired MockMvc mvc;
     @Autowired ServicioAprovisionamiento aprovisionamiento;
     @Autowired ServicioUsuarios usuarios;
-    @Autowired ServicioRoles roles;
     @Autowired BaseDelGimnasio base;
 
     private GimnasioActual simple;
@@ -75,9 +73,6 @@ class FichaIT extends MysqlPlataformaContenedor {
         simple = alta("fic-simple", "Fic Simple", SIMPLE);
         completo = alta("fic-completo", "Fic Completo", COMPLETO);
         enGimnasio(completo, () -> base.jdbc().update("UPDATE configuracion_gimnasio SET valor = 'COMPLETO' WHERE clave = 'inscripcion.modo'"));
-        for (GimnasioActual g : List.of(simple, completo)) {
-            enGimnasio(g, () -> roles.cambiarMfa("RECEPCION", false));
-        }
         recepcionSimple = sesionConClave(simple, SIMPLE, "recepcion@fic.com", "RECEPCION");
         recepcionCompleto = sesionConClave(completo, COMPLETO, "recepcion@fic.com", "RECEPCION");
         alumnoSimple = sesionConClave(simple, SIMPLE, "alumno@fic.com", "ALUMNO");
@@ -155,7 +150,7 @@ class FichaIT extends MysqlPlataformaContenedor {
     // ------------------------------------------------------------------ envío
 
     @Test
-    void enModoSimpleAlEnviarQuedaActivoConRolAlumnoYPuedeEntrarConCodigo() throws Exception {
+    void enModoSimpleAlEnviarQuedaActivoConRolAlumnoYEntraConLaContraseniaQueEligio() throws Exception {
         Cookie ficha = sesionDe(abrir(SIMPLE, inscribirConCorreo(SIMPLE, recepcionSimple, "lista@fic.com", "1990-05-10")));
 
         enviarFicha(SIMPLE, ficha, DATOS_ADULTO, DOCS_ADULTO).andExpect(status().isOk()).andExpect(jsonPath("$.estado").value("ACTIVO"));
@@ -172,12 +167,25 @@ class FichaIT extends MysqlPlataformaContenedor {
         assertThat(((Number) fila.get("vigentes")).intValue()).as("la invitación quedó usada").isZero();
         assertThat(enGimnasio(simple, () -> usuarios.rolesDe("lista@fic.com"))).containsExactly("ALUMNO");
 
-        // Ya activo: el ingreso con código por correo le funciona.
-        int antes = CorreosEnMemoria.para("lista@fic.com").size();
+        // Ya activo: entra con el correo y la contraseña que eligió en la ficha ("1234").
         Cookie csrf = cookieCsrf(SIMPLE);
-        mvc.perform(post("http://" + SIMPLE + "/api/sesion/codigo/solicitar").cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue())
-                .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"lista@fic.com\"}")).andExpect(status().isAccepted());
-        assertThat(CorreosEnMemoria.para("lista@fic.com")).hasSize(antes + 1);
+        mvc.perform(post("http://" + SIMPLE + "/api/sesion/ingresar").cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"lista@fic.com\",\"clave\":\"1234\"}"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void porInvitacionHayQueElegirUnaContraseniaDeAlMenos4Caracteres() throws Exception {
+        Cookie ficha = sesionDe(abrir(SIMPLE, inscribirConCorreo(SIMPLE, recepcionSimple, "sin-clave@fic.com", "1990-05-10")));
+
+        enviarFicha(SIMPLE, ficha, DATOS_ADULTO, DOCS_ADULTO, null)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errores[0]").value(org.hamcrest.Matchers.startsWith("clave")));
+        enviarFicha(SIMPLE, ficha, DATOS_ADULTO, DOCS_ADULTO, "123").andExpect(status().isBadRequest());
+        enviarFicha(SIMPLE, ficha, DATOS_ADULTO, DOCS_ADULTO, "1234").andExpect(status().isOk());
+
+        String hash = enGimnasio(simple, () -> base.jdbc().queryForObject(
+                "SELECT hash_clave FROM usuario WHERE email = 'sin-clave@fic.com'", String.class));
+        assertThat(hash).as("se guarda con Argon2id, nunca en claro").startsWith("$argon2id$").doesNotContain("1234");
     }
 
     @Test
@@ -318,8 +326,15 @@ class FichaIT extends MysqlPlataformaContenedor {
         return enviarJson(post("http://" + host + "/api/invitacion/abrir"), null, "{\"token\":\"" + token + "\"}");
     }
 
+    /** Envía la ficha por invitación con la contraseña que elige la persona (ADR-0008 §4). */
     private ResultActions enviarFicha(String host, Cookie ficha, String datos, String documentos) throws Exception {
-        return enviarJson(post("http://" + host + "/api/ficha/enviar"), ficha, "{\"datos\":" + datos + ",\"documentos\":" + documentos + "}");
+        return enviarFicha(host, ficha, datos, documentos, "1234");
+    }
+
+    private ResultActions enviarFicha(String host, Cookie ficha, String datos, String documentos, String clave) throws Exception {
+        String conClave = clave == null ? "" : ",\"clave\":\"" + clave + "\"";
+        return enviarJson(post("http://" + host + "/api/ficha/enviar"), ficha,
+                "{\"datos\":" + datos + ",\"documentos\":" + documentos + conClave + "}");
     }
 
     private ResultActions enviarJson(MockHttpServletRequestBuilder pedido, Cookie sesion, String json) throws Exception {

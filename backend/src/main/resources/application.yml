@@ -33,7 +33,7 @@ spring:
   # --- Sesiones (ADR-0002 §1) ----------------------------------------------------------
   # Spring Session guarda cada sesión en la tabla "sesion" de la base de SU gimnasio.
   session:
-    timeout: 30m                 # inactividad (administradores: 15 min cuando haya roles)
+    timeout: 2h                  # inactividad: 2 horas sin uso (ADR-0008)
                                  # vida máxima desde el ingreso: gym.seguridad.sesion.vencimiento-absoluto
     jdbc:
       table-name: sesion
@@ -87,7 +87,7 @@ gym:
       ventana: PT1H              # una hora sin fallos y el contador vuelve a cero
     sesion:
       vencimiento-absoluto: PT12H   # aunque se use sin parar, la sesión dura como máximo 12 h
-    codigo-correo:               # ingreso con código por correo (ADR-0006 §3)
+    codigo-correo:               # código por correo para "Olvidé mi contraseña" (ADR-0008)
       vigencia: PT10M            # el código vale 10 minutos
       intentos-por-codigo: 5     # después hay que pedir otro
       espera-entre-envios: PT60S # no se manda otro antes de 1 minuto

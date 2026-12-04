@@ -32,8 +32,8 @@ class ContraseniasTest {
 
     @Test
     void reglasDeLargo() {
-        assertThat(Contrasenias.largoValido("corta")).isFalse();
-        assertThat(Contrasenias.largoValido("x".repeat(12))).isTrue();
+        assertThat(Contrasenias.largoValido("abc")).as("menos de 4").isFalse();
+        assertThat(Contrasenias.largoValido("1234")).as("mínimo de 4 (ADR-0008)").isTrue();
         assertThat(Contrasenias.largoValido("x".repeat(128))).isTrue();
         assertThat(Contrasenias.largoValido("x".repeat(129))).as("tope contra DoS").isFalse();
         assertThat(Contrasenias.largoValido(null)).isFalse();

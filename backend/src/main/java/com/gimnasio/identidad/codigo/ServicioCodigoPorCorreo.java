@@ -21,13 +21,16 @@ import com.gimnasio.plataforma.BaseDelGimnasio;
 import com.gimnasio.plataforma.ContextoGimnasio;
 
 /**
- * Ingreso con código por correo, en el gimnasio ACTUAL (ADR-0006 §3).
+ * Código de 6 dígitos por correo para <b>"Olvidé mi contraseña"</b>, en el gimnasio ACTUAL (ADR-0008 §3).
+ * Las reglas son las del ADR-0006 §3 (10 minutos, 5 intentos, 1 envío por minuto y 5 por hora). Se guarda en
+ * la tabla {@code codigo_ingreso}: el nombre viene de cuando el código servía para entrar (V5) y las
+ * migraciones aplicadas no se editan.
  *
  * <p><b>Regla de oro:</b> {@link #solicitar} nunca le dice a quien llama si el correo existe. Si no
  * existe, está suspendido o ya se le mandaron demasiados, simplemente no envía nada.</p>
  */
 @Service
-public class ServicioCodigoDeIngreso {
+public class ServicioCodigoPorCorreo {
 
     private static final long UNA_HORA_MS = 3_600_000L;
 
@@ -37,7 +40,7 @@ public class ServicioCodigoDeIngreso {
     private final PropiedadesSeguridad.CodigoCorreo reglas;
     private final SecureRandom azar = new SecureRandom();
 
-    public ServicioCodigoDeIngreso(BaseDelGimnasio base, Correos correos, Clock reloj, PropiedadesSeguridad propiedades) {
+    public ServicioCodigoPorCorreo(BaseDelGimnasio base, Correos correos, Clock reloj, PropiedadesSeguridad propiedades) {
         this.base = base;
         this.correos = correos;
         this.reloj = reloj;
@@ -112,17 +115,17 @@ public class ServicioCodigoDeIngreso {
         String texto = """
                 Hola,
 
-                Tu código para ingresar a %s es:
+                Pediste cambiar tu contraseña de %s. Tu código es:
 
                     %s
 
                 Vale por %d minutos y sirve una sola vez.
 
-                Si no fuiste vos, ignorá este correo: nadie puede entrar sin el código.
+                Si no fuiste vos, ignorá este correo: tu contraseña sigue siendo la misma.
                 Nunca te vamos a pedir este código por teléfono ni por WhatsApp.
                 """.formatted(gimnasio, codigo, minutos);
         // El código va en el asunto: en el celular se ve en la notificación sin abrir el correo.
-        return new Correo(para, codigo + " es tu código para ingresar a " + gimnasio, texto);
+        return new Correo(para, codigo + " es tu código para cambiar la contraseña de " + gimnasio, texto);
     }
 
     /** Con el id del usuario adentro: el mismo código de dos usuarios da hashes distintos. */
