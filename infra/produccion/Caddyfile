@@ -47,8 +47,10 @@ https:// {
 	}
 
 	# La pregunta de los certificados es solo para Caddy, por la red interna: desde internet no existe.
-	respond /api/panel/tls/* 404
-
+	# (Los "handle" son excluyentes y gana la ruta más específica: este va antes que /api/*.)
+	handle /api/panel/tls/* {
+		respond 404
+	}
 	handle /api/* {
 		reverse_proxy backend:8080
 	}
@@ -62,7 +64,4 @@ https:// {
 	}
 }
 
-# Quien entra por http:// va a la misma dirección con https://.
-http:// {
-	redir https://{host}{uri} permanent
-}
+# Quien entra por http:// va solo a https:// (Caddy lo hace automáticamente para los sitios https://).

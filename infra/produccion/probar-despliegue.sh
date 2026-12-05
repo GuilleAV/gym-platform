@@ -116,7 +116,8 @@ verificar "un dominio que no es de ningún gimnasio no obtiene certificado" domi
 codigo=$(https "$PANEL" -o /dev/null -w '%{http_code}' "https://$PANEL/api/panel/tls/permitido?domain=$GYM")
 verificar "la pregunta de los certificados no se puede hacer desde internet ($codigo)" test "$codigo" = 404
 codigo=$(curl -s --max-time 10 --resolve "$GYM:80:127.0.0.1" -o /dev/null -w '%{http_code} %{redirect_url}' "http://$GYM/ingresar")
-verificar "http:// redirige a https:// ($codigo)" test "$codigo" = "308 https://$GYM/ingresar"
+redirige_a_https() { [[ "$codigo" =~ ^30[18]\ https://$GYM/ingresar$ ]]; }
+verificar "http:// redirige a https:// ($codigo)" redirige_a_https
 mysql_cerrado() { ! (exec 3<>/dev/tcp/127.0.0.1/3306) 2>/dev/null; }
 verificar "MySQL no se publica hacia afuera" mysql_cerrado
 

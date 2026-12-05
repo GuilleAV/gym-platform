@@ -74,7 +74,9 @@ class OperacionesIT extends MysqlPlataformaContenedor {
         try (Connection root = conexionRoot(); Statement sql = root.createStatement()) {
             // Roto a propósito: alguien editó la historia de migraciones (el checksum no coincide).
             sql.execute("UPDATE `" + baseRota + "`.flyway_schema_history SET checksum = 1 WHERE version = '1'");
-            sql.execute("DROP TABLE `" + baseSana + "`.desafio_usado");
+            // Sano pero atrasado: sin la última migración (sus tres tablas y su fila en la historia).
+            sql.execute("DROP TABLE `" + baseSana + "`.solicitud_inscripcion, `" + baseSana + "`.envio_formulario, `"
+                    + baseSana + "`.desafio_usado");
             sql.execute("DELETE FROM `" + baseSana + "`.flyway_schema_history WHERE version = '" + ultima + "'");
         }
         try {
