@@ -44,6 +44,7 @@ describe('PaginaRecepcion (/recepcion)', () => {
     fixture.detectChanges();
     await esperar();
     responderPendientes(PENDIENTES);
+    http.expectOne('/api/inscripciones/solicitudes').flush([]); // la bandeja de la web (vacía acá)
     await refrescar();
   });
 
@@ -206,6 +207,9 @@ describe('PaginaRecepcion (/recepcion)', () => {
     http.expectOne('/api/inscripciones/2/ficha/enviar').flush({ estado: 'ACTIVO' });
     await esperar();
     responderPendientes([PENDIENTES[0]]);
+    await refrescar();
+    // Al cerrar la ficha vuelve la pantalla de la recepción, y la bandeja de la web se recarga.
+    http.expectOne('/api/inscripciones/solicitudes').flush([]);
     await refrescar();
 
     expect(texto()).toContain('Ficha de Rosa Gómez completa: ya es alumno activo');

@@ -143,10 +143,10 @@ describe('PaginaPublica (/)', () => {
     ]);
   });
 
-  it('el botón de la portada lleva a Contacto', async () => {
+  it('el botón de la portada lleva al formulario de inscripción', async () => {
     await abrirCon(pagina());
     expect(uno<HTMLAnchorElement>('app-bloque-portada .boton-principal').getAttribute('href')).toBe(
-      '#contacto',
+      '/inscripcion',
     );
   });
 

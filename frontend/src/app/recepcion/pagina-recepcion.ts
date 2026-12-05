@@ -9,6 +9,7 @@ import {
   traducirError,
 } from '../ficha/ficha.modelos';
 import { FormularioFicha } from '../ficha/formulario-ficha';
+import { BandejaSolicitudes } from './bandeja-solicitudes';
 import { InscripcionesService, ResumenInscripcion } from './inscripciones.service';
 
 /**
@@ -17,7 +18,7 @@ import { InscripcionesService, ResumenInscripcion } from './inscripciones.servic
  */
 @Component({
   selector: 'app-pagina-recepcion',
-  imports: [ReactiveFormsModule, RouterLink, FormularioFicha],
+  imports: [ReactiveFormsModule, RouterLink, FormularioFicha, BandejaSolicitudes],
   styles: `
     .fila {
       display: flex;
@@ -82,6 +83,8 @@ import { InscripcionesService, ResumenInscripcion } from './inscripciones.servic
         }
         <button type="submit" [disabled]="formulario.invalid || ocupado()">Inscribir</button>
       </form>
+
+      <app-bandeja-solicitudes (aprobada)="cargarPendientes()" />
 
       <section class="tarjeta">
         <h2>Fichas pendientes</h2>
@@ -237,7 +240,7 @@ export class PaginaRecepcion implements OnInit {
     }
   }
 
-  private async cargarPendientes(): Promise<void> {
+  protected async cargarPendientes(): Promise<void> {
     try {
       this.pendientes.set(await this.inscripciones.pendientes());
     } catch {
