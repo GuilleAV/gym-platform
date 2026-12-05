@@ -179,6 +179,7 @@ Plan completo de la Fase 0:
 | 7A | Producción: imágenes Docker, Compose con Caddy (HTTPS a pedido), tareas `migrar` y `crear-superadmin`, correo SMTP real, prueba de despliegue en la CI | PR #40: ADR-0011, `infra/produccion/`, `OperacionesIT`, job "Despliegue" |
 | 7B | Backups con restic (local + externo S3), cifrados, con restauración probada en la CI; `migrar` recrea los usuarios de MySQL | PR #41: `infra/produccion/respaldos/`, `gp_respaldo`, `OperacionesIT` |
 | 7C | Monitoreo (Uptime Kuma) y guía del primer despliegue | |
+| Demo | Contenido de ejemplo del perfil demo (página con ilustraciones propias, alumnos, solicitudes) y usuarios de recepción y diseño | PR #42: `operaciones/demo/ContenidoDemo`, `ContenidoDemoIT` |
 
 ## Entorno
 

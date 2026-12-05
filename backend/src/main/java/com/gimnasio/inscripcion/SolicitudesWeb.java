@@ -163,6 +163,24 @@ public class SolicitudesWeb {
         return filas == 1;
     }
 
+    /**
+     * Carga una solicitud ya confirmada, directo en la bandeja (sin formulario, desafío ni correo). Solo para el
+     * contenido de ejemplo del perfil demo: nunca se llama desde la web.
+     */
+    public void cargarConfirmada(DatosMostrador datos) {
+        DatosMostrador d = datos.normalizados();
+        long ahora = reloj.millis();
+        try {
+            base.jdbc().update("""
+                    INSERT INTO solicitud_inscripcion
+                        (nombre, apellido, email, celular, fecha_nacimiento, estado, creada_ms, expira_ms, confirmada_ms)
+                    VALUES (?, ?, ?, ?, ?, 'PENDIENTE', ?, ?, ?)
+                    """, d.nombre(), d.apellido(), d.email(), d.celular(), d.fechaNacimiento(), ahora, ahora, ahora);
+        } catch (DuplicateKeyException yaEstaba) {
+            // ya hay una solicitud abierta con ese correo: no se duplica
+        }
+    }
+
     /** Una solicitud en la bandeja de la recepción. */
     public record Pendiente(long id, String nombre, String apellido, String email, String celular, LocalDate fechaNacimiento,
             boolean esMenor, long confirmadaMs) {
