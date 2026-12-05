@@ -22,3 +22,11 @@ export const soloAdministrador: CanActivateFn = async () => {
   await sesion.esperarCarga();
   return sesion.esAdministrador() ? true : router.parseUrl('/');
 };
+
+/** Deja entrar a /fotos solo al diseñador (y al superadmin). Comodidad: la seguridad real es el 403 del backend. */
+export const soloDisenador: CanActivateFn = async () => {
+  const sesion = inject(SesionService);
+  const router = inject(Router);
+  await sesion.esperarCarga();
+  return sesion.esDisenador() ? true : router.parseUrl('/');
+};
