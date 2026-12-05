@@ -64,6 +64,8 @@ class SeguridadConfig {
                         // "Olvidé mi contraseña" (ADR-0008 §3).
                         .requestMatchers(HttpMethod.POST, "/api/sesion/clave/olvide", "/api/sesion/clave/restablecer")
                                 .permitAll()
+                        // Quien fue invitado al personal elige su contraseña (paso 2B): públicos, pero exigen el token.
+                        .requestMatchers(HttpMethod.POST, "/api/bienvenida/abrir", "/api/bienvenida/aceptar").permitAll()
                         // Completar la ficha con la invitación: públicos, pero exigen la "sesión de ficha" (ADR-0007).
                         .requestMatchers(HttpMethod.POST, "/api/invitacion/abrir", "/api/ficha/enviar").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/ficha").permitAll()
