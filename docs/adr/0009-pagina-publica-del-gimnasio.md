@@ -1,6 +1,6 @@
 # ADR-0009: La página pública de cada gimnasio
 
-- **Estado:** Propuesto (2026-12-05). Falta la aprobación del dueño.
+- **Estado:** Aceptado (2026-12-05)
 - **Fecha:** 2026-12-05
 - **Decisores:** GuilleAV (dueño del producto: decisión), con propuesta técnica de Claude
 - **Requisitos:** WEB-01 (landing configurable), WEB-02 (galería), WEB-03 (enlaces de inscripción)
@@ -56,7 +56,9 @@ prender o apagar y tiene campos de texto y fotos:
 - **Diseño:** siempre se ve bien en el celular, por donde entra la mayoría.
 - **Soporte:** nadie "rompe" su página.
 
-Un bloque nuevo es un componente nuevo, y lo ganan todos los gimnasios a la vez.
+Un bloque nuevo es un componente nuevo, y lo ganan todos los gimnasios a la vez. **El catálogo va a crecer** (lo
+anticipó el dueño): cada bloque es una pieza independiente (su validación en el backend y su componente en Angular),
+así que sumar uno no toca a los demás.
 
 ### 3. El tema (colores y logo) separado del contenido
 
@@ -77,14 +79,17 @@ Son tablas y endpoints distintos, así que el permiso se controla en el backend 
 
 | Quién | Contenido (fotos y textos) | Tema (colores y logo) |
 |---|---|---|
-| Superadmin (desde "Entrar a Gym X") | ✅ | ✅ |
+| Superadmin (desde "Entrar a Gym X", en **cualquier** gimnasio, sin asignación) | ✅ | ✅ |
 | Diseñador del gimnasio (rol `DISENADOR`, ya existe) | ✅ su gimnasio | ❌ |
 | Diseñador de la plataforma | ✅ los gimnasios donde entra | ❌ |
 | Administrador del gimnasio | ❌ | ❌ |
 
-**Diseñador de la plataforma:** una cuenta del panel (en `usuario_plataforma`) con rol `DISENADOR`. Entra a un
-gimnasio con el mismo mecanismo de "Entrar a Gym X" (pase de 60 segundos), pero la sesión adentro lleva **solo** el
-rol `DISENADOR`, no `ADMINISTRADOR` ni `SUPERADMIN`. Queda auditado como `disenador-plataforma:<correo>`.
+**Diseñador de la plataforma:** una cuenta del panel (en `usuario_plataforma`) con rol `DISENADOR`. **Solo entra a
+los gimnasios que el superadmin le asigna** (tabla de asignaciones en el catálogo). Entra con el mismo mecanismo de
+"Entrar a Gym X" (pase de 60 segundos), pero la sesión adentro lleva **solo** el rol `DISENADOR`, no `ADMINISTRADOR`
+ni `SUPERADMIN`. Queda auditado como `disenador-plataforma:<correo>`.
+
+**El superadmin también diseña:** edita contenido y tema de cualquier gimnasio, sin asignación.
 
 ### 6. Datos y seguridad
 
@@ -124,13 +129,12 @@ panel…) sigue armándose en el navegador.
 | 5C | El editor para el diseñador: bloques, campos, elegir fotos de la galería, vista previa, publicar, historial |
 | 5D | SSR + Open Graph, y en el panel: diseñadores de la plataforma y el tema de cada gimnasio |
 
-## Preguntas abiertas (las decide el dueño)
+## Respuestas del dueño (2026-12-05)
 
-1. **Diseñador de la plataforma:** ¿puede entrar a **todos** los gimnasios, o solo a los que el superadmin le asigne?
-   (Propuesta: asignados. Es más seguro y deja dar trabajo a varios diseñadores.)
-2. **Bloques:** ¿los 8 de la tabla, o sacarías o agregarías alguno?
-3. **Gimnasio sin página publicada:** ¿qué ve el visitante? (Propuesta: una portada mínima con el nombre, el logo y
-   el botón "Ingresar", generada sola.)
+1. **Diseñador de la plataforma:** solo entra a los gimnasios que el superadmin le **asigna**. El superadmin también
+   diseña, en cualquier gimnasio.
+2. **Bloques:** los 8 sirven; a futuro se van a agregar más.
+3. **Gimnasio sin página publicada:** una portada mínima armada sola, con el nombre, el logo y el botón "Ingresar".
 
 ## Alternativas consideradas
 
