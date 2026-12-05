@@ -38,3 +38,11 @@ export const soloProfesor: CanActivateFn = async () => {
   await sesion.esperarCarga();
   return sesion.armaRutinas() ? true : router.parseUrl('/');
 };
+
+/** Deja entrar a /entrenar y /progreso al alumno (ADR-0012 §4). Comodidad: la seguridad es el 403 del backend. */
+export const soloAlumno: CanActivateFn = async () => {
+  const sesion = inject(SesionService);
+  const router = inject(Router);
+  await sesion.esperarCarga();
+  return sesion.entrena() ? true : router.parseUrl('/');
+};

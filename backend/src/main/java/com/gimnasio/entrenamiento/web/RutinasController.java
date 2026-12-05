@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.gimnasio.entrenamiento.ContenidoRutina;
+import com.gimnasio.entrenamiento.Entrenamientos;
 import com.gimnasio.entrenamiento.Rutinas;
 import com.gimnasio.inscripcion.DirectorioAlumnos;
 
@@ -34,6 +35,7 @@ import com.gimnasio.inscripcion.DirectorioAlumnos;
  *   <li>{@code DELETE /api/rutinas/{id}/borrador} → 204 / 404</li>
  *   <li>{@code POST /api/rutinas/{id}/publicar} → 204 / 404 / 409 sin borrador o archivada</li>
  *   <li>{@code PUT /api/rutinas/{id}/activa} → archivar o reactivar</li>
+ *   <li>{@code GET /api/rutinas/progreso?alumnoId=} y {@code /progreso/{ejercicioId}?alumnoId=} → progreso del alumno</li>
  * </ul>
  */
 @RestController
@@ -41,15 +43,28 @@ class RutinasController {
 
     private final Rutinas rutinas;
     private final DirectorioAlumnos alumnos;
+    private final Entrenamientos entrenamientos;
 
-    RutinasController(Rutinas rutinas, DirectorioAlumnos alumnos) {
+    RutinasController(Rutinas rutinas, DirectorioAlumnos alumnos, Entrenamientos entrenamientos) {
         this.rutinas = rutinas;
         this.alumnos = alumnos;
+        this.entrenamientos = entrenamientos;
     }
 
     @GetMapping("/api/rutinas/alumnos")
     List<DirectorioAlumnos.Alumno> buscarAlumnos(@RequestParam(required = false) String q) {
         return alumnos.buscar(q);
+    }
+
+    /** El progreso de un alumno, para que el profesor lo vea (ADR-0012 §6). */
+    @GetMapping("/api/rutinas/progreso")
+    List<Entrenamientos.EjercicioHecho> ejerciciosDe(@RequestParam long alumnoId) {
+        return entrenamientos.ejerciciosHechos(alumnoId);
+    }
+
+    @GetMapping("/api/rutinas/progreso/{ejercicioId}")
+    List<Entrenamientos.PuntoDeProgreso> progresoDe(@PathVariable long ejercicioId, @RequestParam long alumnoId) {
+        return entrenamientos.progreso(alumnoId, ejercicioId);
     }
 
     @GetMapping("/api/rutinas")

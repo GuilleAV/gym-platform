@@ -91,6 +91,8 @@ export class SesionService {
   readonly armaRutinas = computed(() =>
     (this.usuario()?.roles ?? []).some((r) => r === 'PROFESOR' || r === 'ADMINISTRADOR'),
   );
+  /** El alumno: ve su rutina, registra series y su progreso (ADR-0012 §4). */
+  readonly entrena = computed(() => (this.usuario()?.roles ?? []).includes('ALUMNO'));
   private carga: Promise<void> | null = null;
 
   private readonly transferencia = inject(TransferState);
