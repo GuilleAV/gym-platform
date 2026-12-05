@@ -38,5 +38,10 @@ export const routes: Routes = [
     canActivate: [soloDisenador],
     loadComponent: () => import('./fotos/pagina-fotos').then((m) => m.PaginaFotos),
   },
+  {
+    path: 'pagina',
+    canActivate: [soloDisenador],
+    loadComponent: () => import('./editor/pagina-editor').then((m) => m.PaginaEditor),
+  },
   { path: '**', redirectTo: '' },
 ];

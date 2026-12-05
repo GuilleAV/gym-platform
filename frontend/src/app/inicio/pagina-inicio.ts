@@ -32,6 +32,7 @@ type Paso = 'clave' | 'olvide' | 'restablecer';
           <a routerLink="/personal">Personal</a>
         }
         @if (sesion.esDisenador()) {
+          <a routerLink="/pagina">Editar la página</a>
           <a routerLink="/fotos">Fotos de la página</a>
         }
         <button type="button" (click)="salir()">Cerrar sesión</button>
