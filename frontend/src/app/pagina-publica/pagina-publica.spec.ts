@@ -1,9 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { PLATFORM_ID, REQUEST_CONTEXT, TransferState } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Meta, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { PaginaPublica } from './pagina-publica';
 import { PaginaPublica as Pagina, srcsetFoto, textoSobre } from './pagina.modelos';
+import { etiquetasDe } from './etiquetas-compartir';
+import { PAGINA_INICIAL } from '../ssr/precarga';
 
 const esperar = () => new Promise((resolver) => setTimeout(resolver, 0));
 const FOTO = '0b6f2c1e-8d3a-4c4e-9f1a-2b3c4d5e6f70';
@@ -177,6 +181,125 @@ describe('PaginaPublica (/)', () => {
   it('si no se puede cargar, ofrece ir a ingresar', async () => {
     await abrirCon('error');
     expect(texto()).toContain('No se pudo cargar la página');
+  });
+});
+
+describe('PaginaPublica con SSR (paso 5D-2)', () => {
+  let http: HttpTestingController;
+  const meta = (selector: string) => TestBed.inject(Meta).getTag(selector)?.content;
+
+  afterEach(() => {
+    http.verify();
+    TestBed.inject(Meta).removeTag("property='og:image'");
+  });
+
+  it('en el navegador, si la página vino del servidor la muestra al instante y no la vuelve a pedir', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PaginaPublica],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    TestBed.inject(TransferState).set(PAGINA_INICIAL, pagina());
+
+    const fixture = TestBed.createComponent(PaginaPublica);
+    fixture.detectChanges(); // un solo dibujo, sin esperar a nadie: igual al del servidor (hidratación)
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Entrená en Gym Norte');
+    await esperar();
+    http.expectNone('/api/pagina');
+    // Se usa una sola vez: si se vuelve a "/" sin recargar, se pide de nuevo.
+    expect(TestBed.inject(TransferState).hasKey(PAGINA_INICIAL)).toBe(false);
+    expect(TestBed.inject(Title).getTitle()).toBe('Gym Norte · Entrená en Gym Norte');
+  });
+
+  it('en el servidor arma la página con lo que trajo server.ts, sin pedidos HTTP, y la deja para el navegador', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PaginaPublica],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: PLATFORM_ID, useValue: 'server' },
+        {
+          provide: REQUEST_CONTEXT,
+          useValue: {
+            origen: 'https://gym-norte.com',
+            gimnasio: {
+              slug: 'gym-norte',
+              nombre: 'Gym Norte',
+              zonaHoraria: 'America/Buenos_Aires',
+            },
+            bienvenida: 'Hola',
+            pagina: pagina(),
+          },
+        },
+      ],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+
+    const fixture = TestBed.createComponent(PaginaPublica);
+    fixture.detectChanges();
+    await esperar();
+
+    http.expectNone('/api/pagina');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Entrená en Gym Norte');
+    expect(TestBed.inject(TransferState).get(PAGINA_INICIAL, null)?.gimnasio).toBe('Gym Norte');
+    expect(meta("property='og:image'")).toBe(`https://gym-norte.com/api/media/${FOTO}/1600`);
+    expect(meta("property='og:url'")).toBe('https://gym-norte.com/');
+    expect(meta("property='og:description'")).toBe('Abierto todos los días');
+  });
+
+  it('en el servidor, sin datos de server.ts (backend caído), no pide nada y deja la página vacía', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PaginaPublica],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: PLATFORM_ID, useValue: 'server' },
+      ],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+
+    const fixture = TestBed.createComponent(PaginaPublica);
+    fixture.detectChanges();
+    await esperar();
+
+    http.expectNone('/api/pagina');
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-vista-pagina')).toBeNull();
+  });
+});
+
+describe('etiquetasDe (Open Graph)', () => {
+  const ORIGEN = 'https://gym-norte.com';
+
+  it('usa la primera foto de la portada en 1600 px, con dirección absoluta', () => {
+    const e = etiquetasDe(pagina(), 'Hola', ORIGEN);
+    expect(e.imagen).toBe(`${ORIGEN}/api/media/${FOTO}/1600`);
+    expect(e.url).toBe(`${ORIGEN}/`);
+    expect(e.titulo).toBe('Gym Norte · Entrená en Gym Norte');
+  });
+
+  it('sin portada visible usa el logo, y si tampoco hay logo, ninguna foto', () => {
+    const sinPortada = pagina();
+    sinPortada.bloques[0].visible = false;
+    expect(etiquetasDe(sinPortada, '', ORIGEN).imagen).toBe(`${ORIGEN}/api/media/${FOTO}/800`);
+    expect(
+      etiquetasDe({ ...sinPortada, tema: { ...sinPortada.tema, logo: null } }, '', ORIGEN).imagen,
+    ).toBeNull();
+  });
+
+  it('la descripción sale de la frase, si no de "quiénes somos", si no de la bienvenida; y se recorta', () => {
+    const p = pagina();
+    expect(etiquetasDe(p, 'Hola', ORIGEN).descripcion).toBe('Abierto todos los días');
+    (p.bloques[0] as { frase: string | null }).frase = null;
+    expect(etiquetasDe(p, 'Hola', ORIGEN).descripcion).toBe('Somos un gimnasio de barrio.');
+    const sinPublicar = pagina({ publicada: false });
+    expect(etiquetasDe(sinPublicar, 'Hola', ORIGEN).descripcion).toBe('Hola');
+    expect(etiquetasDe(sinPublicar, '', ORIGEN).titulo).toBe('Gym Norte');
+    const larga = pagina({ publicada: false });
+    const d = etiquetasDe(larga, 'x'.repeat(300), ORIGEN).descripcion;
+    expect(d.length).toBe(160);
+    expect(d.endsWith('…')).toBe(true);
   });
 });
 

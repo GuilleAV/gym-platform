@@ -99,3 +99,6 @@ jobs:
       - run: npm run test:ci
       # El build de producción detecta errores que los tests no ven (plantillas, presupuestos de tamaño).
       - run: npm run build
+      # El servidor de la página pública (SSR) contra un backend de mentira: que "/" llegue armada, con las
+      # etiquetas para compartir, sin cookies hacia el backend y sin caerse si el backend no responde.
+      - run: npm run test:ssr
