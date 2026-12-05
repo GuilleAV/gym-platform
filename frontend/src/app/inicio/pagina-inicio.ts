@@ -29,6 +29,7 @@ type Paso = 'clave' | 'olvide' | 'restablecer';
           <a routerLink="/recepcion">Ir a recepción</a>
         }
         @if (sesion.armaRutinas()) {
+          <a routerLink="/rutinas">Rutinas</a>
           <a routerLink="/ejercicios">Ejercicios</a>
         }
         @if (sesion.esAdministrador()) {

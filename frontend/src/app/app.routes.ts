@@ -64,5 +64,15 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./entrenamiento/pagina-ejercicios').then((m) => m.PaginaEjercicios),
   },
+  {
+    path: 'rutinas',
+    canActivate: [soloProfesor],
+    loadComponent: () => import('./entrenamiento/pagina-rutinas').then((m) => m.PaginaRutinas),
+  },
+  {
+    path: 'rutinas/:id',
+    canActivate: [soloProfesor],
+    loadComponent: () => import('./entrenamiento/pagina-rutina').then((m) => m.PaginaRutina),
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -82,6 +82,7 @@ class SeguridadConfig {
                         .requestMatchers("/api/personal", "/api/personal/**").hasRole("ADMINISTRADOR")
                         // Entrenamiento (ADR-0012): el catálogo de ejercicios es del profesor y del administrador.
                         .requestMatchers("/api/ejercicios", "/api/ejercicios/**").hasAnyRole("PROFESOR", "ADMINISTRADOR")
+                        .requestMatchers("/api/rutinas", "/api/rutinas/**").hasAnyRole("PROFESOR", "ADMINISTRADOR")
                         // Fotos del gimnasio (ADR-0004): verlas, público (el controlador oculta las privadas); subir,
                         // listar y borrar, el diseñador y el superadmin. El administrador del gimnasio no toca la página.
                         .requestMatchers(HttpMethod.GET, "/api/media/*/*").permitAll()
