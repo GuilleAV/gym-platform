@@ -25,6 +25,10 @@ type Paso = 'clave' | 'olvide' | 'restablecer';
           Hola, <strong>{{ usuario.nombre }}</strong>
         </p>
         <p class="secundario">{{ usuario.email }}</p>
+        @if (sesion.entrena()) {
+          <a routerLink="/entrenar">Mi rutina</a>
+          <a routerLink="/progreso">Mi progreso</a>
+        }
         @if (sesion.esPersonal()) {
           <a routerLink="/recepcion">Ir a recepción</a>
         }

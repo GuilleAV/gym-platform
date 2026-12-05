@@ -6,6 +6,7 @@ import {
   soloDisenador,
   soloPersonal,
   soloProfesor,
+  soloAlumno,
 } from './recepcion/solo-personal.guard';
 
 /**
@@ -73,6 +74,22 @@ export const routes: Routes = [
     path: 'rutinas/:id',
     canActivate: [soloProfesor],
     loadComponent: () => import('./entrenamiento/pagina-rutina').then((m) => m.PaginaRutina),
+  },
+  {
+    path: 'entrenar',
+    canActivate: [soloAlumno],
+    loadComponent: () =>
+      import('./entrenamiento/pagina-mi-entrenamiento').then((m) => m.PaginaMiEntrenamiento),
+  },
+  {
+    path: 'entrenar/sesion/:id',
+    canActivate: [soloAlumno],
+    loadComponent: () => import('./entrenamiento/pagina-sesion').then((m) => m.PaginaSesion),
+  },
+  {
+    path: 'progreso',
+    canActivate: [soloAlumno],
+    loadComponent: () => import('./entrenamiento/pagina-progreso').then((m) => m.PaginaProgreso),
   },
   { path: '**', redirectTo: '' },
 ];
