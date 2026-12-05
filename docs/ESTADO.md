@@ -173,7 +173,7 @@ Plan completo de la Fase 0:
 | 5B | Página pública en Angular; el ingreso pasa a `/ingresar` | ✅ PR #34: `VistaPagina` + 8 bloques, tema con variables CSS, portada mínima, `srcset`, 92 tests de Angular |
 | 5C | Editor del diseñador | ✅ PR #35: `/pagina` (bloques: campos, ordenar, prender/apagar, agregar, quitar; fotos de la galería; errores por bloque; vista previa con `VistaPagina`; publicar; historial), 101 tests de Angular |
 | 5D-1 | Diseñadores de la plataforma (invitación, asignación de gimnasios, entran solo a diseñar) y colores/logo para el superadmin en el editor | PR #36: catálogo V4, `DisenadoresDePlataforma`, `DisenadoresDePlataformaIT`, sección en el panel, 106 tests de Angular |
-| 5D-2 | SSR + Open Graph | |
+| 5D-2 | La página pública se arma en el servidor (SSR) con etiquetas para compartir (Open Graph) | PR #37: `@angular/ssr`, `server.ts` con precarga sin cookies, hidratación, `probar-ssr.mjs` en la CI, 115 tests de Angular |
 
 ## Entorno
 

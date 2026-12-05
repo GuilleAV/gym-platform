@@ -120,6 +120,22 @@ panel…) sigue armándose en el navegador.
 - **Código compatible con SSR:** nada de `window`, `document` ni `localStorage` directo en lo que se arma en el
   servidor.
 
+**Ajuste al implementarlo (5D-2):**
+
+- **Sin `X-Forwarded-Host`:** el servidor Node (`frontend/src/server.ts`) le pide los datos al backend por una
+  dirección interna fija (`GYM_API_INTERNA`) y le reenvía **el header `Host`** del visitante, el mismo que usa el
+  backend de siempre. El backend no cambió ni confía en ningún encabezado nuevo. (El `fetch` de Node ignora el
+  `Host`, por eso la precarga usa `node:http`.) Requisito para producción: el proxy de adelante conserva el `Host`.
+- **Angular no hace pedidos HTTP en el servidor:** `server.ts` trae gimnasio, bienvenida y página **sin cookies**
+  y se los pasa a Angular (`REQUEST_CONTEXT`). Angular los deja en el HTML (`TransferState`) y el navegador los
+  retoma sin volver a pedirlos. El HTML no lleva datos de ninguna persona: es igual para todos y se puede cachear.
+- **`allowedHosts: ['*']`:** los dominios son N y viven en el catálogo. El control lo hacen el backend (404 a un
+  dominio desconocido, y entonces no se arma nada), la dirección interna fija y una validación del formato del
+  `Host`. Al arrancar, Angular avisa que `*` es riesgoso: es esperado.
+- **Si el backend no responde** en 2 segundos, se manda la página vacía y el navegador la arma como antes.
+- **Umbral de revisión:** si el SSR pasa de ~50 pedidos por segundo o el proceso Node supera ~300 MB, cachear el HTML
+  de `/` por gimnasio en el proxy (con invalidación al publicar).
+
 ### 8. Entregas
 
 | Entrega | Qué |

@@ -1,6 +1,16 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import {
+  Injectable,
+  PLATFORM_ID,
+  REQUEST_CONTEXT,
+  TransferState,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { GIMNASIO_INICIAL, leerPrecarga } from '../ssr/precarga';
 
 /** Datos públicos del gimnasio del dominio (GET /api/gimnasio). */
 export interface Gimnasio {
@@ -79,6 +89,40 @@ export class SesionService {
   );
   private carga: Promise<void> | null = null;
 
+  private readonly transferencia = inject(TransferState);
+  private readonly enElServidor = isPlatformServer(inject(PLATFORM_ID));
+  /** true si el gimnasio ya vino resuelto desde el servidor (SSR): no hace falta volver a pedirlo. */
+  private precargado = false;
+
+  constructor() {
+    if (this.enElServidor) {
+      // En el servidor (solo la página pública): los datos los trajo server.ts. Se guardan también en el HTML
+      // (TransferState) para que el navegador arranque igual.
+      const precarga = leerPrecarga(inject(REQUEST_CONTEXT, { optional: true }));
+      if (precarga) {
+        this.aplicarPrecarga(precarga.gimnasio, precarga.bienvenida);
+        this.transferencia.set(GIMNASIO_INICIAL, {
+          gimnasio: precarga.gimnasio,
+          bienvenida: precarga.bienvenida,
+        });
+      }
+    } else {
+      // En el navegador: si la página vino del servidor, arranca con lo mismo que él dibujó (hidratación).
+      const inicial = this.transferencia.get(GIMNASIO_INICIAL, null);
+      if (inicial) {
+        this.transferencia.remove(GIMNASIO_INICIAL);
+        this.aplicarPrecarga(inicial.gimnasio, inicial.bienvenida);
+      }
+    }
+  }
+
+  private aplicarPrecarga(gimnasio: Gimnasio, bienvenida: string): void {
+    this.gimnasio.set(gimnasio);
+    this.bienvenida.set(bienvenida);
+    this.estado.set('listo');
+    this.precargado = true;
+  }
+
   /**
    * Espera a que termine la carga inicial. La usan los guards de rutas: si alguien entra directo a
    * /recepcion, hay que saber primero quién es antes de decidir si puede verla.
@@ -94,17 +138,32 @@ export class SesionService {
   }
 
   private async cargar(): Promise<void> {
+    if (this.enElServidor) {
+      // El servidor nunca llama a la API: lo que necesita ya se lo dio server.ts, y sin cookies no hay usuario.
+      return;
+    }
+    if (!this.precargado && !(await this.cargarGimnasio())) {
+      return;
+    }
+    // Con o sin SSR, quién es el usuario lo averigua siempre el navegador: es el único que tiene la cookie.
+    await this.refrescarCsrf();
+    await this.cargarUsuario();
+    this.estado.set('listo');
+  }
+
+  /** Trae el gimnasio del dominio y su bienvenida. false si el dominio no es de un gimnasio (o es el panel). */
+  private async cargarGimnasio(): Promise<boolean> {
     try {
       this.gimnasio.set(await firstValueFrom(this.http.get<Gimnasio>('/api/gimnasio')));
     } catch (error) {
       if (esEstado(error, 404)) {
         this.estado.set('gimnasio-desconocido');
-        return;
+        return false;
       }
       // En el dominio del panel, /api/gimnasio no existe (401). Se confirma preguntando por el panel.
       if (esEstado(error, 401) && (await this.esElPanel())) {
         this.estado.set('panel');
-        return;
+        return false;
       }
       throw error;
     }
@@ -116,9 +175,7 @@ export class SesionService {
     } catch {
       this.bienvenida.set(''); // la bienvenida es decorativa: si falla, se sigue igual
     }
-    await this.refrescarCsrf();
-    await this.cargarUsuario();
-    this.estado.set('listo');
+    return true;
   }
 
   /**

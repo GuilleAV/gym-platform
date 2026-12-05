@@ -26,13 +26,17 @@ export class App implements OnInit {
   protected readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
 
-  /** La ruta actual, sin #ancla ni ?parámetros. */
+  /**
+   * La ruta actual, sin #ancla ni ?parámetros. Arranca con router.url porque, con hidratación (SSR), la primera
+   * navegación termina antes de que exista este componente: si se esperara el próximo NavigationEnd, el primer
+   * dibujo no sabría que está en "/" y no coincidiría con el del servidor.
+   */
   private readonly ruta = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map((e) => e.urlAfterRedirects.split('#')[0].split('?')[0]),
+      map((e) => sinAnclaNiParametros(e.urlAfterRedirects)),
     ),
-    { initialValue: '' },
+    { initialValue: sinAnclaNiParametros(this.router.url) },
   );
   /** ¿Estamos en la página pública? (la ruta "/") */
   protected readonly enLaPaginaPublica = computed(() => this.ruta() === '/');
@@ -46,4 +50,8 @@ export class App implements OnInit {
   ngOnInit(): void {
     void this.sesion.iniciar();
   }
+}
+
+function sinAnclaNiParametros(url: string): string {
+  return url.split('#')[0].split('?')[0];
 }
