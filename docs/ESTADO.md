@@ -177,7 +177,7 @@ Plan completo de la Fase 0:
 | 6A | Inscripción pública, backend (ADR-0010): ALTCHA, campo trampa, límite por IP, confirmar el correo, bandeja aprobar/rechazar | PR #38: gimnasio V12, `Altcha`, `SolicitudesWeb`, `InscripcionPublicaIT`, `AltchaTest` |
 | 6B | Inscripción pública, pantallas: formulario con ALTCHA, confirmación y bandeja en la recepción | PR #39: `/inscripcion`, `/inscripcion/confirmar`, `BandejaSolicitudes`, botón de la portada, 129 tests de Angular |
 | 7A | Producción: imágenes Docker, Compose con Caddy (HTTPS a pedido), tareas `migrar` y `crear-superadmin`, correo SMTP real, prueba de despliegue en la CI | PR #40: ADR-0011, `infra/produccion/`, `OperacionesIT`, job "Despliegue" |
-| 7B | Backups locales y externos (S3), restauración probada | |
+| 7B | Backups con restic (local + externo S3), cifrados, con restauración probada en la CI; `migrar` recrea los usuarios de MySQL | PR #41: `infra/produccion/respaldos/`, `gp_respaldo`, `OperacionesIT` |
 | 7C | Monitoreo (Uptime Kuma) y guía del primer despliegue | |
 
 ## Entorno

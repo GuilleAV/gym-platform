@@ -39,13 +39,47 @@ Desde el panel creá el primer gimnasio; su dominio obtiene HTTPS solo la primer
 ```bash
 git pull
 $DC build
-# (7B) backup ANTES de migrar
+$DC exec respaldos respaldar.sh          # backup ANTES de migrar
 $DC --profile tareas run --rm migrar     # catálogo + TODAS las bases de gimnasio. Si falla, NO sigas.
 $DC up -d                                # recrea solo los contenedores que cambiaron
 ```
 
 `migrar` termina con código 1 si algún gimnasio no se pudo migrar: el log dice cuál. Los demás quedan al día. Se puede
 volver a correr las veces que haga falta.
+
+## Backups
+
+El contenedor `respaldos` hace un backup **todas las noches** (`GYM_RESPALDO_HORA`, por defecto 03:30). Incluye todas
+las bases (el catálogo y una por gimnasio) y las fotos, y lo guarda en dos lugares, cifrado con `GYM_RESPALDO_CLAVE`:
+
+- **local** (`GYM_RESPALDOS_CARPETA`, mejor en otro disco): para restaurar rápido;
+- **externo** (`GYM_RESPALDO_EXTERNO`, compatible con S3): por si se pierde el servidor.
+
+Guarda 7 diarios, 4 semanales y 12 mensuales. Los domingos verifica una parte de los datos guardados.
+
+> ⚠️ **Guardá fuera del servidor** (en tu gestor de contraseñas): `GYM_RESPALDO_CLAVE`, `GYM_CLAVE_MAESTRA` y una copia
+> del `.env`. Sin la primera no se puede abrir el backup; sin la segunda, el sistema no puede descifrar las claves de las
+> bases de los gimnasios.
+
+| Para… | Comando |
+|---|---|
+| Hacer un backup ahora | `$DC exec respaldos respaldar.sh` |
+| Ver los backups | `$DC exec respaldos sh -c 'RESTIC_PASSWORD="$GYM_RESPALDO_CLAVE" restic -r /respaldos snapshots'` |
+| Ver qué restauraría (no toca nada) | `$DC --profile tareas run --rm restaurar restaurar.sh local` |
+
+### Restaurar (reemplaza las bases y las fotos actuales)
+
+```bash
+$DC --profile tareas run --rm restaurar restaurar.sh local --confirmo     # o "externo"; o un id de instantánea
+$DC --profile tareas run --rm migrar      # vuelve a crear los usuarios de MySQL de cada gimnasio y deja todo al día
+$DC restart backend
+```
+
+En un **servidor nuevo** (se perdió el viejo): seguí "Primer arranque" con el **mismo `.env`**, salteá
+`crear-superadmin` y antes de `up -d` restaurá desde `externo`.
+
+La CI prueba todo esto en cada PR: hace un backup, borra la base de un gimnasio, su usuario de MySQL y una foto,
+restaura desde el repositorio externo y verifica que el gimnasio vuelva a andar.
 
 ## Comandos útiles
 

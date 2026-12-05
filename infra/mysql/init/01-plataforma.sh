@@ -63,4 +63,20 @@ GRANT CREATE USER ON *.* TO 'gp_aprovisionador'@'%';
 GRANT ALL PRIVILEGES ON \`gym\_%\`.* TO 'gp_aprovisionador'@'%' WITH GRANT OPTION;
 SQL
 
+# -----------------------------------------------------------------------------
+# gp_respaldo (opcional, solo producción): lo usa el contenedor de backups (ADR-0011 §7) para LEER todas las
+# bases y volcarlas. Solo lectura: si alguien robara su clave, no podría cambiar ni borrar nada.
+# En desarrollo no se define GP_RESPALDO_DB_PASSWORD y este usuario no se crea.
+# -----------------------------------------------------------------------------
+if [ -n "${GP_RESPALDO_DB_PASSWORD:-}" ]; then
+  CLAVE_RESP="$(sql_literal "$GP_RESPALDO_DB_PASSWORD")"
+  echo "[01-plataforma] creando gp_respaldo (solo lectura, para los backups)"
+  MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --protocol=socket -uroot <<SQL
+CREATE USER IF NOT EXISTS 'gp_respaldo'@'%' IDENTIFIED BY '${CLAVE_RESP}';
+ALTER USER 'gp_respaldo'@'%' IDENTIFIED BY '${CLAVE_RESP}';
+-- SELECT para leer, SHOW VIEW y TRIGGER para volcar vistas y triggers, LOCK TABLES por si alguna tabla no es InnoDB.
+GRANT SELECT, SHOW VIEW, TRIGGER, LOCK TABLES ON \`gym\_%\`.* TO 'gp_respaldo'@'%';
+SQL
+fi
+
 echo "[01-plataforma] listo"
