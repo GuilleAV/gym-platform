@@ -111,6 +111,7 @@ class AislamientoEntreGimnasiosIT extends MysqlPlataformaContenedor {
 
     private static final String CLAVE = "la-misma-clave-en-los-tres";
     private static final String ADMIN = "admin@ais.com";
+    private static final String INTRUSO = "intruso@ais.com";
 
     /** Tres gimnasios y no dos: el código no puede suponer "el otro" gimnasio. */
     private final List<Gym> gimnasios = new ArrayList<>();
@@ -232,12 +233,16 @@ class AislamientoEntreGimnasiosIT extends MysqlPlataformaContenedor {
         assertThat(sigueIntacta(origen, sesionOrigen)).isTrue();
     }
 
-    /** Un cuerpo plausible para cada endpoint, con datos del ORIGEN (lo que intentaría un atacante). */
+    /**
+     * Un cuerpo plausible para cada endpoint, con datos del ORIGEN (lo que intentaría un atacante). Los intentos
+     * fallidos usan otro correo: con el del administrador, el limitador de intentos (que funciona) bloquearía su
+     * cuenta y el resto de la suite no podría entrar.
+     */
     private static String cuerpoPara(String endpoint, Gym origen) {
         return switch (endpoint) {
-            case "POST /api/sesion/ingresar" -> "{\"email\":\"" + ADMIN + "\",\"clave\":\"incorrecta\"}";
-            case "POST /api/sesion/clave/olvide" -> "{\"email\":\"" + ADMIN + "\"}";
-            case "POST /api/sesion/clave/restablecer" -> "{\"email\":\"" + ADMIN + "\",\"codigo\":\"000000\",\"clave\":\"nueva-clave\"}";
+            case "POST /api/sesion/ingresar" -> "{\"email\":\"" + INTRUSO + "\",\"clave\":\"incorrecta\"}";
+            case "POST /api/sesion/clave/olvide" -> "{\"email\":\"" + INTRUSO + "\"}";
+            case "POST /api/sesion/clave/restablecer" -> "{\"email\":\"" + INTRUSO + "\",\"codigo\":\"000000\",\"clave\":\"nueva-clave\"}";
             case "POST /api/invitacion/abrir" -> "{\"token\":\"" + origen.token() + "\"}";
             case "POST /api/inscripciones" -> pedido("Intruso", null);
             default -> "{}";
