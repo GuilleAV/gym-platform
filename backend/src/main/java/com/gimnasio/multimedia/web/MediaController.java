@@ -93,9 +93,13 @@ class MediaController {
     @DeleteMapping("/api/media/{id}")
     ResponseEntity<?> borrar(@PathVariable String id, Authentication quien) throws IOException {
         Long usuarioId = usuarios.idDe(quien.getName()).orElse(null);
-        return media.borrar(id, Auditoria.actor(usuarioId, quien.getName()))
-                ? ResponseEntity.noContent().build()
-                : ResponseEntity.status(HttpStatus.NOT_FOUND).body(NO_ENCONTRADA);
+        try {
+            return media.borrar(id, Auditoria.actor(usuarioId, quien.getName()))
+                    ? ResponseEntity.noContent().build()
+                    : ResponseEntity.status(HttpStatus.NOT_FOUND).body(NO_ENCONTRADA);
+        } catch (ServicioMedia.MediaEnUso e) {
+            return errores(HttpStatus.CONFLICT, "id: " + e.getMessage());
+        }
     }
 
     /** Los mismos roles que pueden subir y borrar (ver SeguridadConfig). */

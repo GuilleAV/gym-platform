@@ -80,6 +80,11 @@ class SeguridadConfig {
                         // listar y borrar, el diseñador y el superadmin. El administrador del gimnasio no toca la página.
                         .requestMatchers(HttpMethod.GET, "/api/media/*/*").permitAll()
                         .requestMatchers("/api/media", "/api/media/**").hasAnyRole("DISENADOR", "SUPERADMIN")
+                        // La página pública (ADR-0009): verla, cualquiera; colores y logo, solo el superadmin; el resto
+                        // (borrador, publicar, historial), el diseñador y el superadmin. El administrador no.
+                        .requestMatchers(HttpMethod.GET, "/api/pagina").permitAll()
+                        .requestMatchers("/api/pagina/tema").hasRole("SUPERADMIN")
+                        .requestMatchers("/api/pagina/**").hasAnyRole("DISENADOR", "SUPERADMIN")
                         // Los endpoints del panel solo existen en el dominio del panel (ADR-0003).
                         .requestMatchers("/api/panel/**").denyAll()
                         .requestMatchers("/error").permitAll()
