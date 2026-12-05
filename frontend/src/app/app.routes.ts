@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router';
 import { PaginaInicio } from './inicio/pagina-inicio';
 import { PaginaPublica } from './pagina-publica/pagina-publica';
-import { soloAdministrador, soloDisenador, soloPersonal } from './recepcion/solo-personal.guard';
+import {
+  soloAdministrador,
+  soloDisenador,
+  soloPersonal,
+  soloProfesor,
+} from './recepcion/solo-personal.guard';
 
 /**
  * Rutas de la app. La página pública (/) y el ingreso (/ingresar) se cargan enseguida: son lo primero que ve todo el
@@ -52,6 +57,12 @@ export const routes: Routes = [
     path: 'pagina',
     canActivate: [soloDisenador],
     loadComponent: () => import('./editor/pagina-editor').then((m) => m.PaginaEditor),
+  },
+  {
+    path: 'ejercicios',
+    canActivate: [soloProfesor],
+    loadComponent: () =>
+      import('./entrenamiento/pagina-ejercicios').then((m) => m.PaginaEjercicios),
   },
   { path: '**', redirectTo: '' },
 ];

@@ -87,6 +87,10 @@ export class SesionService {
   readonly esDisenador = computed(() =>
     (this.usuario()?.roles ?? []).some((r) => r === 'DISENADOR' || r === 'SUPERADMIN'),
   );
+  /** ¿Mostrar "Ejercicios" y "Rutinas"? El profesor y el administrador (ADR-0012). */
+  readonly armaRutinas = computed(() =>
+    (this.usuario()?.roles ?? []).some((r) => r === 'PROFESOR' || r === 'ADMINISTRADOR'),
+  );
   private carga: Promise<void> | null = null;
 
   private readonly transferencia = inject(TransferState);

@@ -30,3 +30,11 @@ export const soloDisenador: CanActivateFn = async () => {
   await sesion.esperarCarga();
   return sesion.esDisenador() ? true : router.parseUrl('/');
 };
+
+/** Deja entrar a /ejercicios y /rutinas al profesor y al administrador (ADR-0012). Comodidad: la seguridad es el 403. */
+export const soloProfesor: CanActivateFn = async () => {
+  const sesion = inject(SesionService);
+  const router = inject(Router);
+  await sesion.esperarCarga();
+  return sesion.armaRutinas() ? true : router.parseUrl('/');
+};

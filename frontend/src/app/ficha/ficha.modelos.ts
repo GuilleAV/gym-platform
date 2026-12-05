@@ -80,6 +80,13 @@ export const NOMBRES_DE_CAMPOS: Record<string, string> = {
   celular: 'Celular',
   fechaNacimiento: 'Fecha de nacimiento',
   altcha: 'Verificación',
+  descripcion: 'Descripción',
+  equipo: 'Equipo',
+  medida: 'Medida',
+  principales: 'Músculos principales',
+  secundarios: 'Músculos secundarios',
+  musculos: 'Músculos',
+  videoUrl: 'Video',
 };
 
 /** "dni: obligatorio" → "DNI: obligatorio". */

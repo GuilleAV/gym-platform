@@ -180,6 +180,14 @@ Plan completo de la Fase 0:
 | 7B | Backups con restic (local + externo S3), cifrados, con restauración probada en la CI; `migrar` recrea los usuarios de MySQL | PR #41: `infra/produccion/respaldos/`, `gp_respaldo`, `OperacionesIT` |
 | 7C | Monitoreo (Uptime Kuma) y guía del primer despliegue | |
 | Demo | Contenido de ejemplo del perfil demo (página con ilustraciones propias, alumnos, solicitudes) y usuarios de recepción y diseño | PR #42: `operaciones/demo/ContenidoDemo`, `ContenidoDemoIT` |
+| F1-1 | Catálogo de ejercicios (ADR-0012): 81 de fábrica con músculos, propios del gimnasio, buscar, ocultar | PR #43: módulo `entrenamiento`, gimnasio V13, `EjerciciosIT`, `/ejercicios` |
+| F1-2 | Rutinas versionadas por alumno | |
+| F1-3 | El alumno registra series y ve su progreso | |
+| F1-4 | Videos por enlace | |
+| F1-5 | Profesores: ficha y postulación | |
+| F1-6 | Gestión de alumnos y revisión final | |
+| F1-7 | App instalable (PWA) | |
+| F1-8 | Kiosco | |
 
 ## Entorno
 

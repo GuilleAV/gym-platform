@@ -10,8 +10,8 @@
 
 name: gimnasio-produccion
 
+# Lo común a la web y a las tareas. Solo el servicio "backend" arma la imagen (build); las tareas la reutilizan.
 x-backend: &backend
-  build: ../../backend
   image: gimnasio/backend:local
   restart: unless-stopped
   env_file: .env
@@ -33,6 +33,29 @@ x-backend: &backend
       aliases:
         # Para que Caddy llame al backend con el nombre del panel (la pregunta de los certificados).
         - ${GYM_PANEL_HOST:?Definí GYM_PANEL_HOST en infra/produccion/.env}
+
+# Lo común al backup diario y a la restauración (solo "respaldos" arma la imagen).
+x-respaldos: &respaldos
+  image: gimnasio/respaldos:local
+  restart: unless-stopped
+  environment: &entorno-respaldos
+    TZ: ${GYM_ZONA_HORARIA:-America/Argentina/Buenos_Aires}
+    GYM_RESPALDO_HORA: ${GYM_RESPALDO_HORA:-03:30}
+    GYM_RESPALDO_CLAVE: ${GYM_RESPALDO_CLAVE:?Definí GYM_RESPALDO_CLAVE (cifra los backups; guardala también fuera del servidor)}
+    GP_RESPALDO_DB_PASSWORD: ${GP_RESPALDO_DB_PASSWORD:?Definí GP_RESPALDO_DB_PASSWORD}
+    GYM_RESPALDO_EXTERNO: ${GYM_RESPALDO_EXTERNO:-}
+    AWS_ACCESS_KEY_ID: ${GYM_RESPALDO_S3_ID:-}
+    AWS_SECRET_ACCESS_KEY: ${GYM_RESPALDO_S3_CLAVE:-}
+    GYM_RESPALDO_AVISO_URL: ${GYM_RESPALDO_AVISO_URL:-}
+  volumes:
+    # Las fotos, solo lectura: el backup nunca puede modificarlas.
+    - media:/datos/media:ro
+    # El repositorio local: idealmente, una carpeta de OTRO disco del servidor.
+    - ${GYM_RESPALDOS_CARPETA:-/var/respaldos/gimnasio}:/respaldos
+  depends_on:
+    mysql:
+      condition: service_healthy
+  networks: [interna]
 
 services:
   caddy:
@@ -68,6 +91,7 @@ services:
 
   backend:
     <<: *backend
+    build: ../../backend
     healthcheck:
       # El CSRF del panel responde sin sesión ni base de un gimnasio: si contesta, la app está viva.
       test: ["CMD-SHELL", "curl -fs -o /dev/null -H \"Host: $$GYM_PANEL_HOST\" http://127.0.0.1:8080/api/panel/sesion/csrf"]
@@ -104,28 +128,9 @@ services:
   # Backups todas las noches (ADR-0011 §7). Solo recibe las claves que necesita, no todo el .env.
   #   Backup ya:  docker compose -f infra/produccion/docker-compose.yml exec respaldos respaldar.sh
   #   Ver lista:  docker compose -f infra/produccion/docker-compose.yml exec respaldos restic -r /respaldos snapshots
-  respaldos: &respaldos
+  respaldos:
+    <<: *respaldos
     build: ./respaldos
-    image: gimnasio/respaldos:local
-    restart: unless-stopped
-    environment: &entorno-respaldos
-      TZ: ${GYM_ZONA_HORARIA:-America/Argentina/Buenos_Aires}
-      GYM_RESPALDO_HORA: ${GYM_RESPALDO_HORA:-03:30}
-      GYM_RESPALDO_CLAVE: ${GYM_RESPALDO_CLAVE:?Definí GYM_RESPALDO_CLAVE (cifra los backups; guardala también fuera del servidor)}
-      GP_RESPALDO_DB_PASSWORD: ${GP_RESPALDO_DB_PASSWORD:?Definí GP_RESPALDO_DB_PASSWORD}
-      GYM_RESPALDO_EXTERNO: ${GYM_RESPALDO_EXTERNO:-}
-      AWS_ACCESS_KEY_ID: ${GYM_RESPALDO_S3_ID:-}
-      AWS_SECRET_ACCESS_KEY: ${GYM_RESPALDO_S3_CLAVE:-}
-      GYM_RESPALDO_AVISO_URL: ${GYM_RESPALDO_AVISO_URL:-}
-    volumes:
-      # Las fotos, solo lectura: el backup nunca puede modificarlas.
-      - media:/datos/media:ro
-      # El repositorio local: idealmente, una carpeta de OTRO disco del servidor.
-      - ${GYM_RESPALDOS_CARPETA:-/var/respaldos/gimnasio}:/respaldos
-    depends_on:
-      mysql:
-        condition: service_healthy
-    networks: [interna]
 
   # Restaurar (perfil "tareas"): REEMPLAZA bases y fotos. Necesita root de MySQL y escribir las fotos.
   #   docker compose -f infra/produccion/docker-compose.yml --profile tareas run --rm restaurar restaurar.sh local --confirmo
