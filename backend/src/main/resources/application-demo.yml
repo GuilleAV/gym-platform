@@ -25,6 +25,9 @@ gym:
   # Con el rol ADMINISTRADOR entra a /recepcion. Entra con correo y contraseña (ADR-0008).
   demo:
     clave: ${GYM_DEMO_CLAVE:}
+    # Contenido de ejemplo para mostrar el sistema: página pública con fotos, alumnos y solicitudes en la bandeja.
+    # Se carga una sola vez por gimnasio (si ya tiene la página publicada, no toca nada).
+    contenido: true
     # Superadmin del panel de la plataforma (http://admin.localhost:4200), con la misma clave (ADR-0003).
     superadmin:
       email: superadmin@admin.localhost
@@ -34,6 +37,14 @@ gym:
         email: admin@gym-norte.localhost
         nombre: Admin Gym Norte
         roles: [ADMINISTRADOR]
+      - gimnasio: gym-norte
+        email: recepcion@gym-norte.localhost
+        nombre: Recepción Gym Norte
+        roles: [RECEPCION]
+      - gimnasio: gym-norte
+        email: disenio@gym-norte.localhost
+        nombre: Diseño Gym Norte
+        roles: [DISENADOR]
       - gimnasio: power-fit
         email: admin@power-fit.localhost
         nombre: Admin Power Fit
