@@ -2,7 +2,7 @@
 
 > **Leer esto primero al empezar cada conversación nueva.** Se actualiza al cerrar cada sesión de trabajo.
 
-**Última actualización:** 04/12/2026 · **Fase actual:** Fase 0 — ADR-0008: ingreso con contraseña y sin MFA, backend en PR #22 y pantallas en PR #23 (mergear juntos); después 0.7 (suite de aislamiento)
+**Última actualización:** 04/12/2026 · **Fase actual:** Fase 0 — ADR-0008: ingreso con contraseña y sin MFA, ADR-0008 en `main`; 0.7 suite de aislamiento en PR #24; después alta de gimnasios desde el panel del superadmin
 
 ---
 
@@ -161,7 +161,7 @@ Plan completo de la Fase 0:
 | 0.4 | Resolución del tenant (dominio → base), con limpieza del contexto | |
 | 0.5 | Aprovisionamiento idempotente de gym_001 y gym_002 | |
 | 0.6 | Spring Security: Argon2id, sesión en cookie, CSRF | |
-| 0.7 | Suite de aislamiento entre tenants (rompe el build si falla) | |
+| 0.7 | Suite de aislamiento entre tenants (rompe el build si falla) | PR #24: `AislamientoEntreGimnasiosIT` |
 
 ## Entorno
 
