@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { LARGO_MINIMO_CLAVE } from '../sesion/sesion.service';
 import { DatosFicha, EnvioFicha, FichaAlumno, OBJETIVOS, traducirError } from './ficha.modelos';
 
 /**
@@ -105,6 +106,37 @@ import { DatosFicha, EnvioFicha, FichaAlumno, OBJETIVOS, traducirError } from '.
         </fieldset>
       }
 
+      @if (pideClave()) {
+        <fieldset>
+          <legend>Tu contraseña</legend>
+          <p class="secundario">
+            Con tu correo y esta contraseña vas a entrar al sistema. Mínimo
+            {{ largoMinimo }} caracteres.
+          </p>
+          <!-- El correo, oculto: le dice al navegador para qué cuenta es la contraseña que va a guardar. -->
+          <input
+            type="email"
+            name="email"
+            autocomplete="username"
+            [value]="ficha().email"
+            hidden
+            readonly
+          />
+          <label>
+            Contraseña
+            <input
+              [type]="verClave() ? 'text' : 'password'"
+              name="new-password"
+              autocomplete="new-password"
+              [formControl]="clave"
+            />
+          </label>
+          <button type="button" class="secundaria" (click)="verClave.set(!verClave())">
+            {{ verClave() ? 'Ocultar contraseña' : 'Mostrar contraseña' }}
+          </button>
+        </fieldset>
+      }
+
       <fieldset>
         <legend>Documentos</legend>
         @for (doc of ficha().documentos; track doc.id) {
@@ -137,7 +169,7 @@ import { DatosFicha, EnvioFicha, FichaAlumno, OBJETIVOS, traducirError } from '.
       }
 
       <div class="acciones">
-        <button type="submit" [disabled]="!todosAceptados() || ocupado()">Enviar ficha</button>
+        <button type="submit" [disabled]="!puedeEnviar() || ocupado()">Enviar ficha</button>
         <button
           type="button"
           class="secundaria"
@@ -156,14 +188,24 @@ export class FormularioFicha implements OnInit {
   readonly errores = input<string[]>([]);
   readonly aviso = input('');
   readonly ocupado = input(false);
+  /** Por invitación, la persona elige su contraseña (ADR-0008 §4). En el mostrador, no. */
+  readonly pideClave = input(false);
   readonly guardar = output<DatosFicha>();
   readonly enviar = output<EnvioFicha>();
 
   protected readonly objetivos = OBJETIVOS;
   protected readonly traducir = traducirError;
   protected readonly aceptados = signal(new Set<string>());
+  protected readonly largoMinimo = LARGO_MINIMO_CLAVE;
+  protected readonly verClave = signal(false);
+  protected readonly clave = new FormControl('', { nonNullable: true });
+  /** Signal con el largo de la contraseña: así "puedeEnviar" se recalcula al escribir. */
+  private readonly largoClave = signal(0);
   protected readonly todosAceptados = computed(() =>
     this.ficha().documentos.every((d) => this.aceptados().has(d.codigo)),
+  );
+  protected readonly puedeEnviar = computed(
+    () => this.todosAceptados() && (!this.pideClave() || this.largoClave() >= LARGO_MINIMO_CLAVE),
   );
 
   protected readonly formulario = new FormGroup({
@@ -181,6 +223,7 @@ export class FormularioFicha implements OnInit {
 
   ngOnInit(): void {
     this.formulario.patchValue(this.ficha().datos); // lo guardado en un borrador anterior
+    this.clave.valueChanges.subscribe((valor) => this.largoClave.set(valor.length));
   }
 
   protected alternar(codigo: string): void {
@@ -196,13 +239,14 @@ export class FormularioFicha implements OnInit {
   }
 
   protected alEnviar(): void {
-    if (!this.todosAceptados() || this.ocupado()) {
+    if (!this.puedeEnviar() || this.ocupado()) {
       return;
     }
     this.enviar.emit({
       datos: this.datos(),
       // Se manda la VERSIÓN que se leyó: si cambió mientras tanto, el backend lo rechaza.
       documentos: this.ficha().documentos.map((d) => ({ codigo: d.codigo, version: d.version })),
+      ...(this.pideClave() ? { clave: this.clave.value } : {}),
     });
   }
 

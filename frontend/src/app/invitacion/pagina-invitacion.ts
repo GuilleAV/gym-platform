@@ -40,6 +40,7 @@ type Estado = 'abriendo' | 'invalida' | 'completando' | 'activo' | 'en-revision'
             [errores]="errores()"
             [aviso]="aviso()"
             [ocupado]="ocupado()"
+            [pideClave]="true"
             (guardar)="guardar($event)"
             (enviar)="enviar($event)"
           />
@@ -48,9 +49,7 @@ type Estado = 'abriendo' | 'invalida' | 'completando' | 'activo' | 'en-revision'
       @case ('activo') {
         <section class="tarjeta">
           <h2>¡Listo, ya sos parte del gimnasio!</h2>
-          <p class="secundario">
-            Para entrar, poné tu correo y te mandamos un código. No necesitás contraseña.
-          </p>
+          <p class="secundario">Ya podés entrar con tu correo y la contraseña que elegiste.</p>
           <a routerLink="/">Ir a ingresar</a>
         </section>
       }

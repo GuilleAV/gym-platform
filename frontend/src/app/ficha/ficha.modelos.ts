@@ -34,10 +34,14 @@ export interface FichaAlumno {
   documentos: DocumentoLegal[];
 }
 
-/** Lo que se manda al enviar: los datos y QUÉ VERSIÓN de cada documento se aceptó. */
+/**
+ * Lo que se manda al enviar: los datos, QUÉ VERSIÓN de cada documento se aceptó y, por invitación, la
+ * contraseña que eligió la persona (ADR-0008 §4).
+ */
 export interface EnvioFicha {
   datos: DatosFicha;
   documentos: { codigo: string; version: number }[];
+  clave?: string;
 }
 
 /** Resultado de guardar o enviar: el estado final o la lista de errores del backend. */
@@ -69,6 +73,7 @@ export const NOMBRES_DE_CAMPOS: Record<string, string> = {
   responsableEmail: 'Correo del responsable',
   responsableVinculo: 'Vínculo con el menor',
   documentos: 'Documentos',
+  clave: 'Contraseña',
   nombre: 'Nombre',
   apellido: 'Apellido',
   email: 'Correo',
