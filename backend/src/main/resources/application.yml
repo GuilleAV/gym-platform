@@ -52,6 +52,12 @@ spring:
       mail.smtp.writetimeout: 5000
 
 gym:
+  # --- Panel de la plataforma (ADR-0003) ------------------------------------------------
+  # Dominio donde se atiende el panel del superadmin. No es de ningún gimnasio.
+  # En producción: GYM_PANEL_HOST=admin.<dominio-de-la-plataforma>
+  panel:
+    host: ${GYM_PANEL_HOST:admin.localhost}
+
   # --- Servidor MySQL (visto desde la app) ---------------------------------------------
   bd:
     host: ${GYM_DB_HOST:127.0.0.1}

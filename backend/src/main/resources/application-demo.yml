@@ -22,10 +22,13 @@ gym:
         dominios: [power-fit.localhost]
 
   # Usuario administrador de ejemplo en cada gimnasio. La clave sale de GYM_DEMO_CLAVE (tu .env).
-  # Con el rol ADMINISTRADOR entra a /recepcion. Ese rol tiene MFA: la primera vez te pide escanear un QR
-  # con una app de autenticación (Google Authenticator, Microsoft Authenticator...).
+  # Con el rol ADMINISTRADOR entra a /recepcion. Entra con correo y contraseña (ADR-0008).
   demo:
     clave: ${GYM_DEMO_CLAVE:}
+    # Superadmin del panel de la plataforma (http://admin.localhost:4200), con la misma clave (ADR-0003).
+    superadmin:
+      email: superadmin@admin.localhost
+      nombre: Superadmin
     usuarios:
       - gimnasio: gym-norte
         email: admin@gym-norte.localhost

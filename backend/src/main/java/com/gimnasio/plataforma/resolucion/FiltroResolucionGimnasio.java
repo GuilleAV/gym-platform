@@ -2,6 +2,7 @@ package com.gimnasio.plataforma.resolucion;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.concurrent.Callable;
 
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.gimnasio.plataforma.ContextoGimnasio;
+import com.gimnasio.plataforma.ContextoPanel;
 import com.gimnasio.plataforma.GimnasioActual;
 
 import jakarta.servlet.FilterChain;
@@ -27,6 +29,8 @@ import jakarta.servlet.http.HttpServletResponse;
  *   <li>Si no está, o el gimnasio no está activo: 404 genérico, sin detalles (no le contamos a un
  *       curioso qué dominios existen ni por qué falló).</li>
  *   <li>Si está: ejecuta el resto del request DENTRO del contexto de ese gimnasio.</li>
+ *   <li>Excepción: el dominio del panel de la plataforma ({@code gym.panel.host}) no es de ningún gimnasio. Se
+ *       atiende en el contexto del panel ({@link ContextoPanel}), sin gimnasio (ADR-0003).</li>
  * </ol>
  *
  * <p><b>Lo que NO hace, a propósito:</b> no lee ningún {@code gimnasioId} de parámetros, headers ni
@@ -44,28 +48,36 @@ class FiltroResolucionGimnasio extends OncePerRequestFilter {
             "{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404}";
 
     private final CatalogoDominios catalogo;
+    private final Optional<String> hostDelPanel;
 
-    FiltroResolucionGimnasio(CatalogoDominios catalogo) {
+    FiltroResolucionGimnasio(CatalogoDominios catalogo, PropiedadesPanel panel) {
         this.catalogo = catalogo;
+        this.hostDelPanel = panel.host() == null ? Optional.empty() : NormalizadorHost.normalizar(panel.host());
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain cadena)
             throws ServletException, IOException {
 
-        Optional<GimnasioActual> gimnasio = NormalizadorHost.normalizar(request.getServerName())
-                .flatMap(catalogo::buscarPorHost);
+        Optional<String> host = NormalizadorHost.normalizar(request.getServerName());
+        boolean esElPanel = host.isPresent() && host.equals(hostDelPanel);
+        Optional<GimnasioActual> gimnasio = esElPanel ? Optional.empty() : host.flatMap(catalogo::buscarPorHost);
 
-        if (gimnasio.isEmpty()) {
+        if (!esElPanel && gimnasio.isEmpty()) {
             responderNoEncontrado(response);
             return;
         }
 
         try {
-            ContextoGimnasio.ejecutarPara(gimnasio.get(), () -> {
+            Callable<Void> seguir = () -> {
                 cadena.doFilter(request, response);
                 return null;
-            });
+            };
+            if (esElPanel) {
+                ContextoPanel.ejecutarEnPanel(seguir);
+            } else {
+                ContextoGimnasio.ejecutarPara(gimnasio.get(), seguir);
+            }
         } catch (IOException | ServletException | RuntimeException e) {
             throw e;
         } catch (Exception e) {

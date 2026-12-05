@@ -56,6 +56,8 @@ import jakarta.servlet.http.Cookie;
  * <p>La promesa central del producto: <b>un gimnasio nunca ve ni toca datos de otro</b>. Los tests de
  * cada módulo ya prueban casos puntuales; esta suite lo prueba <b>para todo el sistema a la vez</b>:</p>
  * <ol>
+ *   <li><b>Panel:</b> los endpoints del panel de la plataforma tampoco responden en el dominio de un gimnasio
+ *       (los cubre la misma prueba de sesión cruzada; la separación completa panel ↔ gimnasio está en PanelSesionIT).</li>
  *   <li><b>Inventario:</b> lee de Spring todos los endpoints que existen. Si alguien agrega uno nuevo y no lo
  *       clasifica acá, el build falla. Así ningún endpoint queda afuera de las pruebas por olvido.</li>
  *   <li><b>Sesión cruzada:</b> con la sesión (y la sesión de ficha) de un gimnasio, llama a <b>cada</b>
@@ -83,7 +85,9 @@ class AislamientoEntreGimnasiosIT extends MysqlPlataformaContenedor {
         /** Con la sesión de ficha que abre el enlace de la invitación. */
         INVITACION,
         /** Con sesión iniciada. */
-        CON_SESION
+        CON_SESION,
+        /** Del panel de la plataforma (ADR-0003): solo existe en su dominio, nunca en el de un gimnasio. */
+        PANEL
     }
 
     /**
@@ -107,7 +111,10 @@ class AislamientoEntreGimnasiosIT extends MysqlPlataformaContenedor {
             Map.entry("POST /api/inscripciones/{id}/reenviar-invitacion", Acceso.CON_SESION),
             Map.entry("GET /api/inscripciones/{id}/ficha", Acceso.CON_SESION),
             Map.entry("PUT /api/inscripciones/{id}/ficha", Acceso.CON_SESION),
-            Map.entry("POST /api/inscripciones/{id}/ficha/enviar", Acceso.CON_SESION)));
+            Map.entry("POST /api/inscripciones/{id}/ficha/enviar", Acceso.CON_SESION),
+            Map.entry("GET /api/panel/sesion/csrf", Acceso.PANEL),
+            Map.entry("POST /api/panel/sesion/ingresar", Acceso.PANEL),
+            Map.entry("GET /api/panel/sesion/yo", Acceso.PANEL)));
 
     private static final String CLAVE = "la-misma-clave-en-los-tres";
     private static final String ADMIN = "admin@ais.com";
@@ -162,7 +169,7 @@ class AislamientoEntreGimnasiosIT extends MysqlPlataformaContenedor {
         assertThat(existentes)
                 .as("""
                         Hay endpoints sin clasificar en la suite de aislamiento.
-                        Agregalos a ENDPOINTS en AislamientoEntreGimnasiosIT (PUBLICO, INVITACION o CON_SESION).""")
+                        Agregalos a ENDPOINTS en AislamientoEntreGimnasiosIT (PUBLICO, INVITACION, CON_SESION o PANEL).""")
                 .isSubsetOf(ENDPOINTS.keySet());
         assertThat(ENDPOINTS.keySet())
                 .as("ENDPOINTS nombra rutas que ya no existen: sacalas de la lista")
@@ -212,6 +219,7 @@ class AislamientoEntreGimnasiosIT extends MysqlPlataformaContenedor {
             String cuerpo = respuesta.getContentAsString();
 
             if (acceso != Acceso.PUBLICO) {
+                // Los del panel también: en el dominio de un gimnasio no existen.
                 assertThat(respuesta.getStatus()).as("un endpoint privado rechaza credenciales de otro gimnasio")
                         .isIn(401, 403, 404);
             }

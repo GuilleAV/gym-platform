@@ -10,6 +10,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Component;
 
 import com.gimnasio.identidad.seguridad.FiltroGimnasioDeLaSesion;
+import com.gimnasio.identidad.seguridad.FiltroSesionDelPanel;
 import com.gimnasio.identidad.seguridad.FiltroVencimientoAbsoluto;
 import com.gimnasio.plataforma.ContextoGimnasio;
 
@@ -36,13 +37,24 @@ class FinalizadorDeIngreso {
         this.reloj = reloj;
     }
 
+    /** Ingreso a un gimnasio: la sesión queda marcada con el gimnasio del dominio. */
     void finalizar(Authentication autenticado, HttpServletRequest request, HttpServletResponse response) {
+        guardar(autenticado, request, response, FiltroGimnasioDeLaSesion.ATRIBUTO_GIMNASIO, ContextoGimnasio.actual().id());
+    }
+
+    /** Ingreso al panel de la plataforma: la sesión queda marcada como del panel (ADR-0003). */
+    void finalizarEnPanel(Authentication autenticado, HttpServletRequest request, HttpServletResponse response) {
+        guardar(autenticado, request, response, FiltroSesionDelPanel.ATRIBUTO_PANEL, Boolean.TRUE);
+    }
+
+    private void guardar(Authentication autenticado, HttpServletRequest request, HttpServletResponse response,
+            String marca, Object valorDeLaMarca) {
         // Nuevo ID de sesión (contra session fixation) y nuevo token CSRF.
         estrategiaAlIngresar.onAuthentication(autenticado, request, response);
         SecurityContext contexto = SecurityContextHolder.createEmptyContext();
         contexto.setAuthentication(autenticado);
         SecurityContextHolder.setContext(contexto);
-        request.getSession().setAttribute(FiltroGimnasioDeLaSesion.ATRIBUTO_GIMNASIO, ContextoGimnasio.actual().id());
+        request.getSession().setAttribute(marca, valorDeLaMarca);
         request.getSession().setAttribute(FiltroVencimientoAbsoluto.ATRIBUTO_INGRESO, reloj.millis());
         contextos.saveContext(contexto, request, response);
     }

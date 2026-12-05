@@ -36,8 +36,8 @@ public class LimpiezaDeSesiones {
     public int limpiar() {
         List<Long> gimnasios = catalogo.queryForList(
                 "SELECT gimnasio_id FROM gimnasio_conexion WHERE estado = 'LISTA'", Long.class);
-        int total = 0;
         long ahora = System.currentTimeMillis();
+        int total = catalogo.update("DELETE FROM sesion WHERE EXPIRY_TIME < ?", ahora); // sesiones del panel
         for (Long gimnasioId : gimnasios) {
             try {
                 total += new JdbcTemplate(pools.para(gimnasioId)).update("DELETE FROM sesion WHERE EXPIRY_TIME < ?", ahora);
