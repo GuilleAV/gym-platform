@@ -4,7 +4,7 @@ import { soloPersonal } from './recepcion/solo-personal.guard';
 
 /**
  * Rutas de la app. Inicio se carga enseguida (es lo primero que ve todo el mundo); invitación y recepción
- * se cargan en diferido (loadComponent): un alumno que solo entra a ver su rutina nunca descarga el
+ * se cargan en diferido, igual que bienvenida (la del personal invitado) (loadComponent): un alumno que solo entra a ver su rutina nunca descarga el
  * código de la recepción.
  */
 export const routes: Routes = [
@@ -12,6 +12,10 @@ export const routes: Routes = [
   {
     path: 'invitacion',
     loadComponent: () => import('./invitacion/pagina-invitacion').then((m) => m.PaginaInvitacion),
+  },
+  {
+    path: 'bienvenida',
+    loadComponent: () => import('./bienvenida/pagina-bienvenida').then((m) => m.PaginaBienvenida),
   },
   {
     path: 'recepcion',

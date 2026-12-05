@@ -73,3 +73,25 @@ button.secundaria {
   font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
   letter-spacing: 0.05em;
 }
+
+/* Confirmaciones ("Listo: …"). */
+.aviso {
+  margin: 0;
+  color: #067647;
+}
+
+/* Tablas simples (lista de gimnasios del panel). En el celular se puede deslizar de costado. */
+.tabla {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #e4e7ec;
+  text-align: left;
+  white-space: nowrap;
+}

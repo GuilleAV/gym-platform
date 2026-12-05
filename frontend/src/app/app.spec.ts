@@ -112,6 +112,29 @@ describe('App (pantalla del gimnasio)', () => {
     expect(texto()).toContain('Gimnasio no encontrado');
   });
 
+  it('en el dominio del panel de la plataforma muestra el ingreso del panel, no el de un gimnasio', async () => {
+    http.expectOne('/api/gimnasio').flush(null, { status: 401, statusText: 'Unauthorized' });
+    await esperar();
+    http.expectOne('/api/panel/sesion/csrf').flush(null);
+    await esperar();
+    // El bloque @defer del panel se descarga aparte: se espera hasta que el panel pida la sesión.
+    let pedidos = http.match('/api/panel/sesion/yo');
+    for (let i = 0; i < 20 && pedidos.length === 0; i++) {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await esperar();
+      pedidos = http.match('/api/panel/sesion/yo');
+    }
+    expect(pedidos.length).toBe(1);
+    pedidos[0].flush(null, { status: 401, statusText: 'Unauthorized' });
+    await esperar();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(texto()).toContain('Panel de la plataforma');
+    expect(elemento('app-paso-clave')).toBeNull();
+  });
+
   it('con una sesión abierta muestra al usuario en vez del formulario', async () => {
     await arrancar({ email: 'ana@correo.com', nombre: 'Ana', gimnasio: 'gym-norte' });
 
