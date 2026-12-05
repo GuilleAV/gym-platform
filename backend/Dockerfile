@@ -9,7 +9,8 @@ WORKDIR /src
 # Primero solo lo que define las dependencias: si no cambia el pom, Docker reutiliza esta capa y no las baja de nuevo.
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
-RUN chmod +x mvnw && ./mvnw -q -B dependency:go-offline
+# Un reintento: si Maven Central tarda o corta una descarga, no falla todo el build por eso.
+RUN chmod +x mvnw && (./mvnw -q -B dependency:go-offline || ./mvnw -B dependency:go-offline)
 COPY src src
 RUN ./mvnw -q -B package -DskipTests \
     && find target -maxdepth 1 -name '*.jar' ! -name '*-plain.jar' -exec cp {} app.jar \;

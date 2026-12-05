@@ -47,24 +47,21 @@ class OperacionesIT extends MysqlPlataformaContenedor {
 
     /**
      * El bug que corrige: un gimnasio creado desde el panel quedaba con el esquema con el que se creó. Al actualizar
-     * el sistema (una migración nueva, como la V12), nadie lo migraba. Acá se simula un gimnasio "viejo": se le borra
-     * la última migración y la tarea "migrar" tiene que volver a aplicarla.
+     * el sistema (una migración nueva), nadie lo migraba. Acá se simula el caso extremo de un gimnasio "viejo": su
+     * base queda vacía (sin ninguna migración) y la tarea "migrar" tiene que dejarla en la última versión. Así el test
+     * no depende de cuál es la última migración: sirve igual cuando se agreguen más.
      */
     @Test
     void laTareaMigrarPoneAlDiaUnGimnasioQueQuedoConElEsquemaViejo() throws Exception {
         GimnasioActual viejo = altas.darDeAlta("ops-viejo", "Ops Viejo", "ops-viejo.localhost");
         String base = "gym_%03d".formatted(viejo.id());
         String ultima = ultimaVersion(base);
-        try (Connection root = conexionRoot(); Statement sql = root.createStatement()) {
-            sql.execute("DROP TABLE `" + base + "`.solicitud_inscripcion, `" + base + "`.envio_formulario, `" + base
-                    + "`.desafio_usado");
-            sql.execute("DELETE FROM `" + base + "`.flyway_schema_history WHERE version = '" + ultima + "'");
-        }
-        assertThat(existeTabla(base, "solicitud_inscripcion")).isFalse();
+        vaciar(base);
+        assertThat(existeTabla(base, "alumno")).isFalse();
 
         assertThat(tareas.ejecutar("migrar")).as("código de salida").isZero();
 
-        assertThat(existeTabla(base, "solicitud_inscripcion")).isTrue();
+        assertThat(existeTabla(base, "alumno")).isTrue();
         assertThat(ultimaVersion(base)).isEqualTo(ultima);
         assertThat(catalogo.queryForObject("SELECT version_esquema FROM gimnasio_conexion WHERE gimnasio_id = ?",
                 String.class, viejo.id())).isEqualTo(ultima);
@@ -76,18 +73,14 @@ class OperacionesIT extends MysqlPlataformaContenedor {
         GimnasioActual sano = altas.darDeAlta("ops-sano", "Ops Sano", "ops-sano.localhost");
         String baseRota = "gym_%03d".formatted(roto.id());
         String baseSana = "gym_%03d".formatted(sano.id());
-        String ultima = ultimaVersion(baseSana);
         try (Connection root = conexionRoot(); Statement sql = root.createStatement()) {
             // Roto a propósito: alguien editó la historia de migraciones (el checksum no coincide).
             sql.execute("UPDATE `" + baseRota + "`.flyway_schema_history SET checksum = 1 WHERE version = '1'");
-            // Sano pero atrasado: sin la última migración (sus tres tablas y su fila en la historia).
-            sql.execute("DROP TABLE `" + baseSana + "`.solicitud_inscripcion, `" + baseSana + "`.envio_formulario, `"
-                    + baseSana + "`.desafio_usado");
-            sql.execute("DELETE FROM `" + baseSana + "`.flyway_schema_history WHERE version = '" + ultima + "'");
         }
+        vaciar(baseSana); // sano pero atrasado
         try {
             assertThat(tareas.ejecutar("migrar")).isEqualTo(1);
-            assertThat(existeTabla(baseSana, "desafio_usado")).as("el sano se migró igual").isTrue();
+            assertThat(existeTabla(baseSana, "alumno")).as("el sano se migró igual").isTrue();
         } finally {
             // Dejarlo como estaba: los otros tests corren "migrar" y esperan éxito.
             catalogo.update("UPDATE gimnasio_conexion SET estado = 'ERROR' WHERE gimnasio_id = ?", roto.id());
@@ -174,6 +167,14 @@ class OperacionesIT extends MysqlPlataformaContenedor {
 
     private org.springframework.test.web.servlet.ResultActions permitido(String dominio) throws Exception {
         return mvc.perform(get("http://" + PANEL + "/api/panel/tls/permitido").param("domain", dominio));
+    }
+
+    /** Deja la base vacía, como si nunca se hubiera migrado (los permisos del usuario del gimnasio siguen). */
+    private void vaciar(String base) throws Exception {
+        try (Connection root = conexionRoot(); Statement sql = root.createStatement()) {
+            sql.execute("DROP DATABASE `" + base + "`");
+            sql.execute("CREATE DATABASE `" + base + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci");
+        }
     }
 
     private String ultimaVersion(String base) throws Exception {
