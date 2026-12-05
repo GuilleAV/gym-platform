@@ -184,6 +184,27 @@ describe('App (pantalla del gimnasio)', () => {
     expect(texto()).toContain('Personal');
   });
 
+  it('el diseñador ve "Fotos de la página"; el administrador no', async () => {
+    await arrancar({
+      email: 'd@correo.com',
+      nombre: 'Dani',
+      gimnasio: 'gym-norte',
+      roles: ['DISENADOR'],
+    });
+    expect(texto()).toContain('Fotos de la página');
+    expect(texto()).not.toContain('Personal');
+  });
+
+  it('el administrador del gimnasio no ve "Fotos de la página"', async () => {
+    await arrancar({
+      email: 'a@correo.com',
+      nombre: 'Ada',
+      gimnasio: 'gym-norte',
+      roles: ['ADMINISTRADOR'],
+    });
+    expect(texto()).not.toContain('Fotos de la página');
+  });
+
   it('la recepción no ve el acceso a "Personal"', async () => {
     await arrancar({
       email: 'r@correo.com',

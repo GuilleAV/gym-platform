@@ -73,6 +73,10 @@ export class SesionService {
   readonly esAdministrador = computed(() =>
     (this.usuario()?.roles ?? []).includes('ADMINISTRADOR'),
   );
+  /** ¿Mostrar "Fotos de la página"? El diseñador y el superadmin; el administrador del gimnasio no (ADR-0004). */
+  readonly esDisenador = computed(() =>
+    (this.usuario()?.roles ?? []).some((r) => r === 'DISENADOR' || r === 'SUPERADMIN'),
+  );
   private carga: Promise<void> | null = null;
 
   /**

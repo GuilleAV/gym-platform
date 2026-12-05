@@ -106,3 +106,46 @@ button.secundaria {
   color: #93370d;
   font-weight: 500;
 }
+
+/* Grilla de fotos (pantalla del diseñador): se adapta sola al ancho, de 2 columnas en el celular a 5 o más. */
+.grilla-fotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.foto {
+  margin: 0;
+}
+
+.foto img,
+.foto-estado {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #f2f4f7;
+}
+
+.foto-estado {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.foto figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.en-linea {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
