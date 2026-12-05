@@ -63,6 +63,14 @@ gym:
     tamanio-maximo: 20MB                    # una foto de celular pesa 3 a 8 MB
     pixeles-maximos: 50000000               # 50 megapíxeles: contra imágenes "bomba" que explotan al abrirse
 
+  # --- Inscripción pública: desafío antirrobots ALTCHA (ADR-0010) -------------------------
+  # La clave firma los desafíos (HMAC). Si falta, se genera una al azar al arrancar (sirve con un solo servidor;
+  # en producción hay que fijarla para que dos servidores acepten los desafíos del otro).
+  altcha:
+    clave: ${GYM_ALTCHA_CLAVE:}
+    prefijo: "0000"      # dificultad: el hash tiene que empezar con estos dígitos hex (~65.000 intentos, 1 a 2 s)
+    vigencia: 10m        # cuánto vale un desafío sin usar
+
   # --- Panel de la plataforma (ADR-0003) ------------------------------------------------
   # Dominio donde se atiende el panel del superadmin. No es de ningún gimnasio.
   # En producción: GYM_PANEL_HOST=admin.<dominio-de-la-plataforma>
