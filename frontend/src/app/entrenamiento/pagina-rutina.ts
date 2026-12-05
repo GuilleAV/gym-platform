@@ -1,5 +1,7 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { incrustable } from './enlace-de-video';
+import { VideoEjercicio } from './video-ejercicio';
 import { Ejercicio, EjerciciosService } from './ejercicios.service';
 import {
   ContenidoRutina,
@@ -42,7 +44,7 @@ const MAX_SERIES = 10;
  */
 @Component({
   selector: 'app-pagina-rutina',
-  imports: [RouterLink],
+  imports: [RouterLink, VideoEjercicio],
   styles: `
     .dia {
       border: 1px solid #e6e8ec;
@@ -230,6 +232,11 @@ const MAX_SERIES = 10;
                       [value]="ej.videoUrl"
                       (input)="ej.videoUrl = valor($event); tocar()"
                   /></label>
+                  @if (ej.videoUrl.trim() && !esVideo(ej.videoUrl)) {
+                    <p class="errores">Ese enlace no es un video de YouTube o Vimeo.</p>
+                  } @else if (ej.videoUrl.trim()) {
+                    <app-video-ejercicio [enlace]="ej.videoUrl" [titulo]="ej.nombre" />
+                  }
                 </div>
               }
 
@@ -358,6 +365,10 @@ export class PaginaRutina implements OnInit {
   protected numero(evento: Event): number | null {
     const texto = (evento.target as HTMLInputElement).value;
     return texto === '' ? null : Number(texto);
+  }
+
+  protected esVideo(enlace: string): boolean {
+    return incrustable(enlace) !== null;
   }
 
   protected fecha(iso: string): string {

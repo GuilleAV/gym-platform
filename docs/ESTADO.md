@@ -182,8 +182,8 @@ Plan completo de la Fase 0:
 | Demo | Contenido de ejemplo del perfil demo (página con ilustraciones propias, alumnos, solicitudes) y usuarios de recepción y diseño | PR #42: `operaciones/demo/ContenidoDemo`, `ContenidoDemoIT` |
 | F1-1 | Catálogo de ejercicios (ADR-0012): 81 de fábrica con músculos, propios del gimnasio, buscar, ocultar | ✅ PR #43: módulo `entrenamiento`, gimnasio V13, `EjerciciosIT`, `/ejercicios` |
 | F1-2 | Rutinas versionadas por alumno: borrador → publicada → anterior; editor del profesor en /rutinas | ✅ PR #44 |
-| F1-3 | El alumno entrena: /entrenar (empezar un día), registra series con bloqueo optimista y descanso; /progreso con gráfico; el profesor ve el progreso | PR (en revisión) |
-| F1-4 | Videos por enlace | |
+| F1-3 | El alumno entrena: /entrenar (empezar un día), registra series con bloqueo optimista y descanso; /progreso con gráfico; el profesor ve el progreso | ✅ PR #45 |
+| F1-4 | Videos de YouTube/Vimeo dentro de la app (sin cookies, se cargan al tocar); el backend solo acepta enlaces a un video | PR (en revisión) |
 | F1-5 | Profesores: ficha y postulación | |
 | F1-6 | Gestión de alumnos y revisión final | |
 | F1-7 | App instalable (PWA) | |

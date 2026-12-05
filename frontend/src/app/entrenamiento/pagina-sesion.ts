@@ -1,6 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EjercicioDelDia } from './rutinas.service';
+import { VideoEjercicio } from './video-ejercicio';
 import {
   MiEntrenamientoService,
   SerieHecha,
@@ -31,7 +32,7 @@ interface Borrador {
  */
 @Component({
   selector: 'app-pagina-sesion',
-  imports: [RouterLink],
+  imports: [RouterLink, VideoEjercicio],
   styles: `
     .ejercicio {
       border-top: 1px solid #e6e8ec;
@@ -81,10 +82,8 @@ interface Borrador {
               @if (ej.descansoSeg) {
                 Descanso {{ ej.descansoSeg }} s
               }
-              @if (ej.videoUrl) {
-                · <a [href]="ej.videoUrl" target="_blank" rel="noopener noreferrer">Ver video</a>
-              }
             </p>
+            <app-video-ejercicio [enlace]="ej.videoUrl" [titulo]="ej.nombre" />
             @if (laVezPasada(ej); as anterior) {
               <p class="secundario">La vez pasada: {{ anterior }}</p>
             }
