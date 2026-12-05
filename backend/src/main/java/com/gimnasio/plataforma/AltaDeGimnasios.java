@@ -37,4 +37,13 @@ public class AltaDeGimnasios {
         return gimnasios.activoPorSlug(slug)
                 .orElseThrow(() -> new IllegalStateException("El gimnasio " + alta.gimnasioId() + " no quedó activo"));
     }
+
+    /**
+     * Lleva todas las bases de gimnasio a la última versión del esquema (paso de cada actualización).
+     *
+     * @return cuántos gimnasios fallaron (0 = todos al día)
+     */
+    public long migrarTodos() {
+        return aprovisionamiento.migrarTodos().stream().filter(r -> !r.ok()).count();
+    }
 }

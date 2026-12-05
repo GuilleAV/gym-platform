@@ -145,7 +145,8 @@ class AislamientoEntreGimnasiosIT extends MysqlPlataformaContenedor {
             Map.entry("POST /api/panel/bienvenida/aceptar", Acceso.PANEL),
             Map.entry("GET /api/panel/disenadores", Acceso.PANEL),
             Map.entry("POST /api/panel/disenadores", Acceso.PANEL),
-            Map.entry("PUT /api/panel/disenadores/{id}/gimnasios", Acceso.PANEL)));
+            Map.entry("PUT /api/panel/disenadores/{id}/gimnasios", Acceso.PANEL),
+            Map.entry("GET /api/panel/tls/permitido", Acceso.PANEL)));
 
     private static final String CLAVE = "la-misma-clave-en-los-tres";
     private static final String ADMIN = "admin@ais.com";

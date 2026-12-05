@@ -16,3 +16,4 @@ Formato: `NNNN-titulo-corto.md` (copiar `0000-plantilla.md`). Un ADR aceptado no
 | 0008 | Ingreso con contraseña, sin MFA (reemplaza partes de 0003, 0005 y 0006) | Aceptado |
 | 0009 | La página pública de cada gimnasio: bloques, tema, diseñadores y SSR | Aceptado |
 | 0010 | Inscripción pública desde la página del gimnasio (ALTCHA, correo confirmado, bandeja) | Aceptado |
+| 0011 | Operaciones y despliegue: Docker Compose, Caddy con HTTPS a pedido, migraciones como paso, backups y monitoreo | Aceptado |

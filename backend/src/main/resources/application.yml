@@ -48,12 +48,19 @@ spring:
     # En desarrollo: Mailpit (infra/docker-compose.yml). En producción: el SMTP real, por variables de entorno.
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+    # En producción, el proveedor de correo (Brevo, Amazon SES, el del dominio…) da usuario y clave SMTP, y se
+    # conecta con STARTTLS (cifrado) en el puerto 587. En desarrollo, Mailpit no pide nada.
+    username: ${MAIL_USUARIO:}
+    password: ${MAIL_CLAVE:}
     default-encoding: UTF-8      # acentos y ñ correctos en asunto y cuerpo
     properties:
       # Timeouts en milisegundos: si el servidor de correo no responde, no bloquear la aplicación.
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
+      mail.smtp.auth: ${MAIL_AUTENTICAR:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.starttls.required: ${MAIL_STARTTLS:false}   # si pedimos cifrado, sin cifrado no se manda
 
 gym:
   # --- Fotos y archivos (ADR-0004) ------------------------------------------------------
@@ -91,6 +98,19 @@ gym:
     # Si se pierde, se pierden esas claves (no los datos): respaldarla APARTE de la base.
     clave-maestra: ${GYM_CLAVE_MAESTRA:}
     version-clave: 1
+
+  # --- Migraciones de las bases de los gimnasios (ADR-0011) -----------------------------
+  # En desarrollo, al arrancar se ponen al día TODAS las bases de gimnasio. En producción va en false y se corre
+  # la tarea "migrar" como paso del despliegue (infra/produccion/README.md).
+  migraciones:
+    gimnasios-al-iniciar: ${GYM_MIGRAR_AL_INICIAR:true}
+
+  # --- Tareas de consola (ADR-0011) -------------------------------------------------------
+  # Vacío = arranca la web normal. "migrar" o "crear-superadmin" = hace eso y termina (ver operaciones/TareasDeConsola).
+  tarea: ${GYM_TAREA:}
+  tarea-email: ${GYM_TAREA_EMAIL:}
+  tarea-nombre: ${GYM_TAREA_NOMBRE:Superadmin}
+  tarea-clave: ${GYM_TAREA_CLAVE:}
 
   # --- Alta de gimnasios (PLA-03) -------------------------------------------------------
   aprovisionamiento:

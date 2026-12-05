@@ -77,6 +77,9 @@ public abstract class MysqlPlataformaContenedor {
         registro.add("gym.aprovisionamiento.password", () -> CLAVE_APROVISIONADOR);
         registro.add("gym.secretos.clave-maestra", () -> CLAVE_MAESTRA_TEST);
         registro.add("gym.monitoreo.disco.demora-inicial", () -> "PT1H");
+        // Cada contexto de Spring de los tests arrancaría migrando TODOS los gimnasios que crearon los tests
+        // anteriores: lento y sin sentido. La migración de todos se prueba aparte (MigrarTodosLosGimnasiosIT).
+        registro.add("gym.migraciones.gimnasios-al-iniciar", () -> "false");
         registro.add("gym.media.raiz", () -> CARPETA_MEDIA.toString()); // las fotos de los tests, en una carpeta temporal
     }
 

@@ -45,6 +45,9 @@ class SeguridadPanelConfig {
                         .requestMatchers(HttpMethod.POST, "/api/panel/sesion/ingresar").permitAll()
                         // Elegir la contraseña de una cuenta invitada al panel: público, pero exige el token.
                         .requestMatchers(HttpMethod.POST, "/api/panel/bienvenida/abrir", "/api/panel/bienvenida/aceptar").permitAll()
+                        // Caddy pregunta si puede sacarle certificado HTTPS a un dominio (ADR-0011). Público: solo dice
+                        // si un dominio es de un gimnasio, y el Caddyfile no lo deja llegar desde internet.
+                        .requestMatchers(HttpMethod.GET, "/api/panel/tls/permitido").permitAll()
                         .requestMatchers("/error").permitAll()
                         // Lo único que puede hacer un diseñador de la plataforma en el panel (ADR-0009 §5): ver sus
                         // gimnasios asignados y entrar a diseñar. Todo lo demás del panel es solo del superadmin.
