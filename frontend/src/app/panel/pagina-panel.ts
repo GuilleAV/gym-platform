@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { textoDeEspera } from '../sesion/texto-de-espera';
 import { PanelService, sugerirSlug } from './panel.service';
+import { SeccionDisenadores } from './seccion-disenadores';
 
 /**
  * El panel de la plataforma (ADR-0003), en el dominio del panel (admin.localhost en desarrollo).
@@ -11,7 +12,7 @@ import { PanelService, sugerirSlug } from './panel.service';
  */
 @Component({
   selector: 'app-pagina-panel',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, SeccionDisenadores],
   template: `
     @if (cargando()) {
       <p class="secundario">Cargando…</p>
@@ -45,7 +46,10 @@ import { PanelService, sugerirSlug } from './panel.service';
       </section>
 
       <section class="tarjeta">
-        <h2>Gimnasios</h2>
+        <h2>{{ panel.esDisenador() ? 'Tus gimnasios' : 'Gimnasios' }}</h2>
+        @if (panel.esDisenador()) {
+          <p class="secundario">Tocá "Entrar" para diseñar la página de cada uno.</p>
+        }
         @if (panel.gimnasios().length === 0) {
           <p class="secundario">Todavía no hay gimnasios.</p>
         } @else {
@@ -83,42 +87,46 @@ import { PanelService, sugerirSlug } from './panel.service';
         }
       </section>
 
-      <form class="tarjeta" [formGroup]="nuevo" (ngSubmit)="crear()">
-        <h2>Nuevo gimnasio</h2>
-        <label>
-          Nombre
-          <input name="nombre" formControlName="nombre" (input)="alCambiarNombre()" />
-        </label>
-        <label>
-          Identificador
-          <input name="slug" formControlName="slug" (input)="slugTocado = true" />
-          <span class="secundario"
-            >Minúsculas, números y guiones. Va en la base y no se cambia.</span
-          >
-        </label>
-        <label>
-          Dominio
-          <input name="dominio" formControlName="dominio" placeholder="gym-sur.localhost" />
-        </label>
-        <label>
-          Correo del primer administrador
-          <input type="email" name="emailAdministrador" formControlName="emailAdministrador" />
-        </label>
-        <label>
-          Nombre del primer administrador
-          <input name="nombreAdministrador" formControlName="nombreAdministrador" />
-        </label>
-        <p class="secundario">
-          Le mandamos un correo con un enlace para que elija su contraseña. Nadie más la conoce.
-        </p>
-        @for (e of errores(); track e) {
-          <p class="error" role="alert">{{ e }}</p>
-        }
-        @if (aviso()) {
-          <p class="aviso" role="status">{{ aviso() }}</p>
-        }
-        <button type="submit" [disabled]="nuevo.invalid || ocupado()">Crear gimnasio</button>
-      </form>
+      @if (!panel.esDisenador()) {
+        <form class="tarjeta" [formGroup]="nuevo" (ngSubmit)="crear()">
+          <h2>Nuevo gimnasio</h2>
+          <label>
+            Nombre
+            <input name="nombre" formControlName="nombre" (input)="alCambiarNombre()" />
+          </label>
+          <label>
+            Identificador
+            <input name="slug" formControlName="slug" (input)="slugTocado = true" />
+            <span class="secundario"
+              >Minúsculas, números y guiones. Va en la base y no se cambia.</span
+            >
+          </label>
+          <label>
+            Dominio
+            <input name="dominio" formControlName="dominio" placeholder="gym-sur.localhost" />
+          </label>
+          <label>
+            Correo del primer administrador
+            <input type="email" name="emailAdministrador" formControlName="emailAdministrador" />
+          </label>
+          <label>
+            Nombre del primer administrador
+            <input name="nombreAdministrador" formControlName="nombreAdministrador" />
+          </label>
+          <p class="secundario">
+            Le mandamos un correo con un enlace para que elija su contraseña. Nadie más la conoce.
+          </p>
+          @for (e of errores(); track e) {
+            <p class="error" role="alert">{{ e }}</p>
+          }
+          @if (aviso()) {
+            <p class="aviso" role="status">{{ aviso() }}</p>
+          }
+          <button type="submit" [disabled]="nuevo.invalid || ocupado()">Crear gimnasio</button>
+        </form>
+
+        <app-seccion-disenadores />
+      }
     }
   `,
 })

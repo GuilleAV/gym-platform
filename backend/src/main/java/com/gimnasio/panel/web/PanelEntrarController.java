@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gimnasio.identidad.DisenadoresDePlataforma;
 import com.gimnasio.panel.AltaConAdministrador;
 import com.gimnasio.plataforma.AccesosDeSuperadmin;
 import com.gimnasio.plataforma.Gimnasios;
@@ -28,20 +29,27 @@ class PanelEntrarController {
 
     private final Gimnasios gimnasios;
     private final AccesosDeSuperadmin accesos;
+    private final DisenadoresDePlataforma disenadores;
 
-    PanelEntrarController(Gimnasios gimnasios, AccesosDeSuperadmin accesos) {
+    PanelEntrarController(Gimnasios gimnasios, AccesosDeSuperadmin accesos, DisenadoresDePlataforma disenadores) {
         this.gimnasios = gimnasios;
         this.accesos = accesos;
+        this.disenadores = disenadores;
     }
 
     @PostMapping("/api/panel/gimnasios/{id}/entrar")
     ResponseEntity<?> entrar(@PathVariable long id, Authentication superadmin, HttpServletRequest request) {
-        Optional<String> dominio = gimnasios.dominioDeActivo(id);
+        boolean disenador = PanelGimnasiosController.esDisenador(superadmin);
+        // Un diseñador solo entra a los gimnasios asignados. Si no lo tiene asignado, responde igual que si no
+        // existiera: no le confirmamos qué gimnasios hay.
+        Optional<String> dominio = disenador && !disenadores.gimnasiosDe(superadmin.getName()).contains(id)
+                ? Optional.empty()
+                : gimnasios.dominioDeActivo(id);
         if (dominio.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("errores", java.util.List.of("gimnasio: no existe o no está activo")));
         }
-        String token = accesos.emitir(id, superadmin.getName());
+        String token = accesos.emitir(id, superadmin.getName(), disenador ? "DISENADOR" : "SUPERADMIN");
         String base = new AltaConAdministrador.EsquemaYPuerto(request.getScheme(), request.getServerPort())
                 .urlPara(dominio.get());
         return ResponseEntity.ok(Map.of("url", base + "/soporte#t=" + token));

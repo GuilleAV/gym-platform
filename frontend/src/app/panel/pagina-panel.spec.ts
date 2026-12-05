@@ -58,12 +58,18 @@ describe('PaginaPanel (panel de la plataforma)', () => {
     input.dispatchEvent(new Event('input'));
   }
 
-  /** Abre el panel con sesión iniciada y la lista de gimnasios. */
-  async function abrirConSesion(): Promise<void> {
-    http.expectOne('/api/panel/sesion/yo').flush({ email: 'yo@plataforma.com', nombre: 'Guille' });
+  /** Abre el panel con sesión iniciada y la lista de gimnasios (el superadmin ve también los diseñadores). */
+  async function abrirConSesion(roles: string[] = ['SUPERADMIN']): Promise<void> {
+    http
+      .expectOne('/api/panel/sesion/yo')
+      .flush({ email: 'yo@plataforma.com', nombre: 'Guille', roles });
     await esperar();
     http.expectOne('/api/panel/gimnasios').flush(GIMNASIOS);
     await refrescar();
+    if (roles.includes('SUPERADMIN')) {
+      http.expectOne('/api/panel/disenadores').flush([]);
+      await refrescar();
+    }
   }
 
   function completarNuevo(): void {
@@ -226,6 +232,52 @@ describe('PaginaPanel (panel de la plataforma)', () => {
 
     expect(texto()).toContain('Ese gimnasio no existe o no está activo');
     expect(navegar).not.toHaveBeenCalled();
+  });
+
+  it('un diseñador de la plataforma solo ve sus gimnasios y "Entrar": ni el alta ni los diseñadores', async () => {
+    await abrirConSesion(['DISENADOR']);
+
+    expect(texto()).toContain('Tus gimnasios');
+    expect(boton('Entrar')).toBeTruthy();
+    expect(texto()).not.toContain('Nuevo gimnasio');
+    expect(texto()).not.toContain('Diseñadores de la plataforma');
+  });
+
+  it('el superadmin invita diseñadores y les marca gimnasios', async () => {
+    http
+      .expectOne('/api/panel/sesion/yo')
+      .flush({ email: 'yo@plataforma.com', nombre: 'Guille', roles: ['SUPERADMIN'] });
+    await esperar();
+    http.expectOne('/api/panel/gimnasios').flush(GIMNASIOS);
+    await refrescar();
+    http
+      .expectOne('/api/panel/disenadores')
+      .flush([{ id: 7, email: 'dani@x.com', nombre: 'Dani', estado: 'ACTIVO', gimnasios: [] }]);
+    await refrescar();
+
+    const casilla = elemento<HTMLInputElement>('app-seccion-disenadores input[type=checkbox]');
+    casilla.click();
+    await esperar();
+    const asignacion = http.expectOne('/api/panel/disenadores/7/gimnasios');
+    expect(asignacion.request.method).toBe('PUT');
+    expect(asignacion.request.body).toEqual({ gimnasios: [1] });
+    asignacion.flush(null, { status: 204, statusText: 'No Content' });
+    await refrescar();
+
+    escribir('input[name=nombreDisenador]', 'Eli');
+    escribir('input[name=emailDisenador]', 'eli@x.com');
+    await refrescar();
+    elemento<HTMLFormElement>('app-seccion-disenadores form').dispatchEvent(new Event('submit'));
+    await esperar();
+    const invitacion = http.expectOne(
+      (r) => r.method === 'POST' && r.url === '/api/panel/disenadores',
+    );
+    expect(invitacion.request.body).toEqual({ email: 'eli@x.com', nombre: 'Eli' });
+    invitacion.flush({ invitacionEnviada: true }, { status: 201, statusText: 'Created' });
+    await esperar();
+    http.expectOne('/api/panel/disenadores').flush([]);
+    await refrescar();
+    expect(texto()).toContain('le mandamos la invitación a eli@x.com');
   });
 
   it('con el formulario incompleto no se puede crear', async () => {

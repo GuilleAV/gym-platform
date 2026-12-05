@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gimnasio.identidad.DisenadoresDePlataforma;
 import com.gimnasio.identidad.InvitacionesDePersonal;
 import com.gimnasio.panel.AltaConAdministrador;
 import com.gimnasio.panel.NuevoGimnasio;
@@ -29,15 +30,26 @@ class PanelGimnasiosController {
 
     private final Gimnasios gimnasios;
     private final AltaConAdministrador alta;
+    private final DisenadoresDePlataforma disenadores;
 
-    PanelGimnasiosController(Gimnasios gimnasios, AltaConAdministrador alta) {
+    PanelGimnasiosController(Gimnasios gimnasios, AltaConAdministrador alta, DisenadoresDePlataforma disenadores) {
         this.gimnasios = gimnasios;
         this.alta = alta;
+        this.disenadores = disenadores;
     }
 
+    /** El superadmin ve todos; un diseñador de la plataforma, solo los que tiene asignados (ADR-0009 §5). */
     @GetMapping("/api/panel/gimnasios")
-    List<ResumenGimnasio> listar() {
+    List<ResumenGimnasio> listar(Authentication quien) {
+        if (esDisenador(quien)) {
+            List<Long> asignados = disenadores.gimnasiosDe(quien.getName());
+            return gimnasios.listar().stream().filter(g -> asignados.contains(g.id())).toList();
+        }
         return gimnasios.listar();
+    }
+
+    static boolean esDisenador(Authentication quien) {
+        return quien.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_DISENADOR"));
     }
 
     @PostMapping("/api/panel/gimnasios")

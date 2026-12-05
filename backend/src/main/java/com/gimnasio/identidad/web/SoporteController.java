@@ -32,6 +32,8 @@ class SoporteController {
 
     /** Cómo se llama el superadmin adentro de un gimnasio (en la sesión y en la auditoría). */
     static final String PREFIJO = "superadmin:";
+    /** El diseñador de la plataforma adentro de un gimnasio (ADR-0009 §5): solo puede diseñar. */
+    static final String PREFIJO_DISENADOR = "disenador-plataforma:";
 
     private static final Map<String, Object> PASE_INVALIDO =
             Map.of("type", "about:blank", "title", "Not Found", "status", 404);
@@ -56,15 +58,18 @@ class SoporteController {
     @PostMapping("/api/soporte/canjear")
     ResponseEntity<?> canjear(@RequestBody(required = false) Pase pase, HttpServletRequest request,
             HttpServletResponse response) {
-        Optional<String> superadmin = accesos.canjear(pase == null ? null : pase.token());
-        if (superadmin.isEmpty()) {
+        Optional<AccesosDeSuperadmin.Pase> canjeado = accesos.canjear(pase == null ? null : pase.token());
+        if (canjeado.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(PASE_INVALIDO);
         }
-        String quien = PREFIJO + superadmin.get();
-        auditoria.registrar(quien, "INGRESO_SUPERADMIN", "sesion", null, null);
-        finalizador.finalizar(UsernamePasswordAuthenticationToken.authenticated(quien, null, List.of(
-                new SimpleGrantedAuthority("ROLE_" + ServicioSuperadmins.ROL),
-                new SimpleGrantedAuthority("ROLE_ADMINISTRADOR"))), request, response);
+        boolean disenador = "DISENADOR".equals(canjeado.get().rol());
+        String quien = (disenador ? PREFIJO_DISENADOR : PREFIJO) + canjeado.get().email();
+        // El diseñador de la plataforma entra SOLO con el rol de diseñador: ni administrador ni superadmin.
+        List<SimpleGrantedAuthority> roles = disenador
+                ? List.of(new SimpleGrantedAuthority("ROLE_DISENADOR"))
+                : List.of(new SimpleGrantedAuthority("ROLE_" + ServicioSuperadmins.ROL), new SimpleGrantedAuthority("ROLE_ADMINISTRADOR"));
+        auditoria.registrar(quien, disenador ? "INGRESO_DISENADOR_PLATAFORMA" : "INGRESO_SUPERADMIN", "sesion", null, null);
+        finalizador.finalizar(UsernamePasswordAuthenticationToken.authenticated(quien, null, roles), request, response);
         return ResponseEntity.noContent().build();
     }
 }

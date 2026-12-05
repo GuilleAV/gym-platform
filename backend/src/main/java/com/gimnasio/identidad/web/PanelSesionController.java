@@ -94,6 +94,6 @@ class PanelSesionController {
         return Map.of(
                 "email", autenticado.getName(),
                 "nombre", superadmins.nombreDe(autenticado.getName()).orElse(""),
-                "roles", List.of(ServicioSuperadmins.ROL));
+                "roles", autenticado.getAuthorities().stream().map(a -> a.getAuthority().replaceFirst("^ROLE_", "")).toList());
     }
 }

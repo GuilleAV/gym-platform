@@ -127,7 +127,12 @@ panel…) sigue armándose en el navegador.
 | 5A | Backend: tablas, validación por bloque, borrador / publicar / historial, tema, página publicada en memoria, permisos |
 | 5B | La página pública en Angular (bloques, tema) y el ingreso pasa a `/ingresar` |
 | 5C | El editor para el diseñador: bloques, campos, elegir fotos de la galería, vista previa, publicar, historial |
-| 5D | SSR + Open Graph, y en el panel: diseñadores de la plataforma y el tema de cada gimnasio |
+| 5D | Diseñadores de la plataforma (panel) y el tema; después, SSR + Open Graph |
+
+**Ajuste al implementarlo (5D):** los **colores y el logo** se cambian desde el editor de la página, en una sección que
+solo ve el superadmin (entra con "Entrar a Gym X"), y no desde un formulario del panel. Así el tema se guarda en la
+base del gimnasio por el camino de siempre (el gimnasio sale del dominio) y no hace falta un endpoint del panel que
+escriba en la base de otro gimnasio. El backend sigue negándoselo a cualquiera que no sea superadmin.
 
 ## Respuestas del dueño (2026-12-05)
 

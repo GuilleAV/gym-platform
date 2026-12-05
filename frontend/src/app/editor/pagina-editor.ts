@@ -6,6 +6,7 @@ import { VistaPagina } from '../pagina-publica/vista-pagina';
 import { SesionService } from '../sesion/sesion.service';
 import { CATALOGO, erroresPorBloque, nombreDe } from './catalogo';
 import { EditorBloque } from './editor-bloque';
+import { SelectorFotos } from './selector-fotos';
 import { EditorService, Version } from './editor.service';
 
 /**
@@ -17,7 +18,7 @@ import { EditorService, Version } from './editor.service';
  */
 @Component({
   selector: 'app-pagina-editor',
-  imports: [RouterLink, EditorBloque, VistaPagina],
+  imports: [RouterLink, EditorBloque, VistaPagina, SelectorFotos],
   template: `
     <a routerLink="/ingresar">← Volver</a>
 
@@ -117,6 +118,45 @@ import { EditorService, Version } from './editor.service';
         </section>
       }
 
+      @if (esSuperadmin()) {
+        <!-- Colores y logo: solo el superadmin (ADR-0009 §3). El diseñador no ve esta sección y el backend se lo niega. -->
+        <section class="tarjeta">
+          <h3>Colores y logo <span class="secundario">(solo superadmin)</span></h3>
+          <div class="en-linea">
+            <label class="en-linea">
+              Principal
+              <input
+                type="color"
+                name="colorPrincipal"
+                [value]="tema().colorPrincipal"
+                (input)="ponerColor('colorPrincipal', $event)"
+              />
+            </label>
+            <label class="en-linea">
+              Secundario
+              <input
+                type="color"
+                name="colorSecundario"
+                [value]="tema().colorSecundario"
+                (input)="ponerColor('colorSecundario', $event)"
+              />
+            </label>
+          </div>
+          <p class="secundario">Logo (de la galería; uno con fondo transparente queda mejor):</p>
+          <app-selector-fotos
+            [fotos]="fotos()"
+            [elegidas]="tema().logo ? [tema().logo!] : []"
+            (cambio)="ponerLogo($event[0] ?? null)"
+          />
+          <button type="button" [disabled]="ocupado()" (click)="guardarTema()">
+            Guardar colores y logo
+          </button>
+          @for (e of erroresTema(); track e) {
+            <p class="error" role="alert">{{ e }}</p>
+          }
+        </section>
+      }
+
       <section class="tarjeta">
         <h3>Historial</h3>
         <button type="button" class="secundaria" (click)="cargarVersiones()">
@@ -166,6 +206,10 @@ export class PaginaEditor implements OnInit {
     publicada: true,
   }));
   protected readonly nombre = nombreDe;
+  protected readonly esSuperadmin = computed(() =>
+    (this.sesion.usuario()?.roles ?? []).includes('SUPERADMIN'),
+  );
+  protected readonly erroresTema = signal<string[]>([]);
 
   async ngOnInit(): Promise<void> {
     await Promise.all([this.cargar(), this.cargarFotos()]);
@@ -247,6 +291,33 @@ export class PaginaEditor implements OnInit {
       await this.cargar(false);
     } catch {
       this.errores.set(new Map([[-1, ['No se pudo publicar. Probá de nuevo.']]]));
+    } finally {
+      this.ocupado.set(false);
+    }
+  }
+
+  protected ponerColor(campo: 'colorPrincipal' | 'colorSecundario', evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value.toUpperCase();
+    this.tema.update((t) => ({ ...t, [campo]: valor }));
+  }
+
+  protected ponerLogo(id: string | null): void {
+    this.tema.update((t) => ({ ...t, logo: id }));
+  }
+
+  /** Los colores y el logo se aplican enseguida en la página publicada (no pasan por el borrador). */
+  protected async guardarTema(): Promise<void> {
+    this.ocupado.set(true);
+    this.erroresTema.set([]);
+    try {
+      const r = await this.servicio.guardarTema(this.tema());
+      if (r.tipo === 'errores') {
+        this.erroresTema.set(r.errores);
+      } else {
+        this.aviso.set('Colores y logo guardados: ya se ven en la página.');
+      }
+    } catch {
+      this.erroresTema.set(['No se pudieron guardar los colores. Probá de nuevo.']);
     } finally {
       this.ocupado.set(false);
     }

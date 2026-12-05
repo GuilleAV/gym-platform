@@ -36,14 +36,17 @@ public class Auditoria {
 
     /**
      * El actor para la auditoría a partir de quién está en la sesión: {@code usuario:<id>} si es un usuario del
-     * gimnasio, o {@code superadmin:<correo>} si entró el superadmin con "Entrar a Gym X" (ADR-0003 §2), que no
+     * gimnasio, o {@code superadmin:<correo>} / {@code disenador-plataforma:<correo>} si entró desde el panel con
+     * "Entrar a Gym X" (ADR-0003 §2, ADR-0009 §5), que no
      * tiene cuenta en el gimnasio.
      */
     public static String actor(Long usuarioId, String principal) {
         if (usuarioId != null) {
             return usuario(usuarioId);
         }
-        return principal != null && principal.startsWith("superadmin:") ? principal : "desconocido";
+        return principal != null && (principal.startsWith("superadmin:") || principal.startsWith("disenador-plataforma:"))
+                ? principal
+                : "desconocido";
     }
 
     /** Actor estándar para un usuario del gimnasio. */

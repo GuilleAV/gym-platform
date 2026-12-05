@@ -171,8 +171,9 @@ Plan completo de la Fase 0:
 | 4B | Pantalla de fotos para el diseñador | ✅ PR #31: `/fotos` (subir varias, estado, miniaturas, borrar con confirmación), acceso "Fotos de la página", 81 tests de Angular |
 | 5A | Página pública, backend (ADR-0009): bloques, borrador / publicar / historial, tema, permisos | ✅ PR #33: módulo `pagina`, V11, `ContenidoTest`, `PaginaIT`; fotos en uso no se borran |
 | 5B | Página pública en Angular; el ingreso pasa a `/ingresar` | ✅ PR #34: `VistaPagina` + 8 bloques, tema con variables CSS, portada mínima, `srcset`, 92 tests de Angular |
-| 5C | Editor del diseñador | PR #35: `/pagina` (bloques: campos, ordenar, prender/apagar, agregar, quitar; fotos de la galería; errores por bloque; vista previa con `VistaPagina`; publicar; historial), 101 tests de Angular |
-| 5D | SSR + Open Graph; diseñadores de la plataforma y tema en el panel | |
+| 5C | Editor del diseñador | ✅ PR #35: `/pagina` (bloques: campos, ordenar, prender/apagar, agregar, quitar; fotos de la galería; errores por bloque; vista previa con `VistaPagina`; publicar; historial), 101 tests de Angular |
+| 5D-1 | Diseñadores de la plataforma (invitación, asignación de gimnasios, entran solo a diseñar) y colores/logo para el superadmin en el editor | PR #36: catálogo V4, `DisenadoresDePlataforma`, `DisenadoresDePlataformaIT`, sección en el panel, 106 tests de Angular |
+| 5D-2 | SSR + Open Graph | |
 
 ## Entorno
 
