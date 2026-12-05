@@ -1,6 +1,8 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { traducirError } from '../ficha/ficha.modelos';
+import { incrustable } from './enlace-de-video';
+import { VideoEjercicio } from './video-ejercicio';
 import {
   DatosEjercicio,
   EQUIPOS,
@@ -29,7 +31,7 @@ function vacio(): DatosEjercicio {
  */
 @Component({
   selector: 'app-pagina-ejercicios',
-  imports: [RouterLink],
+  imports: [RouterLink, VideoEjercicio],
   styles: `
     .filtros {
       display: flex;
@@ -157,6 +159,11 @@ function vacio(): DatosEjercicio {
             [value]="e.datos.videoUrl ?? ''"
             (input)="cambiar({ videoUrl: valor($event) || null })"
         /></label>
+        @if (e.datos.videoUrl && !esVideo(e.datos.videoUrl)) {
+          <p class="error">Ese enlace no es un video de YouTube o Vimeo.</p>
+        } @else if (e.datos.videoUrl) {
+          <app-video-ejercicio [enlace]="e.datos.videoUrl" [titulo]="e.datos.nombre" />
+        }
         @if (errores().length > 0) {
           <ul class="error" role="alert">
             @for (er of errores(); track er) {
@@ -275,6 +282,10 @@ export class PaginaEjercicios implements OnInit {
       this.aviso.set('No se pudieron cargar los músculos.');
     }
     await this.cargar();
+  }
+
+  protected esVideo(enlace: string): boolean {
+    return incrustable(enlace) !== null;
   }
 
   protected valor(evento: Event): string {

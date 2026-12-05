@@ -92,10 +92,10 @@ class EjerciciosIT extends MysqlPlataformaContenedor {
 
     @Test
     void elProfesorCreaUnEjercicioPropioQueSoloVeSuGimnasio() throws Exception {
-        enviar(post("http://" + NORTE + "/api/ejercicios"), profesorNorte, ejercicio("Remo con banda elástica", "https://youtu.be/abc123"))
+        enviar(post("http://" + NORTE + "/api/ejercicios"), profesorNorte, ejercicio("Remo con banda elástica", "https://youtu.be/aB3dE5fG7hI"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.id").isNumber());
         String norte = cuerpo(get("http://" + NORTE + "/api/ejercicios").param("q", "banda elástica").cookie(profesorNorte));
-        assertThat(norte).contains("\"origen\":\"GIMNASIO\"").contains("https://youtu.be/abc123");
+        assertThat(norte).contains("\"origen\":\"GIMNASIO\"").contains("https://youtu.be/aB3dE5fG7hI");
         assertThat(cuerpo(get("http://" + SUR + "/api/ejercicios").param("q", "banda").cookie(profesorSur)))
                 .doesNotContain("Remo con banda elástica");
         // El mismo nombre con otras mayúsculas o sin acento es el mismo ejercicio: no se duplica.
