@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PaginaPanel } from './pagina-panel';
-import { sugerirSlug } from './panel.service';
+import { NAVEGAR_A_OTRO_DOMINIO, sugerirSlug } from './panel.service';
 
 const esperar = () => new Promise((resolver) => setTimeout(resolver, 0));
 
@@ -19,11 +19,17 @@ const GIMNASIOS = [
 describe('PaginaPanel (panel de la plataforma)', () => {
   let fixture: ComponentFixture<PaginaPanel>;
   let http: HttpTestingController;
+  let navegar: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    navegar = vi.fn();
     await TestBed.configureTestingModule({
       imports: [PaginaPanel],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: NAVEGAR_A_OTRO_DOMINIO, useValue: navegar },
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(PaginaPanel);
@@ -191,6 +197,35 @@ describe('PaginaPanel (panel de la plataforma)', () => {
     await refrescar();
 
     expect(texto()).toContain('Ya existe un gimnasio con ese identificador');
+  });
+
+  it('"Entrar" pide el pase y lleva al navegador al dominio del gimnasio', async () => {
+    await abrirConSesion();
+    boton('Entrar').click();
+    await esperar();
+
+    const pedido = http.expectOne('/api/panel/gimnasios/1/entrar');
+    expect(pedido.request.method).toBe('POST');
+    pedido.flush({ url: 'http://gym-norte.localhost:4200/soporte#t=PASE' });
+    await refrescar();
+
+    expect(navegar).toHaveBeenCalledWith('http://gym-norte.localhost:4200/soporte#t=PASE');
+  });
+
+  it('si el gimnasio ya no está activo, lo dice y no se va del panel', async () => {
+    await abrirConSesion();
+    boton('Entrar').click();
+    await esperar();
+    http
+      .expectOne('/api/panel/gimnasios/1/entrar')
+      .flush(
+        { errores: ['gimnasio: no existe o no está activo'] },
+        { status: 404, statusText: 'Not Found' },
+      );
+    await refrescar();
+
+    expect(texto()).toContain('Ese gimnasio no existe o no está activo');
+    expect(navegar).not.toHaveBeenCalled();
   });
 
   it('con el formulario incompleto no se puede crear', async () => {

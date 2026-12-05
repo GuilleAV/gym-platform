@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { InjectionToken, Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 /** El superadmin conectado (GET /api/panel/sesion/yo). */
@@ -31,6 +31,18 @@ export type ResultadoIngresoPanel =
 
 /** 'errores' trae los mensajes "campo: motivo" del backend (400 o 409). */
 export type ResultadoAlta = { tipo: 'ok'; url: string } | { tipo: 'errores'; errores: string[] };
+
+/**
+ * Cómo se sale a otro dominio (el del gimnasio). Es un token para que los tests puedan reemplazarlo: el navegador
+ * simulado de los tests no puede cambiar de página de verdad.
+ */
+export const NAVEGAR_A_OTRO_DOMINIO = new InjectionToken<(url: string) => void>(
+  'navegarAOtroDominio',
+  {
+    providedIn: 'root',
+    factory: () => (url: string) => window.location.assign(url),
+  },
+);
 
 /**
  * Lo que hace el superadmin en el panel de la plataforma (ADR-0003): entrar, ver los gimnasios y crear uno.
@@ -111,6 +123,27 @@ export class PanelService {
       throw error;
     }
   }
+
+  /**
+   * "Entrar a Gym X" (ADR-0003 §2): pide un pase de 60 segundos y va al dominio del gimnasio, donde se canjea.
+   * Devuelve false si el gimnasio no existe o no está activo.
+   */
+  async entrar(gimnasioId: number): Promise<boolean> {
+    try {
+      const { url } = await firstValueFrom(
+        this.http.post<{ url: string }>(`/api/panel/gimnasios/${gimnasioId}/entrar`, {}),
+      );
+      this.navegar(url);
+      return true;
+    } catch (error) {
+      if (esEstado(error, 404)) {
+        return false;
+      }
+      throw error;
+    }
+  }
+
+  private readonly navegar = inject(NAVEGAR_A_OTRO_DOMINIO);
 
   private async refrescarCsrf(): Promise<void> {
     await firstValueFrom(this.http.get<void>('/api/panel/sesion/csrf'));

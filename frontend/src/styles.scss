@@ -95,3 +95,13 @@ button.secundaria {
   text-align: left;
   white-space: nowrap;
 }
+
+/* Aviso fijo cuando el superadmin está adentro de un gimnasio ("Entrar a Gym X"). */
+.aviso-soporte {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: #fff4e5;
+  color: #93370d;
+  font-weight: 500;
+}

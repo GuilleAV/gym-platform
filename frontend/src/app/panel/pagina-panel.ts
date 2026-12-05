@@ -56,6 +56,7 @@ import { PanelService, sugerirSlug } from './panel.service';
                 <th>Identificador</th>
                 <th>Dominio</th>
                 <th>Estado</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -65,10 +66,20 @@ import { PanelService, sugerirSlug } from './panel.service';
                   <td class="monoespaciado">{{ g.slug }}</td>
                   <td class="monoespaciado">{{ g.dominios.join(', ') }}</td>
                   <td>{{ g.estado }}</td>
+                  <td>
+                    @if (g.estado === 'ACTIVO') {
+                      <button type="button" class="secundaria" (click)="entrar(g.id)">
+                        Entrar
+                      </button>
+                    }
+                  </td>
                 </tr>
               }
             </tbody>
           </table>
+        }
+        @if (errorEntrar()) {
+          <p class="error" role="alert">{{ errorEntrar() }}</p>
         }
       </section>
 
@@ -119,6 +130,7 @@ export class PaginaPanel implements OnInit {
   protected readonly errorIngreso = signal('');
   protected readonly errores = signal<string[]>([]);
   protected readonly aviso = signal('');
+  protected readonly errorEntrar = signal('');
   /** Si el superadmin escribió el identificador a mano, ya no se lo pisamos con la sugerencia. */
   protected slugTocado = false;
 
@@ -180,6 +192,18 @@ export class PaginaPanel implements OnInit {
       this.errorIngreso.set('No se pudo conectar con el servidor. Probá de nuevo.');
     } finally {
       this.ocupado.set(false);
+    }
+  }
+
+  /** "Entrar a Gym X": el navegador se va al dominio del gimnasio con un pase de 60 segundos. */
+  protected async entrar(gimnasioId: number): Promise<void> {
+    this.errorEntrar.set('');
+    try {
+      if (!(await this.panel.entrar(gimnasioId))) {
+        this.errorEntrar.set('Ese gimnasio no existe o no está activo.');
+      }
+    } catch {
+      this.errorEntrar.set('No se pudo entrar al gimnasio. Probá de nuevo.');
     }
   }
 
