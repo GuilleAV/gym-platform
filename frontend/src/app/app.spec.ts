@@ -210,6 +210,7 @@ describe('App (pantalla del gimnasio)', () => {
       roles: ['DISENADOR'],
     });
     expect(texto()).toContain('Fotos de la página');
+    expect(texto()).toContain('Editar la página');
     expect(texto()).not.toContain('Personal');
   });
 

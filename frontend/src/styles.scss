@@ -307,3 +307,76 @@ button.secundaria {
   color: #667085;
   font-size: 0.9rem;
 }
+
+/* Editor de la página (ADR-0009). */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.encabezado-bloque {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.encabezado-bloque h3 {
+  margin: 0;
+  flex: 1;
+}
+
+.bloque-editor.apagado {
+  opacity: 0.6;
+}
+
+.item {
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.item.en-fila {
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+}
+
+.miniatura {
+  position: relative;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: none;
+}
+
+.miniatura img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+.miniatura.elegida {
+  border-color: #1d4ed8;
+}
+
+.miniatura .orden {
+  position: absolute;
+  top: 0.3rem;
+  left: 0.3rem;
+  min-width: 1.5rem;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* La vista previa sale del ancho angosto del editor para verse como la página real. */
+.vista-previa {
+  margin: 0 calc(50% - 50vw);
+  border-top: 4px dashed #f59e0b;
+}
