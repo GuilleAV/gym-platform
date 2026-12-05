@@ -38,6 +38,8 @@
         <mysql.image>mysql:8.4.13</mysql.image>
         <!-- Imagen de Mailpit para los tests de integración. DEBE coincidir con infra/docker-compose.yml. -->
         <mailpit.image>axllent/mailpit:v1.34.0</mailpit.image>
+        <!-- Lectura de imágenes (ADR-0004): JPEG de cualquier cámara (CMYK, dañados) y WebP. Java puro, sin nativos. -->
+        <twelvemonkeys.version>3.15.0</twelvemonkeys.version>
 
         <!--
             Spring Modulith NO está en el BOM de Spring Boot, por eso fijamos su versión acá.
@@ -85,6 +87,17 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <!-- Plugins de ImageIO para LEER fotos: JPEG más tolerante que el del JDK y WebP (solo lectura). -->
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-jpeg</artifactId>
+            <version>${twelvemonkeys.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>${twelvemonkeys.version}</version>
         </dependency>
         <!-- Spring Security: autenticación, autorización, CSRF, cabeceras de seguridad. -->
         <dependency>

@@ -116,6 +116,10 @@ class AislamientoEntreGimnasiosIT extends MysqlPlataformaContenedor {
             Map.entry("PUT /api/inscripciones/{id}/ficha", Acceso.CON_SESION),
             Map.entry("POST /api/inscripciones/{id}/ficha/enviar", Acceso.CON_SESION),
             Map.entry("GET /api/personal", Acceso.CON_SESION),
+            Map.entry("POST /api/media", Acceso.CON_SESION),
+            Map.entry("GET /api/media", Acceso.CON_SESION),
+            Map.entry("GET /api/media/{id}/{variante}", Acceso.PUBLICO),
+            Map.entry("DELETE /api/media/{id}", Acceso.CON_SESION),
             Map.entry("POST /api/personal/invitar", Acceso.CON_SESION),
             Map.entry("POST /api/personal/{id}/reenviar", Acceso.CON_SESION),
             Map.entry("GET /api/panel/sesion/csrf", Acceso.PANEL),
@@ -218,7 +222,8 @@ class AislamientoEntreGimnasiosIT extends MysqlPlataformaContenedor {
         for (Cookie credencial : List.of(sesionOrigen, abrirFicha(origen))) {
             Cookie csrfDestino = csrf(destino.host()); // el CSRF del destino es válido: lo que se prueba es la sesión
             String[] partes = endpoint.split(" ", 2);
-            String ruta = partes[1].replace("{id}", Long.toString(origen.inscripcionId()));
+            // Cualquier variable de la ruta ({id}, {variante}…) se llena con el id de algo del ORIGEN.
+            String ruta = partes[1].replaceAll("\\{[^}]+}", Long.toString(origen.inscripcionId()));
             MockHttpServletResponse respuesta = mvc.perform(request(HttpMethod.valueOf(partes[0]), "http://" + destino.host() + ruta)
                             .cookie(csrfDestino, credencial)
                             .header("X-XSRF-TOKEN", csrfDestino.getValue())

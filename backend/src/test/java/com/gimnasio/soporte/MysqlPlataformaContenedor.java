@@ -32,6 +32,17 @@ public abstract class MysqlPlataformaContenedor {
     protected static final String CLAVE_MAESTRA_TEST = Base64.getEncoder()
             .encodeToString("clave-maestra-solo-para-tests!!!".getBytes(StandardCharsets.US_ASCII));
 
+    /** Fotos de los tests: una carpeta temporal, nunca la de desarrollo. */
+    protected static final Path CARPETA_MEDIA = crearCarpetaMedia();
+
+    private static Path crearCarpetaMedia() {
+        try {
+            return java.nio.file.Files.createTempDirectory("gym-media-test");
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
     private static final Path SCRIPT_INIT = Path.of("..", "infra", "mysql", "init", "01-plataforma.sh");
 
     protected static final MySQLContainer MYSQL =
@@ -66,6 +77,7 @@ public abstract class MysqlPlataformaContenedor {
         registro.add("gym.aprovisionamiento.password", () -> CLAVE_APROVISIONADOR);
         registro.add("gym.secretos.clave-maestra", () -> CLAVE_MAESTRA_TEST);
         registro.add("gym.monitoreo.disco.demora-inicial", () -> "PT1H");
+        registro.add("gym.media.raiz", () -> CARPETA_MEDIA.toString()); // las fotos de los tests, en una carpeta temporal
     }
 
     /** Conexión como root, solo para que los tests inspeccionen el servidor (nunca la usa la app). */
