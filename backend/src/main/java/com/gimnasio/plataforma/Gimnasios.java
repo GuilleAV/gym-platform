@@ -30,6 +30,20 @@ public class Gimnasios {
                 slug).stream().findFirst();
     }
 
+    /** El gimnasio ACTIVO con ese id (para tareas en segundo plano que recorren gimnasios), o vacío. */
+    public Optional<GimnasioActual> activoPorId(long id) {
+        return catalogo.query("SELECT id, slug, nombre, zona_horaria FROM gimnasio WHERE id = ? AND estado = 'ACTIVO'",
+                (fila, n) -> new GimnasioActual(fila.getLong("id"), fila.getString("slug"), fila.getString("nombre"),
+                        ZoneId.of(fila.getString("zona_horaria"))),
+                id).stream().findFirst();
+    }
+
+    /** Los ids de los gimnasios ACTIVOS con la base lista (para recorrerlos en segundo plano). */
+    public List<Long> idsActivos() {
+        return catalogo.queryForList("SELECT g.id FROM gimnasio g JOIN gimnasio_conexion c ON c.gimnasio_id = g.id"
+                + " WHERE g.estado = 'ACTIVO' AND c.estado = 'LISTA' ORDER BY g.id", Long.class);
+    }
+
     /** ¿Existe un gimnasio con ese slug, en cualquier estado? */
     public boolean existe(String slug) {
         Integer cantidad = catalogo.queryForObject("SELECT COUNT(*) FROM gimnasio WHERE slug = ?", Integer.class, slug);

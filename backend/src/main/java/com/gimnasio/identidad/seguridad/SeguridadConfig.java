@@ -76,6 +76,10 @@ class SeguridadConfig {
                         .requestMatchers("/api/inscripciones", "/api/inscripciones/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
                         // El personal del gimnasio (paso 3): solo el administrador invita y ve al personal.
                         .requestMatchers("/api/personal", "/api/personal/**").hasRole("ADMINISTRADOR")
+                        // Fotos del gimnasio (ADR-0004): verlas, público (el controlador oculta las privadas); subir,
+                        // listar y borrar, el diseñador y el superadmin. El administrador del gimnasio no toca la página.
+                        .requestMatchers(HttpMethod.GET, "/api/media/*/*").permitAll()
+                        .requestMatchers("/api/media", "/api/media/**").hasAnyRole("DISENADOR", "SUPERADMIN")
                         // Los endpoints del panel solo existen en el dominio del panel (ADR-0003).
                         .requestMatchers("/api/panel/**").denyAll()
                         .requestMatchers("/error").permitAll()

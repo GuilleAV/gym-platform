@@ -165,8 +165,10 @@ Plan completo de la Fase 0:
 | 2A | Panel: cuenta del superadmin e ingreso en `admin.localhost` (ADR-0003) | ✅ PR #25: `PanelSesionIT`. Pendiente: comando de consola `crear-superadmin` |
 | 2B | Alta de gimnasios desde el panel + invitación del primer administrador | ✅ PR #26: módulo `panel`, `InvitacionesDePersonal` (V9), `/api/bienvenida/*`, `AltaDeGimnasiosIT`. Pendiente: reenviar la invitación y reintentar un alta que falló a medias |
 | 2C | Pantallas del panel y "Elegí tu contraseña" | ✅ PR #27: `PaginaPanel` (diferida con `@defer`), `/bienvenida`, 54 tests de Angular |
-| 2D | "Entrar a Gym X" (token de 60 s canjeado en el dominio del gimnasio) | PR #28 (esperando OK): catálogo V3 `acceso_superadmin`, `AccesosDeSuperadmin`, `/api/soporte/canjear`, `EntrarAGimnasioIT`, `/soporte` y aviso fijo |
-| 3 | Alta de personal: el administrador invita (cualquier rol activo menos ALUMNO), lista y reenvía | PR #29 (encima de #28): `ServicioPersonal`, `/api/personal`, `PersonalIT`, pantalla `/personal`. Pendiente: dar de baja a alguien del personal y cambiarle el rol |
+| 2D | "Entrar a Gym X" (token de 60 s canjeado en el dominio del gimnasio) | ✅ PR #28: catálogo V3 `acceso_superadmin`, `AccesosDeSuperadmin`, `/api/soporte/canjear`, `EntrarAGimnasioIT`, `/soporte` y aviso fijo |
+| 3 | Alta de personal: el administrador invita (cualquier rol activo menos ALUMNO), lista y reenvía | ✅ PR #29: `ServicioPersonal`, `/api/personal`, `PersonalIT`, pantalla `/personal`. Pendiente: dar de baja a alguien del personal y cambiarle el rol |
+| 4A | Fotos (ADR-0004): subir, procesar en segundo plano (original limpia + 320/800/1600) y servir | PR #30: módulo `multimedia`, V10 (`media`, `media_variante`, rol DISENADOR), `MediaIT` y unitarios |
+| 4B | Pantalla de fotos para el diseñador | |
 
 ## Entorno
 

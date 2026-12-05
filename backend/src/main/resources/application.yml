@@ -4,6 +4,10 @@
 spring:
   application:
     name: gimnasio
+  servlet:
+    multipart:
+      max-file-size: 20MB     # igual que gym.media.tamanio-maximo
+      max-request-size: 21MB
 
   # --- Catálogo de la plataforma (gym_platform) ---------------------------------------
   # La app lo lee con gp_app: solo datos, sin permisos para crear o borrar tablas (ADR-0002 §3).
@@ -52,6 +56,13 @@ spring:
       mail.smtp.writetimeout: 5000
 
 gym:
+  # --- Fotos y archivos (ADR-0004) ------------------------------------------------------
+  media:
+    raiz: ${GYM_MEDIA_PATH:./data/media}   # carpeta raíz; adentro, una carpeta por gimnasio
+    cuota-por-gimnasio: 5GB                 # tope de espacio por gimnasio (originales + versiones)
+    tamanio-maximo: 20MB                    # una foto de celular pesa 3 a 8 MB
+    pixeles-maximos: 50000000               # 50 megapíxeles: contra imágenes "bomba" que explotan al abrirse
+
   # --- Panel de la plataforma (ADR-0003) ------------------------------------------------
   # Dominio donde se atiende el panel del superadmin. No es de ningún gimnasio.
   # En producción: GYM_PANEL_HOST=admin.<dominio-de-la-plataforma>

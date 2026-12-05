@@ -56,6 +56,23 @@ Volumen estimado del piloto (~100 alumnos): menos de 1 GB en fotos/documentos y 
   Sin esto, ante una falla se recupera la base pero no las fotos. La restauración se prueba.
 - **Alerta de disco** al 70 % y al 85 % de uso.
 
+## Ajustes al implementarlo (paso 4, 05/12/2026)
+
+1. **JPEG en vez de WebP, por ahora.** Java no escribe WebP: las opciones gratuitas usan código nativo (libwebp, con
+   una falla de seguridad grave en 2023) o un programa externo. Lo que más aliviana una foto es achicarla (una foto de
+   5 MB queda en ~80 KB a 800 px); WebP ahorraría un 25-35 % más. Las versiones se guardan en **JPEG calidad 0,82**, y
+   en **PNG** si la imagen tiene partes transparentes (un logo). La codificación está en un solo lugar
+   (`ProcesadorDeImagenes`): pasar a WebP es cambiar esa pieza.
+   **Umbral:** cuando lleguen los videos (que necesitan ffmpeg), evaluar WebP con ese mismo programa.
+2. **Se aceptan JPEG, PNG y WebP** (lectura con TwelveMonkeys ImageIO, Java puro). HEIC (iPhone) no se lee en el
+   servidor: Safari lo convierte a JPEG al subirlo.
+3. **Orientación EXIF:** antes de borrar el EXIF, la foto se gira según lo que dice (si no, las fotos verticales de
+   celular quedan de costado).
+4. **Quién toca las fotos de la página** (decisión del dueño): el rol nuevo **DISENADOR** (Diseñador/a de la página,
+   uno por gimnasio, invitado desde *Personal*) y el superadmin. **El administrador del gimnasio no.** El diseñador de
+   la plataforma (que atiende varios gimnasios) y el permiso aparte para colores y logo llegan con la página pública.
+5. **Límites concretos:** foto de hasta 20 MB, hasta 50 megapíxeles y 5 GB por gimnasio (configurables).
+
 ## Alternativas consideradas
 
 | Alternativa | Por qué no (por ahora) |
