@@ -1,0 +1,131 @@
+# La plataforma completa para un servidor (VPS) Linux con Docker (ADR-0011).
+#
+# Uso (en el servidor, desde la carpeta del repo):
+#   cp infra/produccion/.env.example infra/produccion/.env   # y completar (chmod 600)
+#   docker compose -f infra/produccion/docker-compose.yml up -d --build
+# Los pasos completos, incluido el primer arranque y cada actualización: infra/produccion/README.md
+#
+# Desde internet solo se ven los puertos 80 y 443 (Caddy). El backend, el servidor Node y MySQL viven en una red
+# interna de Docker: nadie de afuera les puede hablar directo.
+
+name: gimnasio-produccion
+
+x-backend: &backend
+  build: ../../backend
+  image: gimnasio/backend:local
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    GYM_DB_HOST: mysql
+    GYM_DB_PORT: "3306"
+    # La web NO migra al arrancar: las migraciones son un paso del despliegue (tarea "migrar"), después del backup.
+    GYM_MIGRAR_AL_INICIAR: "false"
+    # Detrás de Caddy: la IP real del visitante (para los límites de intentos) y el https:// (para los enlaces de los
+    # correos) llegan en X-Forwarded-For / X-Forwarded-Proto. Tomcat solo les cree a proxies de la red interna.
+    SERVER_FORWARD_HEADERS_STRATEGY: native
+  depends_on:
+    mysql:
+      condition: service_healthy
+  volumes:
+    - media:/datos/media
+  networks:
+    interna:
+      aliases:
+        # Para que Caddy llame al backend con el nombre del panel (la pregunta de los certificados).
+        - ${GYM_PANEL_HOST:?Definí GYM_PANEL_HOST en infra/produccion/.env}
+
+services:
+  caddy:
+    image: caddy:2.11
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    environment:
+      GYM_PANEL_HOST: ${GYM_PANEL_HOST}
+      GYM_CORREO_ACME: ${GYM_CORREO_ACME:?Definí GYM_CORREO_ACME (para avisos de Let's Encrypt)}
+      GYM_CERTIFICADOS_LOCALES: ${GYM_CERTIFICADOS_LOCALES:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Los certificados: si se pierden, Caddy los vuelve a pedir, pero Let's Encrypt limita cuántos por semana.
+      - caddy-datos:/data
+      - caddy-config:/config
+    depends_on:
+      - backend
+      - frontend
+    networks: [interna]
+
+  frontend:
+    build: ../../frontend
+    image: gimnasio/frontend:local
+    restart: unless-stopped
+    environment:
+      GYM_API_INTERNA: http://backend:8080
+      # Caddy está en la red interna de Docker: solo a esas IPs se les cree X-Forwarded-Proto.
+      GYM_PROXY_CONFIABLE: uniquelocal
+    networks: [interna]
+
+  backend:
+    <<: *backend
+    healthcheck:
+      # El CSRF del panel responde sin sesión ni base de un gimnasio: si contesta, la app está viva.
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H \"Host: $$GYM_PANEL_HOST\" http://127.0.0.1:8080/api/panel/sesion/csrf"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # Tareas de consola (no arrancan solas: perfil "tareas"). Usan la misma imagen del backend.
+  #   docker compose -f infra/produccion/docker-compose.yml --profile tareas run --rm migrar
+  migrar:
+    <<: *backend
+    profiles: [tareas]
+    restart: "no"
+    environment:
+      GYM_DB_HOST: mysql
+      GYM_DB_PORT: "3306"
+      GYM_MIGRAR_AL_INICIAR: "true"       # el catálogo lo migra Flyway al arrancar…
+      GYM_TAREA: migrar                    # …y la tarea migra todas las bases de gimnasio y termina.
+    networks: [interna]                    # sin el alias del panel: ese nombre es solo del backend web
+  #   docker compose -f infra/produccion/docker-compose.yml --profile tareas run --rm \
+  #     -e GYM_TAREA_EMAIL=vos@tu-dominio.com crear-superadmin
+  crear-superadmin:
+    <<: *backend
+    profiles: [tareas]
+    restart: "no"
+    environment:
+      GYM_DB_HOST: mysql
+      GYM_DB_PORT: "3306"
+      GYM_MIGRAR_AL_INICIAR: "false"
+      GYM_TAREA: crear-superadmin
+    networks: [interna]
+
+  mysql:
+    image: mysql:8.4.13
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Definí MYSQL_ROOT_PASSWORD}
+      GP_APP_DB_PASSWORD: ${GP_APP_DB_PASSWORD:?Definí GP_APP_DB_PASSWORD}
+      GP_APROVISIONADOR_DB_PASSWORD: ${GP_APROVISIONADOR_DB_PASSWORD:?Definí GP_APROVISIONADOR_DB_PASSWORD}
+    command:
+      - --default-time-zone=+00:00
+    # Sin "ports": MySQL no se publica. Solo lo ven los contenedores de la red interna.
+    volumes:
+      - mysql-datos:/var/lib/mysql
+      - ../mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [interna]
+
+networks:
+  interna:
+
+volumes:
+  mysql-datos:
+  media:
+  caddy-datos:
+  caddy-config:

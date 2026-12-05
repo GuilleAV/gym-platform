@@ -104,6 +104,47 @@ public class ServicioAprovisionamiento {
         }
     }
 
+    /** Cómo quedó un gimnasio después de {@link #migrarTodos()}. {@code error} es null si salió bien. */
+    public record ResultadoMigracion(long gimnasioId, String nombreBd, String versionEsquema, String error) {
+        public boolean ok() {
+            return error == null;
+        }
+    }
+
+    /**
+     * Lleva TODAS las bases de gimnasio (las que están LISTA) a la última versión del esquema común.
+     *
+     * <p>Hace falta en cada actualización del sistema: una versión nueva puede traer migraciones nuevas (por ejemplo,
+     * la V12) y los gimnasios que ya existían no las tienen. Antes solo se migraban al darse de alta, así que un
+     * gimnasio creado desde el panel se quedaba con el esquema viejo.</p>
+     *
+     * <p>De a uno y sin cortar: si uno falla, se registra y se sigue con el resto (un gimnasio con problemas no deja
+     * a los demás sin actualizar). Cada base guarda su propia historia de migraciones, así que se puede reintentar.</p>
+     */
+    public List<ResultadoMigracion> migrarTodos() {
+        List<ResultadoMigracion> resultados = new java.util.ArrayList<>();
+        List<java.util.Map<String, Object>> bases = catalogo.queryForList(
+                "SELECT gimnasio_id, nombre_bd FROM gimnasio_conexion WHERE estado = 'LISTA' ORDER BY gimnasio_id");
+        for (java.util.Map<String, Object> fila : bases) {
+            long gimnasioId = ((Number) fila.get("gimnasio_id")).longValue();
+            String nombreBd = (String) fila.get("nombre_bd");
+            try {
+                exigir(NOMBRE_BD, nombreBd, "nombre de base");
+                String version = MigracionesGimnasio.migrar(bd.urlPara(nombreBd), propiedades.usuario(), clavePropia());
+                conexiones.marcar(gimnasioId, "LISTA", version);
+                pools.invalidar(gimnasioId);
+                resultados.add(new ResultadoMigracion(gimnasioId, nombreBd, version, null));
+            } catch (RuntimeException e) {
+                // Sin detalles de la conexión en el log: qué base y qué tipo de error.
+                LOG.error("No se pudo migrar {}: {}", nombreBd, e.getClass().getSimpleName());
+                resultados.add(new ResultadoMigracion(gimnasioId, nombreBd, null, e.getClass().getSimpleName()));
+            }
+        }
+        long fallidos = resultados.stream().filter(r -> !r.ok()).count();
+        LOG.info("Migración de gimnasios: {} al día, {} con error", resultados.size() - fallidos, fallidos);
+        return resultados;
+    }
+
     // ------------------------------------------------------------------ catálogo
 
     private long asegurarGimnasio(AltaGimnasio alta) {

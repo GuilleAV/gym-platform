@@ -1,0 +1,68 @@
+# La puerta de entrada de la plataforma (ADR-0011). Teoría: Notion → "Teoría: el proxy reverso y el servidor Node".
+#
+# - HTTPS automático "a pedido": la primera vez que alguien entra por un dominio, Caddy pide su certificado
+#   (Let's Encrypt). Antes le pregunta al backend si ese dominio es de un gimnasio activo o del panel; si no, no lo pide.
+#   Así un gimnasio nuevo con dominio propio anda solo, sin tocar este archivo.
+# - /api/** va a Spring Boot; todo lo demás, al servidor Node (la página pública armada en el servidor + la app).
+# - Caddy conserva el header Host: con él, el backend sabe de qué gimnasio se trata.
+
+{
+	email {$GYM_CORREO_ACME}
+	# En la CI se reemplaza por "local_certs" (certificados de una autoridad propia, sin salir a internet).
+	{$GYM_CERTIFICADOS_LOCALES}
+	on_demand_tls {
+		# El backend atiende esto en el dominio del panel; en la red interna ese nombre apunta al contenedor del backend.
+		ask http://{$GYM_PANEL_HOST}:8080/api/panel/tls/permitido
+	}
+	servers {
+		# HTTP/1.1, HTTP/2 y HTTP/3. Timeouts para que conexiones lentas a propósito no ocupen el servidor.
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+
+	# Comprimir lo que se manda (el navegador elige): menos datos para los celulares.
+	encode zstd gzip
+
+	header {
+		# El navegador recuerda por un año que este sitio va solo por HTTPS.
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		# No anunciar qué servidor es.
+		-Server
+	}
+
+	# Las fotos llegan hasta 20 MB (ADR-0004); cualquier pedido más grande se corta acá, antes de llegar a la app.
+	request_body {
+		max_size 25MB
+	}
+
+	# La pregunta de los certificados es solo para Caddy, por la red interna: desde internet no existe.
+	respond /api/panel/tls/* 404
+
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+	handle {
+		reverse_proxy frontend:4000
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
+
+# Quien entra por http:// va a la misma dirección con https://.
+http:// {
+	redir https://{host}{uri} permanent
+}

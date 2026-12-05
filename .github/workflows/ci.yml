@@ -102,3 +102,13 @@ jobs:
       # El servidor de la página pública (SSR) contra un backend de mentira: que "/" llegue armada, con las
       # etiquetas para compartir, sin cookies hacia el backend y sin caerse si el backend no responde.
       - run: npm run test:ssr
+
+  # La plataforma de producción completa (Caddy + Node + Spring Boot + MySQL) armada con Docker Compose y
+  # recorrida por HTTPS (ADR-0011). Prueba lo que los tests de cada parte no ven: que las piezas encajen.
+  despliegue:
+    name: Despliegue (Docker Compose · HTTPS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash infra/produccion/probar-despliegue.sh

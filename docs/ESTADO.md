@@ -176,6 +176,9 @@ Plan completo de la Fase 0:
 | 5D-2 | La página pública se arma en el servidor (SSR) con etiquetas para compartir (Open Graph) | PR #37: `@angular/ssr`, `server.ts` con precarga sin cookies, hidratación, `probar-ssr.mjs` en la CI, 115 tests de Angular |
 | 6A | Inscripción pública, backend (ADR-0010): ALTCHA, campo trampa, límite por IP, confirmar el correo, bandeja aprobar/rechazar | PR #38: gimnasio V12, `Altcha`, `SolicitudesWeb`, `InscripcionPublicaIT`, `AltchaTest` |
 | 6B | Inscripción pública, pantallas: formulario con ALTCHA, confirmación y bandeja en la recepción | PR #39: `/inscripcion`, `/inscripcion/confirmar`, `BandejaSolicitudes`, botón de la portada, 129 tests de Angular |
+| 7A | Producción: imágenes Docker, Compose con Caddy (HTTPS a pedido), tareas `migrar` y `crear-superadmin`, correo SMTP real, prueba de despliegue en la CI | PR #40: ADR-0011, `infra/produccion/`, `OperacionesIT`, job "Despliegue" |
+| 7B | Backups locales y externos (S3), restauración probada | |
+| 7C | Monitoreo (Uptime Kuma) y guía del primer despliegue | |
 
 ## Entorno
 
