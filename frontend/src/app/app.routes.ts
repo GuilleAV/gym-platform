@@ -1,14 +1,16 @@
 import { Routes } from '@angular/router';
 import { PaginaInicio } from './inicio/pagina-inicio';
+import { PaginaPublica } from './pagina-publica/pagina-publica';
 import { soloAdministrador, soloDisenador, soloPersonal } from './recepcion/solo-personal.guard';
 
 /**
- * Rutas de la app. Inicio se carga enseguida (es lo primero que ve todo el mundo); invitación y recepción
- * se cargan en diferido, igual que bienvenida (la del personal invitado) (loadComponent): un alumno que solo entra a ver su rutina nunca descarga el
+ * Rutas de la app. La página pública (/) y el ingreso (/ingresar) se cargan enseguida: son lo primero que ve todo el
+ * mundo. El resto se carga en diferido (loadComponent): un alumno que solo entra a ver su rutina nunca descarga el
  * código de la recepción.
  */
 export const routes: Routes = [
-  { path: '', component: PaginaInicio },
+  { path: '', component: PaginaPublica, pathMatch: 'full' },
+  { path: 'ingresar', component: PaginaInicio },
   {
     path: 'invitacion',
     loadComponent: () => import('./invitacion/pagina-invitacion').then((m) => m.PaginaInvitacion),

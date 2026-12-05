@@ -137,7 +137,7 @@ export class PaginaBienvenida implements OnInit {
         }),
       );
       await this.sesion.alQuedarAdentro();
-      await this.router.navigateByUrl('/'); // la página de inicio la saluda y le muestra "Ir a recepción"
+      await this.router.navigateByUrl('/ingresar'); // la página de inicio la saluda y le muestra "Ir a recepción"
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 400 && error.error?.errores) {
         this.error.set(String(error.error.errores[0] ?? '').replace(/^clave:\s*/, ''));

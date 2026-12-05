@@ -50,7 +50,7 @@ type Estado = 'abriendo' | 'invalida' | 'completando' | 'activo' | 'en-revision'
         <section class="tarjeta">
           <h2>¡Listo, ya sos parte del gimnasio!</h2>
           <p class="secundario">Ya podés entrar con tu correo y la contraseña que elegiste.</p>
-          <a routerLink="/">Ir a ingresar</a>
+          <a routerLink="/ingresar">Ir a ingresar</a>
         </section>
       }
       @case ('en-revision') {
