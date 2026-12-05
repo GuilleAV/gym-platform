@@ -69,15 +69,13 @@ describe('BandejaSolicitudes (recepción)', () => {
   it('aprobar avisa que salió la invitación, recarga y le avisa a la recepción', async () => {
     botones('Aprobar')[0].click();
     await refrescar();
-    http
-      .expectOne('/api/inscripciones/solicitudes/7/aprobar')
-      .flush({
-        id: 1,
-        alumnoId: 1,
-        estado: 'FICHA_PENDIENTE',
-        invitacionEnviada: true,
-        esMenor: false,
-      });
+    http.expectOne('/api/inscripciones/solicitudes/7/aprobar').flush({
+      id: 1,
+      alumnoId: 1,
+      estado: 'FICHA_PENDIENTE',
+      invitacionEnviada: true,
+      esMenor: false,
+    });
     await refrescar();
     http.expectOne('/api/inscripciones/solicitudes').flush([LEO]);
     await refrescar();
