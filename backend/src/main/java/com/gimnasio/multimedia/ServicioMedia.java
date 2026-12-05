@@ -38,6 +38,13 @@ public class ServicioMedia {
     public record Archivo(String clave, String tipoContenido, long bytes, boolean publica) {
     }
 
+    /** La foto se está usando (por ejemplo, en la página): no se puede borrar. */
+    public static class MediaEnUso extends Exception {
+        MediaEnUso(String donde) {
+            super("La foto se usa en " + donde + ": sacala de ahí antes de borrarla");
+        }
+    }
+
     /** Se pasó del espacio que tiene el gimnasio. */
     public static class CuotaExcedida extends Exception {
         CuotaExcedida() {
@@ -50,14 +57,26 @@ public class ServicioMedia {
     private final PropiedadesMultimedia propiedades;
     private final ProcesadorDeMedia procesador;
     private final Auditoria auditoria;
+    private final List<UsoDeMedia> usos;
 
     ServicioMedia(BaseDelGimnasio base, AlmacenamientoArchivos almacenamiento, PropiedadesMultimedia propiedades,
-            ProcesadorDeMedia procesador, Auditoria auditoria) {
+            ProcesadorDeMedia procesador, Auditoria auditoria, List<UsoDeMedia> usos) {
         this.base = base;
         this.almacenamiento = almacenamiento;
         this.propiedades = propiedades;
         this.procesador = procesador;
         this.auditoria = auditoria;
+        this.usos = List.copyOf(usos);
+    }
+
+    /** ¿Es una foto de ESTE gimnasio, lista y pública? (para poder usarla en la página pública) */
+    public boolean esPublicaYLista(String uuid) {
+        if (!esUuid(uuid)) {
+            return false;
+        }
+        Integer n = base.jdbc().queryForObject(
+                "SELECT COUNT(*) FROM media WHERE uuid = ? AND estado = 'LISTO' AND visibilidad = 'PUBLICA'", Integer.class, uuid);
+        return n != null && n > 0;
     }
 
     /**
@@ -124,10 +143,20 @@ public class ServicioMedia {
         return almacenamiento.leer(archivo.clave());
     }
 
-    /** Borra la foto y sus archivos. Devuelve false si no existe en este gimnasio. */
-    public boolean borrar(String uuid, String actor) throws IOException {
+    /**
+     * Borra la foto y sus archivos. Devuelve false si no existe en este gimnasio.
+     *
+     * @throws MediaEnUso si se está usando (por ejemplo, en la página pública)
+     */
+    public boolean borrar(String uuid, String actor) throws IOException, MediaEnUso {
         if (!esUuid(uuid)) {
             return false;
+        }
+        for (UsoDeMedia uso : usos) {
+            Optional<String> donde = uso.dondeSeUsa(uuid);
+            if (donde.isPresent()) {
+                throw new MediaEnUso(donde.get());
+            }
         }
         List<Long> ids = base.jdbc().queryForList("SELECT id FROM media WHERE uuid = ?", Long.class, uuid);
         if (ids.isEmpty()) {
