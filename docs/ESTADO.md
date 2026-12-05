@@ -181,7 +181,7 @@ Plan completo de la Fase 0:
 | 7C | Monitoreo (Uptime Kuma) y guía del primer despliegue | |
 | Demo | Contenido de ejemplo del perfil demo (página con ilustraciones propias, alumnos, solicitudes) y usuarios de recepción y diseño | PR #42: `operaciones/demo/ContenidoDemo`, `ContenidoDemoIT` |
 | F1-1 | Catálogo de ejercicios (ADR-0012): 81 de fábrica con músculos, propios del gimnasio, buscar, ocultar | PR #43: módulo `entrenamiento`, gimnasio V13, `EjerciciosIT`, `/ejercicios` |
-| F1-2 | Rutinas versionadas por alumno | |
+| F1-2 | Rutinas versionadas por alumno: borrador → publicada → anterior; editor del profesor en /rutinas | PR (en revisión) |
 | F1-3 | El alumno registra series y ve su progreso | |
 | F1-4 | Videos por enlace | |
 | F1-5 | Profesores: ficha y postulación | |
