@@ -14,6 +14,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import com.gimnasio.plataforma.BaseDelGimnasio;
+import com.gimnasio.plataforma.BaseDelPanel;
+import com.gimnasio.plataforma.ContextoPanel;
 
 /**
  * Límite de intentos de inicio de sesión, por <b>cuenta</b> y por <b>IP</b> (paso 0.6b).
@@ -44,14 +46,16 @@ public class LimitadorDeIntentos {
     private static final int BORRADO_POR_VEZ = 100;
 
     private final BaseDelGimnasio base;
+    private final BaseDelPanel panel;
     private final Clock reloj;
     private final PoliticaDeBloqueo porCuenta;
     private final PoliticaDeBloqueo porIp;
     private final Duration ventana;
 
-    LimitadorDeIntentos(BaseDelGimnasio base, Clock reloj, PropiedadesSeguridad propiedades) {
+    LimitadorDeIntentos(BaseDelGimnasio base, BaseDelPanel panel, Clock reloj, PropiedadesSeguridad propiedades) {
         PropiedadesSeguridad.Ingreso ingreso = propiedades.ingreso();
         this.base = base;
+        this.panel = panel;
         this.reloj = reloj;
         this.porCuenta = new PoliticaDeBloqueo(ingreso.fallosPorCuenta(), ingreso.bloqueoInicial(), ingreso.bloqueoMaximo());
         this.porIp = new PoliticaDeBloqueo(ingreso.fallosPorIp(), ingreso.bloqueoInicial(), ingreso.bloqueoMaximo());
@@ -61,7 +65,7 @@ public class LimitadorDeIntentos {
     /** Si el correo o la IP están bloqueados, cuánto falta para que se libere (el mayor de los dos). */
     public Optional<Duration> bloqueoVigente(String email, String ip) {
         long ahora = reloj.millis();
-        List<Long> hasta = base.jdbc().queryForList("""
+        List<Long> hasta = jdbc().queryForList("""
                 SELECT bloqueado_hasta_ms FROM intento_ingreso
                 WHERE (tipo = ? AND clave_hash = ?) OR (tipo = ? AND clave_hash = ?)
                 """, Long.class, CUENTA, hash(email), IP, hash(ip));
@@ -71,7 +75,7 @@ public class LimitadorDeIntentos {
 
     /** Un ingreso fallido: suma un fallo a la cuenta y a la IP y, si corresponde, las bloquea. */
     public void registrarFallo(String email, String ip) {
-        JdbcTemplate jdbc = base.jdbc();
+        JdbcTemplate jdbc = jdbc();
         long ahora = reloj.millis();
         sumarFallo(jdbc, CUENTA, hash(email), porCuenta, ahora);
         sumarFallo(jdbc, IP, hash(ip), porIp, ahora);
@@ -85,7 +89,7 @@ public class LimitadorDeIntentos {
      * una cuenta propia podría "limpiar" su IP ingresando bien entre intento e intento.
      */
     public void registrarExito(String email) {
-        base.jdbc().update("DELETE FROM intento_ingreso WHERE tipo = ? AND clave_hash = ?", CUENTA, hash(email));
+        jdbc().update("DELETE FROM intento_ingreso WHERE tipo = ? AND clave_hash = ?", CUENTA, hash(email));
     }
 
     private void sumarFallo(JdbcTemplate jdbc, String tipo, String claveHash, PoliticaDeBloqueo politica, long ahora) {
@@ -107,6 +111,14 @@ public class LimitadorDeIntentos {
     }
 
     /** SHA-256 en hexadecimal del valor en minúsculas (el correo ya llega normalizado). */
+    /**
+     * La tabla {@code intento_ingreso} del gimnasio del request, o la del catálogo si es el panel (ADR-0003). Así los
+     * fallos contra la cuenta del superadmin no se mezclan con los de ningún gimnasio.
+     */
+    private JdbcTemplate jdbc() {
+        return ContextoPanel.enPanel() ? panel.jdbc() : base.jdbc();
+    }
+
     static String hash(String valor) {
         String normalizado = valor == null || valor.isBlank() ? "desconocido" : valor.strip().toLowerCase(Locale.ROOT);
         try {

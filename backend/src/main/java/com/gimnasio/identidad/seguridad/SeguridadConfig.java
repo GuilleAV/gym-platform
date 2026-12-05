@@ -3,6 +3,7 @@ package com.gimnasio.identidad.seguridad;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -51,7 +52,9 @@ class SeguridadConfig {
     /** Cookie del token CSRF con prefijo __Host-: no puede ser pisada desde otro subdominio (otro gimnasio). */
     static final String COOKIE_CSRF = "__Host-XSRF-TOKEN";
 
+    /** {@code @Order(2)}: después de la cadena del panel ({@link SeguridadPanelConfig}), que solo atiende su dominio. */
     @Bean
+    @Order(2)
     SecurityFilterChain cadenaDeSeguridad(HttpSecurity http, CookieCsrfTokenRepository tokensCsrf,
             SecurityContextRepository contextos, Clock reloj, PropiedadesSeguridad propiedades) throws Exception {
         http
@@ -67,6 +70,8 @@ class SeguridadConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/ficha").permitAll()
                         // Inscripción en el mostrador (ADR-0007 §3): solo personal autorizado.
                         .requestMatchers("/api/inscripciones", "/api/inscripciones/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
+                        // Los endpoints del panel solo existen en el dominio del panel (ADR-0003).
+                        .requestMatchers("/api/panel/**").denyAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .csrf(csrf -> {

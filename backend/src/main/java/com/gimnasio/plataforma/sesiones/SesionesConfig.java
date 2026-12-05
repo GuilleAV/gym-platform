@@ -26,8 +26,8 @@ class SesionesConfig {
      */
     @Bean(defaultCandidate = false)
     @SpringSessionDataSource
-    DataSource fuenteDeSesiones(PoolsPorGimnasio pools) {
-        return new FuenteDeDatosDelGimnasioActual(pools);
+    DataSource fuenteDeSesiones(PoolsPorGimnasio pools, DataSource catalogo) {
+        return new FuenteDeDatosDelGimnasioActual(pools, catalogo);
     }
 
     /**

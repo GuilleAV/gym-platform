@@ -2,7 +2,7 @@
 
 > **Leer esto primero al empezar cada conversación nueva.** Se actualiza al cerrar cada sesión de trabajo.
 
-**Última actualización:** 04/12/2026 · **Fase actual:** Fase 0 — ADR-0008: ingreso con contraseña y sin MFA, ADR-0008 en `main`; 0.7 suite de aislamiento en PR #24; después alta de gimnasios desde el panel del superadmin
+**Última actualización:** 04/12/2026 · **Fase actual:** Fase 0 — ADR-0008: ingreso con contraseña y sin MFA, 0.7 suite de aislamiento en `main` (PR #24); paso 2 (panel del superadmin y alta de gimnasios): PR A, ingreso al panel, en PR #25
 
 ---
 
@@ -161,7 +161,11 @@ Plan completo de la Fase 0:
 | 0.4 | Resolución del tenant (dominio → base), con limpieza del contexto | |
 | 0.5 | Aprovisionamiento idempotente de gym_001 y gym_002 | |
 | 0.6 | Spring Security: Argon2id, sesión en cookie, CSRF | |
-| 0.7 | Suite de aislamiento entre tenants (rompe el build si falla) | PR #24: `AislamientoEntreGimnasiosIT` |
+| 0.7 | Suite de aislamiento entre tenants (rompe el build si falla) | ✅ PR #24: `AislamientoEntreGimnasiosIT` |
+| 2A | Panel: cuenta del superadmin e ingreso en `admin.localhost` (ADR-0003) | PR #25: `PanelSesionIT`. Pendiente: comando de consola `crear-superadmin` |
+| 2B | Alta de gimnasios desde el panel + invitación del primer administrador | |
+| 2C | Pantallas del panel y "Elegí tu contraseña" | |
+| 2D | "Entrar a Gym X" (token de 60 s canjeado en el dominio del gimnasio) | |
 
 ## Entorno
 
