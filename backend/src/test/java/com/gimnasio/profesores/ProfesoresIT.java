@@ -105,7 +105,7 @@ class ProfesoresIT extends MysqlPlataformaContenedor {
         mvc.perform(get("http://" + NORTE + "/api/profesores/" + usuario).cookie(admin)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Marta Web"))
                 .andExpect(jsonPath("$.especialidades").value("Musculación, funcional"))
-                .andExpect(jsonPath("$.estadoCuenta").value("PENDIENTE"))
+                .andExpect(jsonPath("$.estadoCuenta").value("INVITADO"))
                 .andExpect(jsonPath("$.visibleEnWeb").value(false))
                 .andExpect(jsonPath("$.tieneFicha").value(true));
     }

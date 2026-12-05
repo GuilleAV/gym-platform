@@ -20,7 +20,7 @@ public class FichasDeProfesor {
     public static final String ROL = "PROFESOR";
 
     /**
-     * @param estadoCuenta PENDIENTE (todavía no eligió contraseña) o ACTIVO
+     * @param estadoCuenta INVITADO (todavía no eligió contraseña), ACTIVO, …
      * @param tieneFicha   false si nunca se completó (los datos vienen vacíos)
      */
     public record Ficha(long usuarioId, String nombre, String email, String estadoCuenta, String celular, String formacion,

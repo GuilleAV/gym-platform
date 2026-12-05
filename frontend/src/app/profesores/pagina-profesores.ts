@@ -69,7 +69,7 @@ import { DatosProfesor, FichaProfesor, Postulacion, ProfesoresService } from './
               <strong>{{ f.nombre }}</strong>
               <div class="secundario">
                 {{ f.email }}
-                @if (f.estadoCuenta === 'PENDIENTE') {
+                @if (f.estadoCuenta !== 'ACTIVO') {
                   · todavía no activó su cuenta
                 }
                 @if (f.especialidades) {

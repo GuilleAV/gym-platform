@@ -6,7 +6,7 @@ export interface FichaProfesor {
   usuarioId: number;
   nombre: string;
   email: string;
-  estadoCuenta: 'PENDIENTE' | 'ACTIVO' | 'SUSPENDIDO';
+  estadoCuenta: string;
   celular: string | null;
   formacion: string | null;
   especialidades: string | null;
