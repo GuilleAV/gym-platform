@@ -80,7 +80,7 @@ public class AltaConAdministrador {
 
         String enlaceBase = esquemaYPuerto.urlPara(dominio);
         correos.enviar(InvitacionesDePersonal.correo(pedido.emailAdministrador().strip(), pedido.nombreAdministrador().strip(),
-                gimnasio.nombre(), enlaceBase + "/bienvenida#t=" + token));
+                gimnasio.nombre(), "Administrador del gimnasio", enlaceBase + "/bienvenida#t=" + token));
         return new Resultado(gimnasio.id(), gimnasio.slug(), enlaceBase);
     }
 

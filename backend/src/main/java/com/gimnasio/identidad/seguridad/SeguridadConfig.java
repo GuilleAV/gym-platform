@@ -74,6 +74,8 @@ class SeguridadConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/ficha").permitAll()
                         // Inscripción en el mostrador (ADR-0007 §3): solo personal autorizado.
                         .requestMatchers("/api/inscripciones", "/api/inscripciones/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
+                        // El personal del gimnasio (paso 3): solo el administrador invita y ve al personal.
+                        .requestMatchers("/api/personal", "/api/personal/**").hasRole("ADMINISTRADOR")
                         // Los endpoints del panel solo existen en el dominio del panel (ADR-0003).
                         .requestMatchers("/api/panel/**").denyAll()
                         .requestMatchers("/error").permitAll()

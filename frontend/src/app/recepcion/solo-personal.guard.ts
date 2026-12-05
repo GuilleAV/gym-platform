@@ -14,3 +14,11 @@ export const soloPersonal: CanActivateFn = async () => {
   await sesion.esperarCarga();
   return sesion.esPersonal() ? true : router.parseUrl('/');
 };
+
+/** Deja entrar a /personal solo al administrador (paso 3). Igual que el anterior: comodidad, no seguridad. */
+export const soloAdministrador: CanActivateFn = async () => {
+  const sesion = inject(SesionService);
+  const router = inject(Router);
+  await sesion.esperarCarga();
+  return sesion.esAdministrador() ? true : router.parseUrl('/');
+};

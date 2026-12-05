@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { PaginaInicio } from './inicio/pagina-inicio';
-import { soloPersonal } from './recepcion/solo-personal.guard';
+import { soloAdministrador, soloPersonal } from './recepcion/solo-personal.guard';
 
 /**
  * Rutas de la app. Inicio se carga enseguida (es lo primero que ve todo el mundo); invitación y recepción
@@ -25,6 +25,11 @@ export const routes: Routes = [
     path: 'recepcion',
     canActivate: [soloPersonal],
     loadComponent: () => import('./recepcion/pagina-recepcion').then((m) => m.PaginaRecepcion),
+  },
+  {
+    path: 'personal',
+    canActivate: [soloAdministrador],
+    loadComponent: () => import('./personal/pagina-personal').then((m) => m.PaginaPersonal),
   },
   { path: '**', redirectTo: '' },
 ];

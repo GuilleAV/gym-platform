@@ -122,19 +122,38 @@ public class InvitacionesDePersonal {
         });
     }
 
-    /** El correo de la invitación. {@code enlace} ya trae el token en el fragmento ({@code #t=}). */
-    public static Correo correo(String para, String nombre, String gimnasio, String enlace) {
+    /**
+     * Genera una invitación nueva para alguien que ya estaba invitado y todavía no aceptó (reenvío). Anula la anterior.
+     *
+     * @return el token EN CLARO, o vacío si esa cuenta no tiene una invitación de personal pendiente
+     */
+    public Optional<String> reinvitar(long usuarioId) {
+        return base.enTransaccion(() -> esInvitacionPendiente(usuarioId) ? Optional.of(nuevoToken(usuarioId)) : Optional.empty());
+    }
+
+    /** Cuándo se generó la última invitación de esa cuenta (para no reenviar más de una por minuto). */
+    public Optional<Long> ultimaInvitacionMs(long usuarioId) {
+        return Optional.ofNullable(base.jdbc().queryForObject(
+                "SELECT MAX(creada_ms) FROM invitacion_personal WHERE usuario_id = ?", Long.class, usuarioId));
+    }
+
+    /**
+     * El correo de la invitación. {@code enlace} ya trae el token en el fragmento ({@code #t=}).
+     *
+     * @param rol el nombre visible del rol (ej. "Recepción / caja"), para que sepa a qué lo invitan
+     */
+    public static Correo correo(String para, String nombre, String gimnasio, String rol, String enlace) {
         String texto = """
                 Hola %s,
 
-                Te invitaron a administrar %s. Para activar tu cuenta, entrá a este enlace y elegí tu contraseña:
+                Te invitaron a sumarte a %s como "%s". Para activar tu cuenta, entrá a este enlace y elegí tu contraseña:
 
                 %s
 
                 El enlace vence en %d días y sirve una sola vez. Después entrás con este correo y esa contraseña.
 
                 Si no esperabas este mensaje, ignoralo.
-                """.formatted(nombre, gimnasio, enlace, VIGENCIA.toDays());
+                """.formatted(nombre, gimnasio, rol, enlace, VIGENCIA.toDays());
         return new Correo(para, "Activá tu cuenta en " + gimnasio, texto);
     }
 
