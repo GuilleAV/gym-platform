@@ -33,7 +33,7 @@ interface Subida {
   selector: 'app-pagina-fotos',
   imports: [RouterLink],
   template: `
-    <a routerLink="/">← Volver</a>
+    <a routerLink="/ingresar">← Volver</a>
 
     <section class="tarjeta">
       <h2>Subir fotos</h2>

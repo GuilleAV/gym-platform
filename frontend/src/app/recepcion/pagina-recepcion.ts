@@ -41,7 +41,7 @@ import { InscripcionesService, ResumenInscripcion } from './inscripciones.servic
     }
   `,
   template: `
-    <p><a routerLink="/">← Volver al inicio</a></p>
+    <p><a routerLink="/ingresar">← Volver al inicio</a></p>
 
     @if (fichaAbierta(); as ficha) {
       <app-formulario-ficha

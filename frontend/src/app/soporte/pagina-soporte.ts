@@ -57,7 +57,7 @@ export class PaginaSoporte implements OnInit {
       await this.sesion.esperarCarga(); // primero el token CSRF de este gimnasio
       await firstValueFrom(this.http.post<void>('/api/soporte/canjear', { token }));
       await this.sesion.alQuedarAdentro();
-      await this.router.navigateByUrl('/');
+      await this.router.navigateByUrl('/ingresar');
     } catch (error) {
       this.estado.set(
         error instanceof HttpErrorResponse && error.status === 404 ? 'invalido' : 'error',

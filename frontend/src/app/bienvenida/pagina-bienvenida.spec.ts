@@ -103,7 +103,7 @@ describe('PaginaBienvenida (/bienvenida#t=...)', () => {
       .flush({ email: 'ana@gym-sur.com', nombre: 'Ana', gimnasio: 'gym-sur' });
     await refrescar();
 
-    expect(navegar).toHaveBeenCalledWith('/');
+    expect(navegar).toHaveBeenCalledWith('/ingresar');
   });
 
   it('si el backend rechaza la contraseña, muestra el motivo', async () => {

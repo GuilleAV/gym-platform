@@ -58,7 +58,7 @@ describe('PaginaSoporte (/soporte#t=..., "Entrar a Gym X")', () => {
     await refrescar();
 
     expect(TestBed.inject(SesionService).alQuedarAdentro).toHaveBeenCalled();
-    expect(navegar).toHaveBeenCalledWith('/');
+    expect(navegar).toHaveBeenCalledWith('/ingresar');
     navegar.mockRestore();
   });
 

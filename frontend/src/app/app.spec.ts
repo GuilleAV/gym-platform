@@ -20,7 +20,7 @@ describe('App (pantalla del gimnasio)', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(App);
     fixture.detectChanges(); // dispara ngOnInit → sesion.iniciar()
-    await TestBed.inject(Router).navigateByUrl('/'); // la página de inicio va en el <router-outlet>
+    await TestBed.inject(Router).navigateByUrl('/ingresar'); // el ingreso va en el <router-outlet>
   });
 
   afterEach(() => http.verify()); // ninguna petición quedó sin responder ni hubo peticiones de más
@@ -102,6 +102,24 @@ describe('App (pantalla del gimnasio)', () => {
     expect(elemento('app-paso-clave input[type=password]').getAttribute('autocomplete')).toBe(
       'current-password',
     );
+  });
+
+  it('en "/" muestra la página pública a lo ancho, sin el encabezado de las otras pantallas', async () => {
+    await arrancar(null);
+    await TestBed.inject(Router).navigateByUrl('/');
+    await esperar();
+    http.expectOne('/api/pagina').flush({
+      gimnasio: 'Gym Norte',
+      tema: { logo: null, colorPrincipal: '#1D4ED8', colorSecundario: '#F59E0B' },
+      bloques: [],
+      publicada: false,
+    });
+    await esperar();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(elemento('app-vista-pagina')).toBeTruthy();
+    expect(elemento('main.contenedor')).toBeNull();
   });
 
   it('si el dominio no es de ningún gimnasio, lo dice y no pide nada más', async () => {
