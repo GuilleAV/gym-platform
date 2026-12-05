@@ -73,6 +73,10 @@ class SeguridadConfig {
                         .requestMatchers(HttpMethod.GET, "/api/ficha").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/ficha").permitAll()
                         // Inscripción en el mostrador (ADR-0007 §3): solo personal autorizado.
+                        // Inscripción pública desde la página del gimnasio (ADR-0010): el desafío antirrobots, el
+                        // formulario y la confirmación del correo. La bandeja va bajo /api/inscripciones/** (recepción).
+                        .requestMatchers(HttpMethod.GET, "/api/inscripcion/desafio").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/inscripcion/solicitud", "/api/inscripcion/confirmar").permitAll()
                         .requestMatchers("/api/inscripciones", "/api/inscripciones/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
                         // El personal del gimnasio (paso 3): solo el administrador invita y ve al personal.
                         .requestMatchers("/api/personal", "/api/personal/**").hasRole("ADMINISTRADOR")
