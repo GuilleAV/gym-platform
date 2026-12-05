@@ -69,6 +69,10 @@ export class SesionService {
   readonly esPersonal = computed(() =>
     (this.usuario()?.roles ?? []).some((rol) => ROLES_DE_PERSONAL.includes(rol)),
   );
+  /** ¿Mostrar "Personal"? Solo el administrador invita al personal (paso 3). */
+  readonly esAdministrador = computed(() =>
+    (this.usuario()?.roles ?? []).includes('ADMINISTRADOR'),
+  );
   private carga: Promise<void> | null = null;
 
   /**

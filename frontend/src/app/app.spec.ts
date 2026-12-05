@@ -174,6 +174,26 @@ describe('App (pantalla del gimnasio)', () => {
     expect(texto()).not.toContain('como superadmin');
   });
 
+  it('el administrador ve el acceso a "Personal"; la recepción no', async () => {
+    await arrancar({
+      email: 'a@correo.com',
+      nombre: 'Ada',
+      gimnasio: 'gym-norte',
+      roles: ['ADMINISTRADOR'],
+    });
+    expect(texto()).toContain('Personal');
+  });
+
+  it('la recepción no ve el acceso a "Personal"', async () => {
+    await arrancar({
+      email: 'r@correo.com',
+      nombre: 'Rita',
+      gimnasio: 'gym-norte',
+      roles: ['RECEPCION'],
+    });
+    expect(texto()).not.toContain('Personal');
+  });
+
   it('un alumno no ve el acceso a recepción', async () => {
     await arrancar({
       email: 'a@correo.com',
