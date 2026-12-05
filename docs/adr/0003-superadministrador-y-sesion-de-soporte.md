@@ -1,6 +1,6 @@
 # ADR-0003: Superadministrador con acceso total y soporte acotado
 
-- **Estado:** Aceptado (2026-11-23)
+- **Estado:** Aceptado (2026-11-23) · **MFA / ingreso con código reemplazados por el [ADR-0008](0008-ingreso-con-contrasenia-sin-mfa.md)**
 - **Fecha:** 2026-11-23
 - **Decisores:** GuilleAV (dueño del producto: decisión), con propuesta técnica de Claude
 - **Historia:** la primera versión (Propuesto) exigía que el gimnasio aprobara cada ingreso del

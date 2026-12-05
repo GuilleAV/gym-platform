@@ -58,11 +58,8 @@ class SeguridadConfig {
                 .authorizeHttpRequests(permisos -> permisos
                         .requestMatchers(HttpMethod.GET, "/api/gimnasio", "/api/gimnasio/bienvenida", "/api/sesion/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/sesion/ingresar").permitAll()
-                        // Segundo paso del ingreso: públicos, pero exigen el "ingreso pendiente" de la sesión.
-                        .requestMatchers(HttpMethod.POST, "/api/sesion/mfa/verificar", "/api/sesion/mfa/configurar",
-                                "/api/sesion/mfa/confirmar").permitAll()
-                        // Ingreso con código por correo (ADR-0006).
-                        .requestMatchers(HttpMethod.POST, "/api/sesion/codigo/solicitar", "/api/sesion/codigo/ingresar")
+                        // "Olvidé mi contraseña" (ADR-0008 §3).
+                        .requestMatchers(HttpMethod.POST, "/api/sesion/clave/olvide", "/api/sesion/clave/restablecer")
                                 .permitAll()
                         // Completar la ficha con la invitación: públicos, pero exigen la "sesión de ficha" (ADR-0007).
                         .requestMatchers(HttpMethod.POST, "/api/invitacion/abrir", "/api/ficha/enviar").permitAll()

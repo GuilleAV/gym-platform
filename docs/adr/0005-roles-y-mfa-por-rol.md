@@ -1,6 +1,6 @@
 # ADR-0005: Roles como datos y MFA definido por rol
 
-- **Estado:** Aceptado (2026-11-23)
+- **Estado:** Aceptado (2026-11-23) · **MFA / ingreso con código reemplazados por el [ADR-0008](0008-ingreso-con-contrasenia-sin-mfa.md)**
 - **Fecha:** 2026-11-23
 - **Decisores:** GuilleAV (dueño del producto: decisión), con propuesta técnica de Claude
 

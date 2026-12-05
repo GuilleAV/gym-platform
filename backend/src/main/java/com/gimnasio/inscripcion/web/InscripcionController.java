@@ -127,7 +127,7 @@ class InscripcionController {
         EnvioMostrador e = envio == null ? new EnvioMostrador(DatosFicha.vacia(), List.of()) : envio;
         Long actorId = usuarios.idDe(quien.getName()).orElse(null);
         ResultadoEnvio resultado = fichas.enviar(id, e.datos() == null ? DatosFicha.vacia() : e.datos(), e.documentos(),
-                ServicioFicha.Medio.MOSTRADOR, actorId == null ? "desconocido" : Auditoria.usuario(actorId), actorId, null);
+                null, ServicioFicha.Medio.MOSTRADOR, actorId == null ? "desconocido" : Auditoria.usuario(actorId), actorId, null);
         if (!resultado.enviada()) {
             return ResponseEntity.badRequest().body(Map.of("errores", resultado.errores()));
         }

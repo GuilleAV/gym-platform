@@ -1,6 +1,6 @@
 # ADR-0006: Formas de ingreso: código por correo, passkeys y contraseña opcional
 
-- **Estado:** Aceptado (2026-11-24)
+- **Estado:** Aceptado (2026-11-24) · **MFA / ingreso con código reemplazados por el [ADR-0008](0008-ingreso-con-contrasenia-sin-mfa.md)**
 - **Fecha:** 2026-11-24
 - **Decisores:** GuilleAV (dueño del producto: decisión), con propuesta técnica de Claude
 

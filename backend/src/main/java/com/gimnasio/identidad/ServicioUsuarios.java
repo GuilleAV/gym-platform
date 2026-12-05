@@ -33,11 +33,36 @@ public class ServicioUsuarios {
      */
     public void crearActivoSiNoExiste(String email, String nombre, String clave) {
         if (!Contrasenias.largoValido(clave)) {
-            throw new IllegalArgumentException("La contraseña debe tener entre " + Contrasenias.LARGO_MINIMO
-                    + " y " + Contrasenias.LARGO_MAXIMO + " caracteres");
+            throw new IllegalArgumentException(mensajeDeLargo());
         }
         base.jdbc().update("INSERT IGNORE INTO usuario (email, nombre, hash_clave, estado) VALUES (?, ?, ?, 'ACTIVO')",
                 normalizarEmail(email), nombre, codificador.encode(clave));
+    }
+
+    /**
+     * Cambia (o pone por primera vez) la contraseña del usuario (ADR-0008). Sirve para "Olvidé mi
+     * contraseña" y para la que elige al completar la ficha de la invitación.
+     *
+     * @throws IllegalArgumentException si el largo no es válido
+     */
+    public void cambiarClave(long usuarioId, String clave) {
+        if (!Contrasenias.largoValido(clave)) {
+            throw new IllegalArgumentException(mensajeDeLargo());
+        }
+        base.jdbc().update("UPDATE usuario SET hash_clave = ? WHERE id = ?", codificador.encode(clave), usuarioId);
+    }
+
+    /**
+     * Cierra todas las sesiones abiertas del usuario en este gimnasio. Se usa al cambiar la contraseña: si
+     * alguien le había robado una sesión (una cookie), deja de servirle.
+     */
+    public void cerrarSesionesDe(String email) {
+        base.jdbc().update("DELETE FROM sesion WHERE PRINCIPAL_NAME = ?", normalizarEmail(email));
+    }
+
+    /** "La contraseña debe tener entre 4 y 128 caracteres": un solo texto para todo el sistema. */
+    public static String mensajeDeLargo() {
+        return "La contraseña debe tener entre " + Contrasenias.LARGO_MINIMO + " y " + Contrasenias.LARGO_MAXIMO + " caracteres";
     }
 
     /**
@@ -64,8 +89,8 @@ public class ServicioUsuarios {
     }
 
     /**
-     * Crea una cuenta INVITADA (sin contraseña: entra con código, ADR-0006) para quien se está inscribiendo.
-     * Se activa al terminar la ficha (ADR-0007).
+     * Crea una cuenta INVITADA (todavía sin contraseña: la elige al completar la ficha, ADR-0008) para quien
+     * se está inscribiendo. Se activa al terminar la ficha (ADR-0007).
      *
      * @return el id del usuario creado
      * @throws IllegalStateException si el correo ya tiene cuenta en este gimnasio

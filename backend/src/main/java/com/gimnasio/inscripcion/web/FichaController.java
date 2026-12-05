@@ -29,7 +29,7 @@ import jakarta.servlet.http.HttpServletRequest;
  * <ul>
  *   <li>{@code POST /api/invitacion/abrir} {"token"} → la ficha / 404 si la invitación no sirve</li>
  *   <li>{@code GET /api/ficha} y {@code PUT /api/ficha} (borrador)</li>
- *   <li>{@code POST /api/ficha/enviar} {"datos", "documentos"} → {"estado": "ACTIVO" | "EN_REVISION"} / 400</li>
+ *   <li>{@code POST /api/ficha/enviar} {"datos", "documentos", "clave"} → {"estado": "ACTIVO" | "EN_REVISION"} / 400</li>
  * </ul>
  */
 @RestController
@@ -54,7 +54,13 @@ class FichaController {
         }
     }
 
-    record Envio(DatosFicha datos, List<DocumentoAceptado> documentos) {
+    /** @param clave la contraseña que elige la persona (ADR-0008 §4) */
+    record Envio(DatosFicha datos, List<DocumentoAceptado> documentos, String clave) {
+
+        @Override
+        public String toString() {
+            return "Envio[datos=" + datos + ", documentos=" + documentos + ", clave=***]";
+        }
     }
 
     @PostMapping("/api/invitacion/abrir")
@@ -94,9 +100,9 @@ class FichaController {
         if (id.isEmpty()) {
             return noAutorizado();
         }
-        Envio e = envio == null ? new Envio(DatosFicha.vacia(), List.of()) : envio;
+        Envio e = envio == null ? new Envio(DatosFicha.vacia(), List.of(), null) : envio;
         ResultadoEnvio resultado = fichas.enviar(id.get(), e.datos() == null ? DatosFicha.vacia() : e.datos(), e.documentos(),
-                ServicioFicha.Medio.INVITACION, "invitacion", null, request.getRemoteAddr());
+                e.clave(), ServicioFicha.Medio.INVITACION, "invitacion", null, request.getRemoteAddr());
         if (!resultado.enviada()) {
             return ResponseEntity.badRequest().body(Map.of("errores", resultado.errores()));
         }

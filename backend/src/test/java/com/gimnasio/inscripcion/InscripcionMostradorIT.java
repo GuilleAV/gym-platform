@@ -29,7 +29,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import com.gimnasio.auditoria.Auditoria;
-import com.gimnasio.identidad.ServicioRoles;
 import com.gimnasio.identidad.ServicioUsuarios;
 import com.gimnasio.notificaciones.Correo;
 import com.gimnasio.plataforma.BaseDelGimnasio;
@@ -58,7 +57,6 @@ class InscripcionMostradorIT extends MysqlPlataformaContenedor {
     @Autowired MockMvc mvc;
     @Autowired ServicioAprovisionamiento aprovisionamiento;
     @Autowired ServicioUsuarios usuarios;
-    @Autowired ServicioRoles roles;
     @Autowired Auditoria auditoria;
     @Autowired BaseDelGimnasio base;
 
@@ -74,10 +72,6 @@ class InscripcionMostradorIT extends MysqlPlataformaContenedor {
     void preparar() throws Exception {
         norte = alta("ins-norte", "Ins Norte", NORTE);
         sur = alta("ins-sur", "Ins Sur", SUR);
-        for (GimnasioActual g : List.of(norte, sur)) {
-            // En estos gimnasios de prueba, el personal entra sin MFA (el MFA ya tiene sus propios tests).
-            enGimnasio(g, () -> roles.cambiarMfa("ADMINISTRADOR", false) && roles.cambiarMfa("RECEPCION", false));
-        }
         recepcionNorte = sesion(norte, NORTE, "recepcion@ins.com", "RECEPCION");
         adminNorte = sesion(norte, NORTE, "admin@ins.com", "ADMINISTRADOR");
         alumnoNorte = sesion(norte, NORTE, "alumno-viejo@ins.com", "ALUMNO");
@@ -263,12 +257,12 @@ class InscripcionMostradorIT extends MysqlPlataformaContenedor {
     }
 
     @Test
-    void unInvitadoTodaviaNoPuedeEntrarConCodigo() throws Exception {
+    void unInvitadoTodaviaNoRecibeCodigosDeRecuperacion() throws Exception {
         inscribir(NORTE, recepcionNorte, pedido("In", "Vitado", "invitado@alumnos.com", "1990-01-01")).andExpect(status().isCreated());
         int correosAntes = CorreosEnMemoria.para("invitado@alumnos.com").size();
         Cookie csrf = cookieCsrf(NORTE);
 
-        mvc.perform(post("http://" + NORTE + "/api/sesion/codigo/solicitar").cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue())
+        mvc.perform(post("http://" + NORTE + "/api/sesion/clave/olvide").cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"invitado@alumnos.com\"}")).andExpect(status().isAccepted());
 
         assertThat(CorreosEnMemoria.para("invitado@alumnos.com")).as("hasta terminar la ficha, no recibe códigos").hasSize(correosAntes);

@@ -8,11 +8,10 @@ import org.springframework.stereotype.Service;
 import com.gimnasio.plataforma.BaseDelGimnasio;
 
 /**
- * Roles del gimnasio ACTUAL (ADR-0005). Los roles son datos: crear uno o cambiarle el MFA no requiere
- * programar ni desplegar.
+ * Roles del gimnasio ACTUAL (ADR-0005). Los roles son datos: crear uno no requiere programar ni desplegar.
+ * Deciden a qué partes del sistema se entra (ej. la recepción). El MFA por rol se quitó (ADR-0008).
  *
- * <p><b>Quién lo usa:</b> solo el panel del <b>superadmin</b> (todavía no existe). Por decisión del dueño
- * del producto, el administrador del gimnasio NO puede cambiar el MFA de los roles. Por eso este servicio
+ * <p><b>Quién lo usa:</b> solo el panel del <b>superadmin</b> (todavía no existe). Por eso este servicio
  * no tiene ningún endpoint HTTP hasta que exista la identidad de plataforma con su autorización.</p>
  */
 @Service
@@ -28,33 +27,23 @@ public class ServicioRoles {
     }
 
     public List<Rol> listar() {
-        return base.jdbc().query("SELECT codigo, nombre, mfa, activo FROM rol ORDER BY id",
-                (fila, n) -> new Rol(fila.getString("codigo"), fila.getString("nombre"), fila.getBoolean("mfa"),
-                        fila.getBoolean("activo")));
+        return base.jdbc().query("SELECT codigo, nombre, activo FROM rol ORDER BY id",
+                (fila, n) -> new Rol(fila.getString("codigo"), fila.getString("nombre"), fila.getBoolean("activo")));
     }
 
     /** Crea un rol nuevo en el gimnasio actual (ej. NUTRICIONISTA). */
-    public void crear(String codigo, String nombre, boolean mfa) {
+    public void crear(String codigo, String nombre) {
         if (codigo == null || !CODIGO_VALIDO.matcher(codigo).matches()) {
             throw new IllegalArgumentException("Código de rol inválido: usar MAYÚSCULAS, números y _ (2 a 40 caracteres)");
         }
         if (nombre == null || nombre.isBlank() || nombre.length() > 80) {
             throw new IllegalArgumentException("El nombre del rol es obligatorio (hasta 80 caracteres)");
         }
-        base.jdbc().update("INSERT INTO rol (codigo, nombre, mfa) VALUES (?, ?, ?)", codigo, nombre.strip(), mfa);
+        base.jdbc().update("INSERT INTO rol (codigo, nombre) VALUES (?, ?)", codigo, nombre.strip());
     }
 
-    /**
-     * Cambia si el rol exige MFA. Aplica desde el próximo ingreso de cada usuario con ese rol.
-     *
-     * @return false si el rol no existe
-     */
-    public boolean cambiarMfa(String codigo, boolean mfa) {
-        return base.jdbc().update("UPDATE rol SET mfa = ? WHERE codigo = ?", mfa, codigo) == 1
-                || existe(codigo); // si ya tenía ese valor, MySQL informa 0 filas cambiadas
-    }
-
-    private boolean existe(String codigo) {
+    /** ¿Existe un rol con ese código en el gimnasio actual? */
+    public boolean existe(String codigo) {
         Boolean existe = base.jdbc().queryForObject("SELECT EXISTS (SELECT 1 FROM rol WHERE codigo = ?)", Boolean.class, codigo);
         return Boolean.TRUE.equals(existe);
     }
