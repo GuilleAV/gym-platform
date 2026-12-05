@@ -18,6 +18,10 @@ export const routes: Routes = [
     loadComponent: () => import('./bienvenida/pagina-bienvenida').then((m) => m.PaginaBienvenida),
   },
   {
+    path: 'soporte',
+    loadComponent: () => import('./soporte/pagina-soporte').then((m) => m.PaginaSoporte),
+  },
+  {
     path: 'recepcion',
     canActivate: [soloPersonal],
     loadComponent: () => import('./recepcion/pagina-recepcion').then((m) => m.PaginaRecepcion),

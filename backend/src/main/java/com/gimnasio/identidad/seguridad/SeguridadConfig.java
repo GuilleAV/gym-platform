@@ -66,6 +66,8 @@ class SeguridadConfig {
                                 .permitAll()
                         // Quien fue invitado al personal elige su contraseña (paso 2B): públicos, pero exigen el token.
                         .requestMatchers(HttpMethod.POST, "/api/bienvenida/abrir", "/api/bienvenida/aceptar").permitAll()
+                        // "Entrar a Gym X": el superadmin canjea su pase de 60 segundos (ADR-0003 §2).
+                        .requestMatchers(HttpMethod.POST, "/api/soporte/canjear").permitAll()
                         // Completar la ficha con la invitación: públicos, pero exigen la "sesión de ficha" (ADR-0007).
                         .requestMatchers(HttpMethod.POST, "/api/invitacion/abrir", "/api/ficha/enviar").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/ficha").permitAll()

@@ -16,6 +16,13 @@
       <p class="secundario">Este dominio no corresponde a ningún gimnasio registrado.</p>
     }
     @default {
+      @if (sesion.usuario()?.soporte) {
+        <!-- Siempre a la vista: que nunca se olvide que está operando un gimnasio ajeno con acceso total. -->
+        <p class="aviso-soporte" role="status">
+          Estás en {{ sesion.gimnasio()?.nombre }} como superadmin, con acceso total. Lo que hagas
+          queda registrado a tu nombre.
+        </p>
+      }
       <header>
         <h1>{{ sesion.gimnasio()?.nombre }}</h1>
         @if (sesion.bienvenida()) {

@@ -125,10 +125,13 @@ class SesionController {
     Map<String, Object> yo(Authentication autenticado) {
         List<String> roles = autenticado.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                 .filter(a -> a.startsWith("ROLE_")).map(a -> a.substring("ROLE_".length())).sorted().toList();
+        // El superadmin que entró con "Entrar a Gym X" no tiene cuenta en el gimnasio (ADR-0003 §2).
+        boolean soporte = autenticado.getName().startsWith(SoporteController.PREFIJO);
         return Map.of(
-                "email", autenticado.getName(),
-                "nombre", usuarios.nombreDe(autenticado.getName()).orElse(""),
+                "email", soporte ? autenticado.getName().substring(SoporteController.PREFIJO.length()) : autenticado.getName(),
+                "nombre", soporte ? "Superadmin" : usuarios.nombreDe(autenticado.getName()).orElse(""),
                 "gimnasio", ContextoGimnasio.actual().slug(),
-                "roles", roles);
+                "roles", roles,
+                "soporte", soporte);
     }
 }

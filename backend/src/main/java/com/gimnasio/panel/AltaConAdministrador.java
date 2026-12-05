@@ -87,7 +87,7 @@ public class AltaConAdministrador {
     /** Esquema y puerto del request del panel, para armar la URL del gimnasio nuevo. */
     public record EsquemaYPuerto(String esquema, int puerto) {
 
-        String urlPara(String dominio) {
+        public String urlPara(String dominio) {
             boolean estandar = ("http".equals(esquema) && puerto == 80) || ("https".equals(esquema) && puerto == 443);
             return esquema + "://" + dominio + (estandar ? "" : ":" + puerto);
         }

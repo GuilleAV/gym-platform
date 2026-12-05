@@ -16,6 +16,8 @@ export interface Usuario {
   gimnasio: string;
   /** Solo para mostrar u ocultar menús: la seguridad real la decide el backend en cada pedido. */
   roles?: string[];
+  /** true si es el superadmin que entró con "Entrar a Gym X" desde el panel (ADR-0003 §2). */
+  soporte?: boolean;
 }
 
 /** Roles que trabajan en el mostrador (ADR-0007 §3). */

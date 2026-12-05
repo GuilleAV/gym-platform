@@ -57,7 +57,7 @@ public class ServicioInscripcion {
     public InscripcionCargada inscribirEnMostrador(DatosMostrador datos, String emailActor, String urlBase) {
         DatosMostrador d = datos.normalizados();
         Long actorId = usuarios.idDe(emailActor).orElse(null);
-        String actor = actorId == null ? "desconocido" : Auditoria.usuario(actorId);
+        String actor = Auditoria.actor(actorId, emailActor);
 
         record Guardado(long inscripcionId, long alumnoId, String token) {
         }
@@ -116,7 +116,7 @@ public class ServicioInscripcion {
         if (!invitaciones.puedeReenviar(inscripcionId)) {
             return Reenvio.MUY_PRONTO;
         }
-        String actor = usuarios.idDe(emailActor).map(Auditoria::usuario).orElse("desconocido");
+        String actor = Auditoria.actor(usuarios.idDe(emailActor).orElse(null), emailActor);
         String token = base.enTransaccion(() -> {
             String nuevo = invitaciones.nueva(inscripcionId);
             auditoria.registrar(actor, "INVITACION_REENVIADA", "inscripcion", inscripcionId, null);

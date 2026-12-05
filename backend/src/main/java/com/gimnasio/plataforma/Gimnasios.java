@@ -48,4 +48,12 @@ public class Gimnasios {
                 fila.getString("estado"),
                 fila.getString("dominios") == null ? List.of() : List.of(fila.getString("dominios").split(" "))));
     }
+
+    /** El primer dominio activo de un gimnasio ACTIVO (para mandar ahí al superadmin), o vacío. */
+    public Optional<String> dominioDeActivo(long gimnasioId) {
+        return catalogo.queryForList("""
+                SELECT d.host FROM gimnasio g JOIN gimnasio_dominio d ON d.gimnasio_id = g.id AND d.activo
+                WHERE g.id = ? AND g.estado = 'ACTIVO' ORDER BY d.id LIMIT 1""", String.class, gimnasioId)
+                .stream().findFirst();
+    }
 }

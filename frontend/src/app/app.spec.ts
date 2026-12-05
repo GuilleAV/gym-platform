@@ -152,6 +152,28 @@ describe('App (pantalla del gimnasio)', () => {
     expect(texto()).toContain('Ir a recepción');
   });
 
+  it('el superadmin que entró con "Entrar a Gym X" ve un aviso de que tiene acceso total', async () => {
+    await arrancar({
+      email: 'yo@plataforma.com',
+      nombre: 'Superadmin',
+      gimnasio: 'gym-norte',
+      roles: ['ADMINISTRADOR', 'SUPERADMIN'],
+      soporte: true,
+    });
+    expect(texto()).toContain('Estás en Gym Norte como superadmin');
+    expect(texto()).toContain('Ir a recepción');
+  });
+
+  it('un usuario normal no ve el aviso de superadmin', async () => {
+    await arrancar({
+      email: 'r@correo.com',
+      nombre: 'Rita',
+      gimnasio: 'gym-norte',
+      roles: ['RECEPCION'],
+    });
+    expect(texto()).not.toContain('como superadmin');
+  });
+
   it('un alumno no ve el acceso a recepción', async () => {
     await arrancar({
       email: 'a@correo.com',
