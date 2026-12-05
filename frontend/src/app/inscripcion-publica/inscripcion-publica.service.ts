@@ -16,6 +16,19 @@ export interface FormularioInscripcion {
   altcha: string;
 }
 
+/** Lo que completa quien se postula como profesor en /postulacion (ADR-0013). */
+export interface FormularioPostulacion {
+  nombre: string;
+  apellido: string;
+  email: string;
+  celular: string;
+  formacion: string;
+  especialidades: string;
+  presentacion: string;
+  sitioWeb: string;
+  altcha: string;
+}
+
 export type ResultadoSolicitud =
   { tipo: 'ok' } | { tipo: 'errores'; errores: string[] } | { tipo: 'limite'; mensaje: string };
 
@@ -41,9 +54,18 @@ export class InscripcionPublicaService {
   private readonly http = inject(HttpClient);
 
   /** El backend responde lo mismo exista o no el correo: acá nunca se sabe si ya estaba registrado. */
-  async enviar(formulario: FormularioInscripcion): Promise<ResultadoSolicitud> {
+  enviar(formulario: FormularioInscripcion): Promise<ResultadoSolicitud> {
+    return this.mandar('/api/inscripcion/solicitud', formulario);
+  }
+
+  /** La postulación de profesores: mismo recorrido y mismas respuestas que la inscripción. */
+  postular(formulario: FormularioPostulacion): Promise<ResultadoSolicitud> {
+    return this.mandar('/api/postulacion', formulario);
+  }
+
+  private async mandar(url: string, formulario: object): Promise<ResultadoSolicitud> {
     try {
-      await firstValueFrom(this.http.post<void>('/api/inscripcion/solicitud', formulario));
+      await firstValueFrom(this.http.post<void>(url, formulario));
       return { tipo: 'ok' };
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 400) {
@@ -60,9 +82,14 @@ export class InscripcionPublicaService {
   }
 
   /** true si el enlace del correo sirvió; false si no existe, venció o ya se usó. */
-  async confirmar(token: string): Promise<boolean> {
+  async confirmar(
+    token: string,
+    tipo: 'inscripcion' | 'postulacion' = 'inscripcion',
+  ): Promise<boolean> {
+    const url =
+      tipo === 'postulacion' ? '/api/postulacion/confirmar' : '/api/inscripcion/confirmar';
     try {
-      await firstValueFrom(this.http.post<void>('/api/inscripcion/confirmar', { token }));
+      await firstValueFrom(this.http.post<void>(url, { token }));
       return true;
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 404) {

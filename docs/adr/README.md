@@ -18,3 +18,4 @@ Formato: `NNNN-titulo-corto.md` (copiar `0000-plantilla.md`). Un ADR aceptado no
 | 0010 | Inscripción pública desde la página del gimnasio (ALTCHA, correo confirmado, bandeja) | Aceptado |
 | 0011 | Operaciones y despliegue: Docker Compose, Caddy con HTTPS a pedido, migraciones como paso, backups y monitoreo | Aceptado |
 | 0012 | Ejercicios, rutinas y registro de entrenamiento (lo indicado y lo realizado, separados) | Aceptado |
+| 0013 | Profesores: ficha y postulación desde la web (aprobar = invitar al personal) | Aceptado |

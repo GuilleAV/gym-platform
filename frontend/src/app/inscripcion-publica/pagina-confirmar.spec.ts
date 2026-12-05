@@ -11,14 +11,17 @@ describe('PaginaConfirmar (/inscripcion/confirmar#t=…)', () => {
   let fixture: ComponentFixture<PaginaConfirmar>;
   let http: HttpTestingController;
 
-  async function abrirCon(fragmento: string | null): Promise<void> {
+  async function abrirCon(
+    fragmento: string | null,
+    data: Record<string, string> = {},
+  ): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [PaginaConfirmar],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { fragment: fragmento } } },
+        { provide: ActivatedRoute, useValue: { snapshot: { fragment: fragmento, data } } },
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -63,5 +66,15 @@ describe('PaginaConfirmar (/inscripcion/confirmar#t=…)', () => {
     await abrirCon(null);
     await refrescar();
     expect(texto()).toContain('El enlace no sirve');
+  });
+
+  it('en /postulacion/confirmar confirma la postulación del profesor', async () => {
+    await abrirCon('t=TOKEN', { tipo: 'postulacion' });
+    const pedido = http.expectOne({ method: 'POST', url: '/api/postulacion/confirmar' });
+    expect(pedido.request.body).toEqual({ token: 'TOKEN' });
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await refrescar();
+    expect(texto()).toContain('revisar tu postulación');
+    expect(TestBed.inject(Location).path()).toBe('/postulacion/confirmar');
   });
 });

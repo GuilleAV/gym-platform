@@ -78,6 +78,11 @@ class SeguridadConfig {
                         .requestMatchers(HttpMethod.GET, "/api/inscripcion/desafio").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/inscripcion/solicitud", "/api/inscripcion/confirmar").permitAll()
                         .requestMatchers("/api/inscripciones", "/api/inscripciones/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
+                        // Postulación de profesores (ADR-0013): el formulario y la confirmación, públicos. La bandeja y
+                        // las fichas, solo el administrador (contratar es decisión de la dirección, no de la recepción).
+                        .requestMatchers(HttpMethod.POST, "/api/postulacion", "/api/postulacion/confirmar").permitAll()
+                        .requestMatchers("/api/profesores", "/api/profesores/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/mi-perfil-profesor").hasRole("PROFESOR")
                         // El personal del gimnasio (paso 3): solo el administrador invita y ve al personal.
                         .requestMatchers("/api/personal", "/api/personal/**").hasRole("ADMINISTRADOR")
                         // Entrenamiento (ADR-0012): el catálogo de ejercicios es del profesor y del administrador.

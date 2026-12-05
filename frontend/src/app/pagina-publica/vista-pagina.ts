@@ -95,6 +95,7 @@ import { PaginaPublica, textoSobre, urlFoto } from './pagina.modelos';
 
     <footer class="pie">
       <span>© {{ pagina().gimnasio }}</span>
+      · <a routerLink="/postulacion">¿Sos profe? Trabajá con nosotros</a>
     </footer>
   `,
 })

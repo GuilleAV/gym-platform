@@ -7,6 +7,7 @@ import {
   soloPersonal,
   soloProfesor,
   soloAlumno,
+  soloConRolProfesor,
 } from './recepcion/solo-personal.guard';
 
 /**
@@ -38,6 +39,27 @@ export const routes: Routes = [
     path: 'inscripcion/confirmar',
     loadComponent: () =>
       import('./inscripcion-publica/pagina-confirmar').then((m) => m.PaginaConfirmar),
+  },
+  {
+    path: 'postulacion',
+    loadComponent: () =>
+      import('./inscripcion-publica/pagina-postulacion').then((m) => m.PaginaPostulacion),
+  },
+  {
+    path: 'postulacion/confirmar',
+    data: { tipo: 'postulacion' },
+    loadComponent: () =>
+      import('./inscripcion-publica/pagina-confirmar').then((m) => m.PaginaConfirmar),
+  },
+  {
+    path: 'profesores',
+    canActivate: [soloAdministrador],
+    loadComponent: () => import('./profesores/pagina-profesores').then((m) => m.PaginaProfesores),
+  },
+  {
+    path: 'mi-perfil',
+    canActivate: [soloConRolProfesor],
+    loadComponent: () => import('./profesores/pagina-mi-perfil').then((m) => m.PaginaMiPerfil),
   },
   {
     path: 'recepcion',
