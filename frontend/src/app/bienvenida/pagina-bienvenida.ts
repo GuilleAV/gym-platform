@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Location } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -100,6 +100,14 @@ export class PaginaBienvenida implements OnInit {
   private readonly clave = signal('');
   protected readonly puedeEnviar = computed(() => this.clave().length >= LARGO_MINIMO_CLAVE);
   private token = '';
+  /**
+   * true = la invitación es a una cuenta del panel de la plataforma (un diseñador, ADR-0009 §5): mismos pasos, pero
+   * con los endpoints del panel.
+   */
+  readonly panel = input(false);
+  private get base(): string {
+    return this.panel() ? '/api/panel/bienvenida' : '/api/bienvenida';
+  }
 
   async ngOnInit(): Promise<void> {
     this.formulario.controls.clave.valueChanges.subscribe((valor) => this.clave.set(valor));
@@ -111,9 +119,7 @@ export class PaginaBienvenida implements OnInit {
     }
     try {
       this.invitado.set(
-        await firstValueFrom(
-          this.http.post<Invitado>('/api/bienvenida/abrir', { token: this.token }),
-        ),
+        await firstValueFrom(this.http.post<Invitado>(`${this.base}/abrir`, { token: this.token })),
       );
       this.estado.set('eligiendo');
     } catch (error) {
@@ -131,11 +137,17 @@ export class PaginaBienvenida implements OnInit {
     this.error.set('');
     try {
       await firstValueFrom(
-        this.http.post<void>('/api/bienvenida/aceptar', {
+        this.http.post<void>(`${this.base}/aceptar`, {
           token: this.token,
           clave: this.formulario.controls.clave.value,
         }),
       );
+      if (this.panel()) {
+        // Al entrar, el backend cambia el token CSRF: se pide el nuevo y se va al panel.
+        await firstValueFrom(this.http.get<void>('/api/panel/sesion/csrf'));
+        await this.router.navigateByUrl('/');
+        return;
+      }
       await this.sesion.alQuedarAdentro();
       await this.router.navigateByUrl('/ingresar'); // la página de inicio la saluda y le muestra "Ir a recepción"
     } catch (error) {

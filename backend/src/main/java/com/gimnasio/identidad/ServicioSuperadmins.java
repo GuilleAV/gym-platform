@@ -57,7 +57,7 @@ public class ServicioSuperadmins {
         List<UserDetails> encontrados = base.jdbc().query(
                 "SELECT email, hash_clave, rol, estado FROM usuario_plataforma WHERE email = ?",
                 (fila, n) -> User.withUsername(fila.getString("email"))
-                        .password(fila.getString("hash_clave"))
+                        .password(fila.getString("hash_clave") == null ? "" : fila.getString("hash_clave")) // invitado: nunca coincide
                         .disabled(!"ACTIVO".equals(fila.getString("estado")))
                         .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + fila.getString("rol"))))
                         .build(),

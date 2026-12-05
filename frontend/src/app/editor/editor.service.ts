@@ -44,6 +44,11 @@ export class EditorService {
     return firstValueFrom(this.http.get<Version[]>('/api/pagina/versiones'));
   }
 
+  /** Colores y logo: el backend lo permite solo al superadmin (ADR-0009 §3). */
+  guardarTema(tema: Tema): Promise<Resultado> {
+    return this.conErrores(this.http.put<void>('/api/pagina/tema', tema));
+  }
+
   restaurar(id: number): Promise<Resultado> {
     return this.conErrores(this.http.post<void>(`/api/pagina/versiones/${id}/restaurar`, {}));
   }

@@ -43,7 +43,13 @@ class SeguridadPanelConfig {
                 .authorizeHttpRequests(permisos -> permisos
                         .requestMatchers(HttpMethod.GET, "/api/panel/sesion/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/panel/sesion/ingresar").permitAll()
+                        // Elegir la contraseña de una cuenta invitada al panel: público, pero exige el token.
+                        .requestMatchers(HttpMethod.POST, "/api/panel/bienvenida/abrir", "/api/panel/bienvenida/aceptar").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // Lo único que puede hacer un diseñador de la plataforma en el panel (ADR-0009 §5): ver sus
+                        // gimnasios asignados y entrar a diseñar. Todo lo demás del panel es solo del superadmin.
+                        .requestMatchers(HttpMethod.GET, "/api/panel/sesion/yo", "/api/panel/gimnasios").hasAnyRole("SUPERADMIN", "DISENADOR")
+                        .requestMatchers(HttpMethod.POST, "/api/panel/gimnasios/*/entrar").hasAnyRole("SUPERADMIN", "DISENADOR")
                         .requestMatchers("/api/panel/**").hasRole("SUPERADMIN")
                         // Cualquier otra cosa en el dominio del panel (por ejemplo, un endpoint de gimnasio): denegado.
                         .anyRequest().denyAll())

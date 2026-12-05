@@ -8,7 +8,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.HexFormat;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -32,6 +31,10 @@ import org.springframework.stereotype.Component;
 public class AccesosDeSuperadmin {
 
     public static final Duration VIGENCIA = Duration.ofSeconds(60);
+
+    /** Quién canjeó el pase y con qué rol entra: SUPERADMIN (acceso total) o DISENADOR (solo diseñar, ADR-0009 §5). */
+    public record Pase(String email, String rol) {
+    }
     private static final int BYTES_TOKEN = 32;
 
     private final JdbcTemplate catalogo;
@@ -49,6 +52,14 @@ public class AccesosDeSuperadmin {
      * @return el token EN CLARO (va en la redirección y no se guarda en ningún lado)
      */
     public String emitir(long gimnasioId, String superadmin) {
+        return emitir(gimnasioId, superadmin, "SUPERADMIN");
+    }
+
+    /** Igual, con el rol con que se va a entrar: SUPERADMIN o DISENADOR. */
+    public String emitir(long gimnasioId, String email, String rol) {
+        if (!"SUPERADMIN".equals(rol) && !"DISENADOR".equals(rol)) {
+            throw new IllegalArgumentException("Rol de pase inválido");
+        }
         if (!ContextoPanel.enPanel()) {
             throw new IllegalStateException("Los pases de superadmin solo se emiten desde el panel");
         }
@@ -59,8 +70,8 @@ public class AccesosDeSuperadmin {
         // Limpieza de a poco, aprovechando cada emisión: los pases viejos no sirven para nada.
         catalogo.update("DELETE FROM acceso_superadmin WHERE expira_ms < ? LIMIT 100", ahora - Duration.ofDays(1).toMillis());
         catalogo.update("""
-                INSERT INTO acceso_superadmin (gimnasio_id, superadmin_email, hash_token, creado_ms, expira_ms)
-                VALUES (?, ?, ?, ?, ?)""", gimnasioId, superadmin, hash(token), ahora, ahora + VIGENCIA.toMillis());
+                INSERT INTO acceso_superadmin (gimnasio_id, superadmin_email, hash_token, creado_ms, expira_ms, rol)
+                VALUES (?, ?, ?, ?, ?, ?)""", gimnasioId, email, hash(token), ahora, ahora + VIGENCIA.toMillis(), rol);
         return token;
     }
 
@@ -69,7 +80,7 @@ public class AccesosDeSuperadmin {
      * se usó o es de OTRO gimnasio. El UPDATE con {@code usado_ms IS NULL} es atómico: dos canjes a la vez del mismo
      * pase, y solo uno gana.
      */
-    public Optional<String> canjear(String token) {
+    public Optional<Pase> canjear(String token) {
         if (token == null || token.isBlank()) {
             return Optional.empty();
         }
@@ -83,9 +94,8 @@ public class AccesosDeSuperadmin {
         if (gastados != 1) {
             return Optional.empty();
         }
-        List<String> email = catalogo.queryForList("SELECT superadmin_email FROM acceso_superadmin WHERE hash_token = ?",
-                String.class, hash);
-        return email.stream().findFirst();
+        return catalogo.query("SELECT superadmin_email, rol FROM acceso_superadmin WHERE hash_token = ?",
+                (fila, n) -> new Pase(fila.getString(1), fila.getString(2)), hash).stream().findFirst();
     }
 
     private static String hash(String token) {

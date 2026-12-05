@@ -1,7 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { PaginaBienvenida } from './bienvenida/pagina-bienvenida';
 import { PaginaPanel } from './panel/pagina-panel';
 import { SesionService } from './sesion/sesion.service';
 
@@ -17,7 +18,7 @@ export { textoDeEspera } from './sesion/texto-de-espera';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, PaginaPanel],
+  imports: [RouterOutlet, PaginaPanel, PaginaBienvenida],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -25,13 +26,21 @@ export class App implements OnInit {
   protected readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
 
-  /** ¿Estamos en la página pública? (la ruta "/", con o sin #ancla) */
-  protected readonly enLaPaginaPublica = toSignal(
+  /** La ruta actual, sin #ancla ni ?parámetros. */
+  private readonly ruta = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map((e) => e.urlAfterRedirects.split('#')[0].split('?')[0] === '/'),
+      map((e) => e.urlAfterRedirects.split('#')[0].split('?')[0]),
     ),
-    { initialValue: false },
+    { initialValue: '' },
+  );
+  /** ¿Estamos en la página pública? (la ruta "/") */
+  protected readonly enLaPaginaPublica = computed(() => this.ruta() === '/');
+  /** En el panel: ¿es la invitación de un diseñador de la plataforma? (/bienvenida#t=…) */
+  protected readonly bienvenidaDelPanel = computed(() => this.ruta() === '/bienvenida');
+  /** El que entró desde el panel es un diseñador (solo diseña), no el superadmin (acceso total). */
+  protected readonly soporteEsDisenador = computed(
+    () => !(this.sesion.usuario()?.roles ?? []).includes('SUPERADMIN'),
   );
 
   ngOnInit(): void {

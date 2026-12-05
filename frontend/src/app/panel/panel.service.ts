@@ -1,11 +1,22 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { InjectionToken, Injectable, inject, signal } from '@angular/core';
+import { InjectionToken, Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 /** El superadmin conectado (GET /api/panel/sesion/yo). */
 export interface Superadmin {
   email: string;
   nombre: string;
+  /** SUPERADMIN (todo) o DISENADOR (diseñador de la plataforma: solo ve y entra a sus gimnasios). */
+  roles?: string[];
+}
+
+/** Un diseñador de la plataforma (GET /api/panel/disenadores). */
+export interface Disenador {
+  id: number;
+  email: string;
+  nombre: string;
+  estado: 'INVITADO' | 'ACTIVO' | 'SUSPENDIDO';
+  gimnasios: number[];
 }
 
 /** Un gimnasio en la lista del panel (GET /api/panel/gimnasios). */
@@ -55,6 +66,8 @@ export class PanelService {
   private readonly http = inject(HttpClient);
 
   readonly superadmin = signal<Superadmin | null>(null);
+  /** El que entró es un diseñador de la plataforma, no el superadmin (ADR-0009 §5). */
+  readonly esDisenador = computed(() => (this.superadmin()?.roles ?? []).includes('DISENADOR'));
   readonly gimnasios = signal<ResumenGimnasio[]>([]);
 
   /** Al abrir el panel: ¿ya hay sesión? Si hay, trae la lista de gimnasios. */
@@ -141,6 +154,30 @@ export class PanelService {
       }
       throw error;
     }
+  }
+
+  // --- Diseñadores de la plataforma (solo el superadmin) -------------------------------------------------
+
+  disenadores(): Promise<Disenador[]> {
+    return firstValueFrom(this.http.get<Disenador[]>('/api/panel/disenadores'));
+  }
+
+  async invitarDisenador(email: string, nombre: string): Promise<ResultadoAlta> {
+    try {
+      await firstValueFrom(this.http.post('/api/panel/disenadores', { email, nombre }));
+      return { tipo: 'ok', url: '' };
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && Array.isArray(error.error?.errores)) {
+        return { tipo: 'errores', errores: error.error.errores.map(String) };
+      }
+      throw error;
+    }
+  }
+
+  async asignar(disenadorId: number, gimnasios: number[]): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(`/api/panel/disenadores/${disenadorId}/gimnasios`, { gimnasios }),
+    );
   }
 
   private readonly navegar = inject(NAVEGAR_A_OTRO_DOMINIO);

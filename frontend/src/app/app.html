@@ -10,7 +10,11 @@
       @case ('panel') {
         <!-- @defer: el código del panel se descarga solo en el dominio del panel; un alumno nunca lo baja. -->
         @defer {
-          <app-pagina-panel />
+          @if (bienvenidaDelPanel()) {
+            <app-pagina-bienvenida [panel]="true" />
+          } @else {
+            <app-pagina-panel />
+          }
         } @placeholder {
           <p class="secundario">Cargando…</p>
         }
@@ -23,8 +27,13 @@
         @if (sesion.usuario()?.soporte) {
           <!-- Siempre a la vista: que nunca se olvide que está operando un gimnasio ajeno con acceso total. -->
           <p class="aviso-soporte" role="status">
-            Estás en {{ sesion.gimnasio()?.nombre }} como superadmin, con acceso total. Lo que hagas
-            queda registrado a tu nombre.
+            @if (soporteEsDisenador()) {
+              Estás en {{ sesion.gimnasio()?.nombre }} como diseñador/a de la plataforma: podés
+              cambiar las fotos y los textos de la página.
+            } @else {
+              Estás en {{ sesion.gimnasio()?.nombre }} como superadmin, con acceso total. Lo que
+              hagas queda registrado a tu nombre.
+            }
           </p>
         }
         <header>

@@ -7,6 +7,7 @@ import { Bloque } from '../pagina-publica/pagina.modelos';
 import { erroresPorBloque } from './catalogo';
 import { Borrador } from './editor.service';
 import { PaginaEditor } from './pagina-editor';
+import { SesionService } from '../sesion/sesion.service';
 
 const esperar = () => new Promise((resolver) => setTimeout(resolver, 0));
 const F1 = '11111111-1111-4111-8111-111111111111';
@@ -193,6 +194,54 @@ describe('PaginaEditor (/pagina)', () => {
     await refrescar();
 
     expect(texto()).toContain('¡Publicada!');
+  });
+
+  it('el diseñador no ve "Colores y logo"', async () => {
+    await abrirCon([PORTADA]);
+    expect(texto()).not.toContain('Colores y logo');
+  });
+
+  it('el superadmin cambia colores y logo, y la vista previa los usa enseguida', async () => {
+    await abrirCon([PORTADA]);
+    TestBed.inject(SesionService).usuario.set({
+      email: 'yo@x.com',
+      nombre: 'Superadmin',
+      gimnasio: 'gym',
+      roles: ['SUPERADMIN', 'ADMINISTRADOR'],
+    });
+    await refrescar();
+    expect(texto()).toContain('Colores y logo');
+
+    const color = raiz().querySelector<HTMLInputElement>('input[name=colorPrincipal]')!;
+    color.value = '#112233';
+    color.dispatchEvent(new Event('input'));
+    // El selector del logo es el último (el primero es el de las fotos de la portada).
+    todos<HTMLElement>('app-selector-fotos')
+      .at(-1)!
+      .querySelector<HTMLButtonElement>('.miniatura')!
+      .click();
+    await refrescar();
+    boton('Guardar colores y logo').click();
+    await esperar();
+
+    const pedido = http.expectOne('/api/pagina/tema');
+    expect(pedido.request.method).toBe('PUT');
+    expect(pedido.request.body).toEqual({
+      logo: F1,
+      colorPrincipal: '#112233',
+      colorSecundario: '#F59E0B',
+    });
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await refrescar();
+    expect(texto()).toContain('Colores y logo guardados');
+
+    boton('Vista previa').click();
+    await refrescar();
+    expect(
+      raiz()
+        .querySelector<HTMLElement>('app-vista-pagina')!
+        .style.getPropertyValue('--color-principal'),
+    ).toBe('#112233');
   });
 
   it('la vista previa usa el mismo dibujo que la página pública y solo los bloques visibles', async () => {

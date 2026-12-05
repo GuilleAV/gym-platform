@@ -182,6 +182,18 @@ describe('App (pantalla del gimnasio)', () => {
     expect(texto()).toContain('Ir a recepción');
   });
 
+  it('el diseñador de la plataforma ve un aviso de que solo puede diseñar', async () => {
+    await arrancar({
+      email: 'd@x.com',
+      nombre: 'Diseñador/a de la plataforma',
+      gimnasio: 'gym-norte',
+      roles: ['DISENADOR'],
+      soporte: true,
+    });
+    expect(texto()).toContain('como diseñador/a de la plataforma');
+    expect(texto()).not.toContain('acceso total');
+  });
+
   it('un usuario normal no ve el aviso de superadmin', async () => {
     await arrancar({
       email: 'r@correo.com',
