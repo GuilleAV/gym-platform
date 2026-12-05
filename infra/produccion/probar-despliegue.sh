@@ -32,7 +32,8 @@ limpiar() {
   fi
   "${DC[@]}" --profile tareas down -v --remove-orphans >/dev/null 2>&1 || true
   rm -f .env
-  rm -rf "$TRABAJO"
+  # El repositorio local de backups lo escribió el contenedor como root: hace falta sudo para borrarlo.
+  rm -rf "$TRABAJO" 2>/dev/null || sudo rm -rf "$TRABAJO" 2>/dev/null || true
 }
 trap 'limpiar error' ERR
 
