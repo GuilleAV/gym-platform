@@ -21,7 +21,8 @@ export interface Usuario {
 /** Roles que trabajan en el mostrador (ADR-0007 §3). */
 const ROLES_DE_PERSONAL = ['ADMINISTRADOR', 'RECEPCION'];
 
-export type EstadoCarga = 'cargando' | 'listo' | 'gimnasio-desconocido';
+/** 'panel' = el dominio es el del panel de la plataforma (ADR-0003), no el de un gimnasio. */
+export type EstadoCarga = 'cargando' | 'listo' | 'gimnasio-desconocido' | 'panel';
 
 /**
  * Resultado de un intento de ingreso. Un "union type": TypeScript obliga a quien lo usa a contemplar
@@ -88,6 +89,11 @@ export class SesionService {
     } catch (error) {
       if (esEstado(error, 404)) {
         this.estado.set('gimnasio-desconocido');
+        return;
+      }
+      // En el dominio del panel, /api/gimnasio no existe (401). Se confirma preguntando por el panel.
+      if (esEstado(error, 401) && (await this.esElPanel())) {
+        this.estado.set('panel');
         return;
       }
       throw error;
@@ -168,6 +174,14 @@ export class SesionService {
     return { tipo: 'ok' };
   }
 
+  /**
+   * Para quien quedó adentro por otro camino (por ejemplo, al aceptar una invitación del personal): renueva el
+   * CSRF y carga al usuario, igual que después de ingresar.
+   */
+  alQuedarAdentro(): Promise<void> {
+    return this.alCompletarIngreso();
+  }
+
   /** Al quedar autenticado el backend cambia el token CSRF: hay que pedir el nuevo antes del próximo POST. */
   private async alCompletarIngreso(): Promise<void> {
     await this.refrescarCsrf();
@@ -178,6 +192,16 @@ export class SesionService {
     await firstValueFrom(this.http.post<void>('/api/sesion/salir', {}));
     this.usuario.set(null);
     await this.refrescarCsrf(); // al salir también se descarta el token anterior
+  }
+
+  /** El CSRF del panel solo responde en el dominio del panel: si contesta, estamos ahí. */
+  private async esElPanel(): Promise<boolean> {
+    try {
+      await firstValueFrom(this.http.get<void>('/api/panel/sesion/csrf'));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** Pide la cookie __Host-XSRF-TOKEN; HttpClient la copia al header X-XSRF-TOKEN en cada POST. */

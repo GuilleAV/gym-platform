@@ -3,6 +3,14 @@
     @case ('cargando') {
       <p class="secundario">Cargando…</p>
     }
+    @case ('panel') {
+      <!-- @defer: el código del panel se descarga solo en el dominio del panel; un alumno nunca lo baja. -->
+      @defer {
+        <app-pagina-panel />
+      } @placeholder {
+        <p class="secundario">Cargando…</p>
+      }
+    }
     @case ('gimnasio-desconocido') {
       <h1>Gimnasio no encontrado</h1>
       <p class="secundario">Este dominio no corresponde a ningún gimnasio registrado.</p>
