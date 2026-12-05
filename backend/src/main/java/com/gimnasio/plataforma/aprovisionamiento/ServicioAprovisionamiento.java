@@ -123,18 +123,24 @@ public class ServicioAprovisionamiento {
      */
     public List<ResultadoMigracion> migrarTodos() {
         List<ResultadoMigracion> resultados = new java.util.ArrayList<>();
-        List<java.util.Map<String, Object>> bases = catalogo.queryForList(
-                "SELECT gimnasio_id, nombre_bd FROM gimnasio_conexion WHERE estado = 'LISTA' ORDER BY gimnasio_id");
-        for (java.util.Map<String, Object> fila : bases) {
-            long gimnasioId = ((Number) fila.get("gimnasio_id")).longValue();
-            String nombreBd = (String) fila.get("nombre_bd");
+        List<Long> ids = catalogo.queryForList(
+                "SELECT gimnasio_id FROM gimnasio_conexion WHERE estado = 'LISTA' ORDER BY gimnasio_id", Long.class);
+        for (long gimnasioId : ids) {
+            String nombreBd = "gym_%03d".formatted(gimnasioId);
             try {
+                DatosConexion conexion = conexiones.buscar(gimnasioId).orElseThrow();
+                nombreBd = conexion.nombreBd();
                 exigir(NOMBRE_BD, nombreBd, "nombre de base");
+                exigir(USUARIO_BD, conexion.usuarioBd(), "usuario de base");
+                // El usuario de MySQL del gimnasio vive fuera de su base (en el servidor): un backup restaurado en un
+                // servidor nuevo trae los datos pero no los usuarios. Se vuelve a crear con su clave guardada (cifrada
+                // en el catálogo) y sus permisos. Si ya existía, no cambia nada.
+                crearBaseYUsuario(nombreBd, conexion.usuarioBd(), secretos.resolver(conexion.secretRef()));
                 String version = MigracionesGimnasio.migrar(bd.urlPara(nombreBd), propiedades.usuario(), clavePropia());
                 conexiones.marcar(gimnasioId, "LISTA", version);
                 pools.invalidar(gimnasioId);
                 resultados.add(new ResultadoMigracion(gimnasioId, nombreBd, version, null));
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | SQLException e) {
                 // Sin detalles de la conexión en el log: qué base y qué tipo de error.
                 LOG.error("No se pudo migrar {}: {}", nombreBd, e.getClass().getSimpleName());
                 resultados.add(new ResultadoMigracion(gimnasioId, nombreBd, null, e.getClass().getSimpleName()));

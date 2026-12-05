@@ -1,6 +1,7 @@
 package com.gimnasio.operaciones;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,6 +17,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.gimnasio.identidad.ServicioSuperadmins;
 import com.gimnasio.plataforma.AltaDeGimnasios;
+import com.gimnasio.plataforma.BaseDelGimnasio;
+import com.gimnasio.plataforma.ContextoGimnasio;
+import com.gimnasio.plataforma.conexiones.PoolsPorGimnasio;
 import com.gimnasio.plataforma.ContextoPanel;
 import com.gimnasio.plataforma.GimnasioActual;
 import com.gimnasio.soporte.MysqlPlataformaContenedor;
@@ -36,6 +40,8 @@ class OperacionesIT extends MysqlPlataformaContenedor {
     @Autowired ServicioSuperadmins superadmins;
     @Autowired JdbcTemplate catalogo;
     @Autowired MockMvc mvc;
+    @Autowired BaseDelGimnasio base;
+    @Autowired PoolsPorGimnasio pools;
 
     // ------------------------------------------------------------ migrar todos los gimnasios
 
@@ -85,6 +91,38 @@ class OperacionesIT extends MysqlPlataformaContenedor {
         } finally {
             // Dejarlo como estaba: los otros tests corren "migrar" y esperan éxito.
             catalogo.update("UPDATE gimnasio_conexion SET estado = 'ERROR' WHERE gimnasio_id = ?", roto.id());
+        }
+    }
+
+    /**
+     * Restaurar un backup en un servidor nuevo trae las bases pero no los usuarios de MySQL de cada gimnasio (viven
+     * en el servidor, no en la base). "migrar" los vuelve a crear con la clave guardada en el catálogo.
+     */
+    @Test
+    void migrarVuelveACrearElUsuarioDeMysqlDeUnGimnasioSiFalta() throws Exception {
+        GimnasioActual gym = altas.darDeAlta("ops-usuario", "Ops Usuario", "ops-usuario.localhost");
+        String usuario = "gym_%03d_app".formatted(gym.id());
+        try (Connection root = conexionRoot(); Statement sql = root.createStatement()) {
+            sql.execute("DROP USER '" + usuario + "'@'%'");
+        }
+        pools.invalidar(gym.id());
+        assertThatThrownBy(() -> ContextoGimnasio.ejecutarPara(gym,
+                () -> base.jdbc().queryForObject("SELECT COUNT(*) FROM usuario", Integer.class)))
+                .as("sin su usuario de MySQL, el gimnasio no puede conectarse").isNotNull();
+
+        assertThat(tareas.ejecutar("migrar")).isZero();
+
+        assertThat(ContextoGimnasio.ejecutarPara(gym,
+                () -> base.jdbc().queryForObject("SELECT COUNT(*) FROM usuario", Integer.class))).isNotNull();
+        try (Connection root = conexionRoot(); Statement sql = root.createStatement();
+                var rs = sql.executeQuery("SHOW GRANTS FOR '" + usuario + "'@'%'")) {
+            StringBuilder permisos = new StringBuilder();
+            while (rs.next()) {
+                permisos.append(rs.getString(1)).append('\n');
+            }
+            assertThat(permisos.toString()).as("solo datos y solo su base")
+                    .contains("GRANT SELECT, INSERT, UPDATE, DELETE ON `gym\\_%03d`.*".formatted(gym.id()))
+                    .doesNotContain("CREATE").doesNotContain("DROP");
         }
     }
 

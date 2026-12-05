@@ -61,10 +61,22 @@ consola, sin mostrarse, y no pisa una cuenta existente.
 Se usa cualquier proveedor (Brevo, Amazon SES, el del dominio) con usuario y clave por STARTTLS. El remitente tiene que
 ser de un dominio con SPF y DKIM.
 
-### 7. Backups (paso 7B) y monitoreo (paso 7C)
+### 7. Backups (paso 7B)
 
-- **Backups:** copia local (restaurar rápido) y externa compatible con S3 (si se pierde el servidor), cifradas.
-  Incluyen las bases y las fotos, y se prueba la restauración.
+- **restic** en un contenedor propio (`infra/produccion/respaldos/`): cifra, deduplica y comprime. Cada noche solo viaja
+  lo que cambió.
+- `mysqldump --single-transaction` de cada base (el catálogo y `gym_NNN`, sin listas fijas: funciona con N), más la
+  carpeta de fotos.
+- Dos repositorios con la misma clave: **local** (otro disco) y **externo** compatible con S3.
+- Política: 7 diarios, 4 semanales y 12 mensuales. `check` parcial los domingos.
+- Usuario de MySQL `gp_respaldo` de **solo lectura**. El contenedor recibe solo sus claves, no todo el `.env`.
+- **Restaurar** reemplaza bases y fotos. Después, `migrar` vuelve a crear los usuarios de MySQL de cada gimnasio, que no
+  están en los volcados, con su clave guardada en el catálogo.
+- Fuera del servidor hay que guardar `GYM_RESPALDO_CLAVE`, `GYM_CLAVE_MAESTRA` y el `.env`.
+- La CI prueba el ciclo completo: backup, desastre, restauración desde el externo y verificación.
+
+### 8. Monitoreo (paso 7C)
+
 - **Monitoreo:** Uptime Kuma en el mismo servidor, con avisos por correo o Telegram.
 
 ## Alternativas consideradas

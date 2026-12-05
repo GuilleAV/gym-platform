@@ -101,6 +101,46 @@ services:
       GYM_TAREA: crear-superadmin
     networks: [interna]
 
+  # Backups todas las noches (ADR-0011 §7). Solo recibe las claves que necesita, no todo el .env.
+  #   Backup ya:  docker compose -f infra/produccion/docker-compose.yml exec respaldos respaldar.sh
+  #   Ver lista:  docker compose -f infra/produccion/docker-compose.yml exec respaldos restic -r /respaldos snapshots
+  respaldos: &respaldos
+    build: ./respaldos
+    image: gimnasio/respaldos:local
+    restart: unless-stopped
+    environment: &entorno-respaldos
+      TZ: ${GYM_ZONA_HORARIA:-America/Argentina/Buenos_Aires}
+      GYM_RESPALDO_HORA: ${GYM_RESPALDO_HORA:-03:30}
+      GYM_RESPALDO_CLAVE: ${GYM_RESPALDO_CLAVE:?Definí GYM_RESPALDO_CLAVE (cifra los backups; guardala también fuera del servidor)}
+      GP_RESPALDO_DB_PASSWORD: ${GP_RESPALDO_DB_PASSWORD:?Definí GP_RESPALDO_DB_PASSWORD}
+      GYM_RESPALDO_EXTERNO: ${GYM_RESPALDO_EXTERNO:-}
+      AWS_ACCESS_KEY_ID: ${GYM_RESPALDO_S3_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${GYM_RESPALDO_S3_CLAVE:-}
+      GYM_RESPALDO_AVISO_URL: ${GYM_RESPALDO_AVISO_URL:-}
+    volumes:
+      # Las fotos, solo lectura: el backup nunca puede modificarlas.
+      - media:/datos/media:ro
+      # El repositorio local: idealmente, una carpeta de OTRO disco del servidor.
+      - ${GYM_RESPALDOS_CARPETA:-/var/respaldos/gimnasio}:/respaldos
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [interna]
+
+  # Restaurar (perfil "tareas"): REEMPLAZA bases y fotos. Necesita root de MySQL y escribir las fotos.
+  #   docker compose -f infra/produccion/docker-compose.yml --profile tareas run --rm restaurar restaurar.sh local --confirmo
+  restaurar:
+    <<: *respaldos
+    profiles: [tareas]
+    restart: "no"
+    command: ["restaurar.sh"]
+    environment:
+      <<: *entorno-respaldos
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - media:/datos/media
+      - ${GYM_RESPALDOS_CARPETA:-/var/respaldos/gimnasio}:/respaldos
+
   mysql:
     image: mysql:8.4.13
     restart: unless-stopped
@@ -108,6 +148,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Definí MYSQL_ROOT_PASSWORD}
       GP_APP_DB_PASSWORD: ${GP_APP_DB_PASSWORD:?Definí GP_APP_DB_PASSWORD}
       GP_APROVISIONADOR_DB_PASSWORD: ${GP_APROVISIONADOR_DB_PASSWORD:?Definí GP_APROVISIONADOR_DB_PASSWORD}
+      GP_RESPALDO_DB_PASSWORD: ${GP_RESPALDO_DB_PASSWORD}   # crea el usuario de solo lectura para los backups
     command:
       - --default-time-zone=+00:00
     # Sin "ports": MySQL no se publica. Solo lo ven los contenedores de la red interna.

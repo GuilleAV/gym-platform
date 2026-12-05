@@ -57,17 +57,21 @@ MAIL_AUTENTICAR=false
 MAIL_STARTTLS=false
 GYM_CORREO_REMITENTE=no-responder@plataforma.test
 GYM_ALERTAS_EMAIL=
+GYM_RESPALDO_CLAVE=$(clave)
+GP_RESPALDO_DB_PASSWORD=$(clave)
+GYM_RESPALDOS_CARPETA=$TRABAJO/respaldos-local
+GYM_RESPALDO_EXTERNO=rest:http://respaldo-externo:8000/gimnasio
 CONF
 chmod 600 .env
 
 # --- 2. Armar y arrancar, en el orden de un despliegue real ------------------------------------------
 echo "Armando las imágenes…"
 "${DC[@]}" --profile tareas build --quiet
-"${DC[@]}" up -d --wait mysql mailpit
+"${DC[@]}" up -d --wait mysql mailpit respaldo-externo
 echo "Tareas de instalación…"
 "${DC[@]}" --profile tareas run --rm migrar
 "${DC[@]}" --profile tareas run --rm -e GYM_TAREA_EMAIL=duenio@plataforma.test -e GYM_TAREA_CLAVE=clave-ci-1234 crear-superadmin
-"${DC[@]}" up -d --wait backend frontend caddy
+"${DC[@]}" up -d --wait backend frontend caddy respaldos
 echo "Contenedores arriba."
 
 # Caddy firma con su propia autoridad en la CI: se le pide su certificado raíz para verificar HTTPS de verdad
@@ -123,6 +127,43 @@ verificar "MySQL no se publica hacia afuera" mysql_cerrado
 
 # --- 7. Volver a correr las tareas no rompe nada (cada actualización corre "migrar") ------------------
 verificar "volver a migrar no rompe nada" "${DC[@]}" --profile tareas run --rm migrar
+
+# --- 8. Backups: respaldar, romper todo, restaurar (ADR-0011 §7) -------------------------------------
+echo "Backups:"
+raiz_mysql() { "${DC[@]}" exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -N -B -e "$0"' "$1"; }
+BASE=$(raiz_mysql "SELECT c.nombre_bd FROM gym_platform.gimnasio_conexion c JOIN gym_platform.gimnasio g ON g.id = c.gimnasio_id WHERE g.slug = 'gym-ci'")
+"${DC[@]}" exec -T backend sh -c 'echo "foto de prueba" > /datos/media/marca-ci.txt'
+
+verificar "el backup sale bien (bases + fotos, a los dos repositorios)" "${DC[@]}" exec -T respaldos respaldar.sh
+instantaneas() { "${DC[@]}" exec -T -e RESTIC_REPOSITORY="$1" respaldos sh -c 'RESTIC_PASSWORD="$GYM_RESPALDO_CLAVE" restic snapshots --json' | grep -o '"id"' | wc -l; }
+local_ok() { [ "$(instantaneas /respaldos)" -ge 1 ]; }
+externo_ok() { [ "$(instantaneas rest:http://respaldo-externo:8000/gimnasio)" -ge 1 ]; }
+verificar "hay una instantánea en el repositorio local" local_ok
+verificar "hay una instantánea en el repositorio externo" externo_ok
+cifrado() { ! sudo grep -rqa "ana@gym-ci.test" "$TRABAJO/respaldos-local"; }
+verificar "el backup está cifrado (no se lee un correo en los archivos)" cifrado
+
+# El desastre: se pierden la base del gimnasio, su usuario de MySQL y una foto.
+raiz_mysql "DROP DATABASE \`$BASE\`; DROP USER '${BASE}_app'@'%';"
+"${DC[@]}" exec -T backend rm -f /datos/media/marca-ci.txt
+api_rota() { ! https "$GYM" -f -o /dev/null "https://$GYM/api/gimnasio/bienvenida"; }
+verificar "sin su base, el gimnasio deja de andar (el desastre es real)" api_rota
+
+"${DC[@]}" --profile tareas run --rm restaurar restaurar.sh externo --confirmo
+"${DC[@]}" --profile tareas run --rm migrar
+"${DC[@]}" restart backend >/dev/null
+"${DC[@]}" up -d --wait backend >/dev/null
+verificar "después de restaurar desde el repositorio externo, el gimnasio vuelve a andar" api_del_gimnasio
+admin_restaurado() { [ "$(raiz_mysql "SELECT COUNT(*) FROM \`$BASE\`.usuario WHERE email = 'ana@gym-ci.test'")" = "1" ]; }
+verificar "los datos del gimnasio volvieron (su administradora)" admin_restaurado
+foto_restaurada() { "${DC[@]}" exec -T backend grep -q "foto de prueba" /datos/media/marca-ci.txt; }
+verificar "las fotos volvieron" foto_restaurada
+ingreso_tras_restaurar() {
+  https "$PANEL" -c "$JAR" -o /dev/null "https://$PANEL/api/panel/sesion/csrf"
+  [ "$(https "$PANEL" -b "$JAR" -c "$JAR" -o /dev/null -w '%{http_code}' -X POST "https://$PANEL/api/panel/sesion/ingresar" \
+    -H "X-XSRF-TOKEN: $(token)" -H 'Content-Type: application/json' -d '{"email":"duenio@plataforma.test","clave":"clave-ci-1234"}')" = 204 ]
+}
+verificar "el superadmin sigue entrando al panel" ingreso_tras_restaurar
 
 trap - ERR
 if [ "$FALLAS" -ne 0 ]; then
