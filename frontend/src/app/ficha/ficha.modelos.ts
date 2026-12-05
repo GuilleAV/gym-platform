@@ -79,6 +79,7 @@ export const NOMBRES_DE_CAMPOS: Record<string, string> = {
   email: 'Correo',
   celular: 'Celular',
   fechaNacimiento: 'Fecha de nacimiento',
+  altcha: 'Verificación',
 };
 
 /** "dni: obligatorio" → "DNI: obligatorio". */

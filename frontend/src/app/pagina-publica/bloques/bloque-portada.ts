@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Portada, srcsetFoto, urlFoto } from '../pagina.modelos';
 
 /**
@@ -7,6 +8,7 @@ import { Portada, srcsetFoto, urlFoto } from '../pagina.modelos';
  */
 @Component({
   selector: 'app-bloque-portada',
+  imports: [RouterLink],
   template: `
     <section class="portada" [class.sin-fotos]="bloque().fotos.length === 0">
       @if (bloque().fotos.length > 0) {
@@ -29,7 +31,7 @@ import { Portada, srcsetFoto, urlFoto } from '../pagina.modelos';
           <p>{{ bloque().frase }}</p>
         }
         @if (bloque().textoBoton) {
-          <a class="boton-principal" [href]="enlaceBoton()">{{ bloque().textoBoton }}</a>
+          <a class="boton-principal" [routerLink]="enlaceBoton()">{{ bloque().textoBoton }}</a>
         }
       </div>
     </section>
@@ -85,8 +87,8 @@ import { Portada, srcsetFoto, urlFoto } from '../pagina.modelos';
 })
 export class BloquePortada {
   readonly bloque = input.required<Portada>();
-  /** A dónde lleva el botón. Hoy, a Contacto; con la preinscripción (paso 6), al formulario. */
-  readonly enlaceBoton = input('#contacto');
+  /** A dónde lleva el botón: al formulario de inscripción (ADR-0010). La portada mínima lo cambia por /ingresar. */
+  readonly enlaceBoton = input('/inscripcion');
   protected readonly url = (id: string) => urlFoto(id, '1600');
   protected readonly srcset = srcsetFoto;
 }

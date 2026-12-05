@@ -24,6 +24,16 @@ export const routes: Routes = [
     loadComponent: () => import('./soporte/pagina-soporte').then((m) => m.PaginaSoporte),
   },
   {
+    path: 'inscripcion',
+    loadComponent: () =>
+      import('./inscripcion-publica/pagina-inscripcion').then((m) => m.PaginaInscripcion),
+  },
+  {
+    path: 'inscripcion/confirmar',
+    loadComponent: () =>
+      import('./inscripcion-publica/pagina-confirmar').then((m) => m.PaginaConfirmar),
+  },
+  {
     path: 'recepcion',
     canActivate: [soloPersonal],
     loadComponent: () => import('./recepcion/pagina-recepcion').then((m) => m.PaginaRecepcion),
