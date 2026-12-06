@@ -78,6 +78,7 @@ class SeguridadConfig {
                         .requestMatchers(HttpMethod.GET, "/api/inscripcion/desafio").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/inscripcion/solicitud", "/api/inscripcion/confirmar").permitAll()
                         .requestMatchers("/api/inscripciones", "/api/inscripciones/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
+                        .requestMatchers("/api/alumnos", "/api/alumnos/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
                         // Postulación de profesores (ADR-0013): el formulario y la confirmación, públicos. La bandeja y
                         // las fichas, solo el administrador (contratar es decisión de la dirección, no de la recepción).
                         .requestMatchers(HttpMethod.POST, "/api/postulacion", "/api/postulacion/confirmar").permitAll()

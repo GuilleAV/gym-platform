@@ -9,6 +9,7 @@ import {
   traducirError,
 } from '../ficha/ficha.modelos';
 import { FormularioFicha } from '../ficha/formulario-ficha';
+import { RevisionFichas } from '../alumnos/revision-fichas';
 import { BandejaSolicitudes } from './bandeja-solicitudes';
 import { InscripcionesService, ResumenInscripcion } from './inscripciones.service';
 
@@ -18,7 +19,7 @@ import { InscripcionesService, ResumenInscripcion } from './inscripciones.servic
  */
 @Component({
   selector: 'app-pagina-recepcion',
-  imports: [ReactiveFormsModule, RouterLink, FormularioFicha, BandejaSolicitudes],
+  imports: [ReactiveFormsModule, RouterLink, FormularioFicha, BandejaSolicitudes, RevisionFichas],
   styles: `
     .fila {
       display: flex;
@@ -85,6 +86,7 @@ import { InscripcionesService, ResumenInscripcion } from './inscripciones.servic
       </form>
 
       <app-bandeja-solicitudes (aprobada)="cargarPendientes()" />
+      <app-revision-fichas (resuelta)="cargarPendientes()" />
 
       <section class="tarjeta">
         <h2>Fichas pendientes</h2>

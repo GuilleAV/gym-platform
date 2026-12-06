@@ -45,6 +45,7 @@ describe('PaginaRecepcion (/recepcion)', () => {
     await esperar();
     responderPendientes(PENDIENTES);
     http.expectOne('/api/inscripciones/solicitudes').flush([]); // la bandeja de la web (vacía acá)
+    responderRevision(); // las fichas para revisar (vacías: no se muestra la sección)
     await refrescar();
   });
 
@@ -65,9 +66,19 @@ describe('PaginaRecepcion (/recepcion)', () => {
   }
 
   function responderPendientes(lista: ResumenInscripcion[]): void {
-    const pedido = http.expectOne((r) => r.url === '/api/inscripciones' && r.method === 'GET');
-    expect(pedido.request.params.get('estado')).toBe('FICHA_PENDIENTE');
+    const pedido = http.expectOne(
+      (r) =>
+        r.url === '/api/inscripciones' &&
+        r.method === 'GET' &&
+        r.params.get('estado') === 'FICHA_PENDIENTE',
+    );
     pedido.flush(lista);
+  }
+
+  function responderRevision(): void {
+    http
+      .expectOne((r) => r.url === '/api/inscripciones' && r.params.get('estado') === 'EN_REVISION')
+      .flush([]);
   }
 
   function escribir(selector: string, valor: string): void {
@@ -210,6 +221,7 @@ describe('PaginaRecepcion (/recepcion)', () => {
     await refrescar();
     // Al cerrar la ficha vuelve la pantalla de la recepción, y la bandeja de la web se recarga.
     http.expectOne('/api/inscripciones/solicitudes').flush([]);
+    responderRevision();
     await refrescar();
 
     expect(texto()).toContain('Ficha de Rosa Gómez completa: ya es alumno activo');
