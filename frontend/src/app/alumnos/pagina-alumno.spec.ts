@@ -114,4 +114,18 @@ describe('PaginaAlumno (/alumnos/:id)', () => {
     await refrescar();
     expect(raiz().textContent).toContain('DNI');
   });
+
+  it('la recepción carga el PIN del kiosco de quien no usa la app', async () => {
+    const pin = raiz().querySelector<HTMLInputElement>('input[name=pinKiosco]')!;
+    pin.value = '482915';
+    pin.dispatchEvent(new Event('input'));
+    await refrescar();
+    boton('Guardar PIN').click();
+    await esperar();
+    const pedido = http.expectOne({ method: 'PUT', url: '/api/alumnos/7/pin-kiosco' });
+    expect(pedido.request.body).toEqual({ pin: '482915' });
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await refrescar();
+    expect(raiz().textContent).toContain('PIN del kiosco de Ana guardado');
+  });
 });

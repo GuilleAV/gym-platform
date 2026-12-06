@@ -62,6 +62,21 @@ export const routes: Routes = [
     loadComponent: () => import('./profesores/pagina-mi-perfil').then((m) => m.PaginaMiPerfil),
   },
   {
+    // La tablet del gimnasio: sin sesión de usuario (la autoriza su propia cookie de terminal).
+    path: 'kiosco',
+    loadComponent: () => import('./kiosco/pagina-kiosco').then((m) => m.PaginaKiosco),
+  },
+  {
+    path: 'kiosco/terminales',
+    canActivate: [soloAdministrador],
+    loadComponent: () => import('./kiosco/pagina-terminales').then((m) => m.PaginaTerminales),
+  },
+  {
+    path: 'mi-kiosco',
+    canActivate: [soloAlumno],
+    loadComponent: () => import('./kiosco/pagina-mi-kiosco').then((m) => m.PaginaMiKiosco),
+  },
+  {
     path: 'alumnos',
     canActivate: [soloPersonal],
     loadComponent: () => import('./alumnos/pagina-alumnos').then((m) => m.PaginaAlumnos),
