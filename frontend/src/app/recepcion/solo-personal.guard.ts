@@ -46,3 +46,11 @@ export const soloAlumno: CanActivateFn = async () => {
   await sesion.esperarCarga();
   return sesion.entrena() ? true : router.parseUrl('/');
 };
+
+/** Deja entrar a /mi-perfil a quien tiene el rol Profesor (no al administrador: no tiene ficha de profesor). */
+export const soloConRolProfesor: CanActivateFn = async () => {
+  const sesion = inject(SesionService);
+  const router = inject(Router);
+  await sesion.esperarCarga();
+  return sesion.esProfesor() ? true : router.parseUrl('/');
+};
