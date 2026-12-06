@@ -57,7 +57,9 @@ CREATE TABLE asistencia (
     PRIMARY KEY (id),
     UNIQUE KEY uk_asistencia_abierta (abierta_de, fecha),
     INDEX ix_asistencia_fecha (fecha, entrada_ms),
-    CONSTRAINT fk_asistencia_alumno FOREIGN KEY (alumno_id) REFERENCES alumno (id) ON DELETE CASCADE,
+    -- Sin CASCADE: MySQL no lo permite en la columna base de una columna generada (abierta_de). Los alumnos no se
+    -- borran (la baja es lógica, ADR-0014), así que no hace falta.
+    CONSTRAINT fk_asistencia_alumno FOREIGN KEY (alumno_id) REFERENCES alumno (id),
     CONSTRAINT fk_asistencia_terminal FOREIGN KEY (terminal_id) REFERENCES terminal_kiosco (id) ON DELETE SET NULL,
     CONSTRAINT ck_asistencia_salida CHECK (salida_tipo IS NULL OR salida_tipo IN ('MANUAL', 'AUTOMATICA'))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
