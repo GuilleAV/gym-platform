@@ -75,8 +75,8 @@ public class GestionAlumnos {
         List<Object> parametros = new ArrayList<>();
         if (texto != null && !texto.isBlank()) {
             String patron = "%" + escapar(texto.strip()) + "%";
-            donde.append("""
-                     AND (CONCAT(a.nombre, ' ', a.apellido) LIKE ? ESCAPE '!' OR CONCAT(a.apellido, ' ', a.nombre) LIKE ? ESCAPE '!'
+            donde.append(" AND ").append("""
+                    (CONCAT(a.nombre, ' ', a.apellido) LIKE ? ESCAPE '!' OR CONCAT(a.apellido, ' ', a.nombre) LIKE ? ESCAPE '!'
                           OR a.email LIKE ? ESCAPE '!' OR a.dni LIKE ? ESCAPE '!' OR a.celular LIKE ? ESCAPE '!')""");
             for (int i = 0; i < 5; i++) {
                 parametros.add(patron);

@@ -117,9 +117,12 @@ public class ServicioFicha {
             guardarBorrador(inscripcionId, d);
             long alumnoId = alumnoDe(inscripcionId);
             for (DocumentoLegal documento : ficha.documentos()) {
+                // Si ya había aceptado esa misma versión (vuelve a enviar después de una corrección, ADR-0014), se
+                // conserva la aceptación original como prueba: no se duplica ni se pisa.
                 base.jdbc().update("""
                         INSERT INTO aceptacion_documento (alumno_id, documento_id, medio, aceptado_por, registrado_por, ip)
                         VALUES (?, ?, ?, ?, ?, ?)
+                        ON DUPLICATE KEY UPDATE id = id
                         """, alumnoId, documento.id(), medio.name(), aceptadoPor, registradoPor, ip);
             }
             base.jdbc().update("UPDATE invitacion SET usada_ms = ? WHERE inscripcion_id = ? AND usada_ms IS NULL",
