@@ -141,15 +141,14 @@
 
 **Al arrancar:** leer este archivo y el `CLAUDE.md`, y decirle al usuario "arrancá docker" si hace falta la base.
 
-1. **Verificar los tests de integración** (no se confirmó al cerrar el 0.1): con Docker abierto, en IntelliJ →
-   Maven → Lifecycle → `verify`. Tienen que pasar `MysqlVersionIT` y `CorreoNotificadorAlertasIT`.
-   Si fallan, es lo primero que se corrige.
-2. **Cerrar el paso 0.2** (rama `feature/paso-0-2`):
-   - Generar el wrapper en IntelliJ: Maven → *Execute Maven Goal* → `mvn -N wrapper:wrapper -Dmaven=3.9.14 -Dtype=only-script`
-     (con `backend` como proyecto). Claude lo commitea y marca `mvnw` como ejecutable (`git update-index --chmod=+x`).
-   - `verify` en IntelliJ: tienen que pasar `ModularidadTest`, `MysqlVersionIT` y `CorreoNotificadorAlertasIT`.
-   - Subir a GitHub, abrir PR a `main`, ver la CI en verde. Activar *Dependabot alerts* y *branch protection* en `main`.
-3. **Antes del 0.3:** redactar ADR-0002 (sesiones, secretos, usuario de aprovisionamiento, pools) y ADR-0003 (superadmin). Son las decisiones abiertas de la tabla de arriba.
+**La Fase 1 está completa** (PR #43 a #51). El usuario la muestra en su PC con la "Guía para mostrar el sistema" (Notion).
+
+1. **Después de la demo:** anotar lo que pidió el gimnasio y priorizarlo con el usuario.
+2. **Servidor:** 7C (monitoreo con Uptime Kuma) y el primer despliegue (guía en `infra/produccion/README.md`).
+   Sumar la Content-Security-Policy en Caddy (ADR-0015).
+3. **Antes de datos reales (⚖️):** derecho de supresión (ADR-0014), baja/suspensión de personal y profesores (ADR-0013),
+   revisión legal de documentos y del tablero del kiosco.
+4. **Fase 2:** planes, cuotas, Mercado Pago, agenda y profesor fijo (PRO-02), permisos finos, salud.
 
 Plan completo de la Fase 0:
 
@@ -187,7 +186,8 @@ Plan completo de la Fase 0:
 | F1-5 | Profesores: postulación desde la web (/postulacion, mismo antirrobots), aprobar = invitar con rol Profesor; ficha en /profesores y /mi-perfil (ADR-0013) | ✅ PR #47 |
 | F1-6 | Gestión de alumnos: /alumnos (búsqueda paginada), editar ficha, baja y reactivar; revisión final en /recepcion (ADR-0014) | ✅ PR #48 |
 | F1-7 | App instalable (PWA): manifiesto e íconos por gimnasio, service worker, aviso de versión nueva, botón "Instalar" (ADR-0015) | ✅ PR #49 |
-| F1-8 | Kiosco: tablet enrolada y revocable, PIN de 6 dígitos con bloqueo, "Entré", tablero con alias y consentimiento, rutina y series con autorización temporal, sincronización (ADR-0016) | PR (en revisión) |
+| F1-8 | Kiosco: tablet enrolada y revocable, PIN de 6 dígitos con bloqueo, "Entré", tablero con alias y consentimiento, rutina y series con autorización temporal, sincronización (ADR-0016) | ✅ PR #50 |
+| Demo F1 | Contenido de ejemplo de la Fase 1: profesor, alumna con rutina e historial, PINs del kiosco, postulación | ✅ PR #51: `operaciones/demo/EntrenamientoDemo`, `EntrenamientoDemoIT` |
 
 ## Entorno
 
