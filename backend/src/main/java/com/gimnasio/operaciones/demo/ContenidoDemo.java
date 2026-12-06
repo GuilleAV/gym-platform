@@ -125,6 +125,9 @@ class ContenidoDemo implements ApplicationRunner {
         Map<String, String> fotos = ContextoGimnasio.ejecutarPara(gimnasio, () -> subirFotos(perfil));
         // Las fotos se procesan en segundo plano; acá se procesan ya, porque la página solo acepta fotos listas.
         procesador.procesarGimnasio(gimnasio.id());
+        // El procesamiento en segundo plano pudo haber "reclamado" alguna antes que nosotros: se espera a que termine.
+        // (Sin esto, a veces la página fallaba con "la foto no terminó de procesarse": una carrera entre hilos.)
+        esperarFotosListas(gimnasio, fotos.values());
         ContextoGimnasio.ejecutarPara(gimnasio, () -> {
             paginas.guardarTema(new Tema(fotos.get("logo"), perfil.colorPrincipal(), perfil.colorSecundario()), ACTOR);
             paginas.guardarBorrador(new Contenido(bloques(perfil, fotos)), ACTOR);
@@ -199,5 +202,18 @@ class ContenidoDemo implements ApplicationRunner {
                 LocalDate.of(1999, 5, 30)));
         solicitudes.cargarConfirmada(new DatosMostrador("Joaquín", "Suárez", "joaquin@" + p.slug() + ".demo", "1155552002",
                 LocalDate.of(2001, 9, 14)));
+    }
+
+    private void esperarFotosListas(GimnasioActual gimnasio, java.util.Collection<String> fotos) throws Exception {
+        long limite = System.nanoTime() + java.time.Duration.ofSeconds(60).toNanos();
+        while (true) {
+            boolean listas = ContextoGimnasio.ejecutarPara(gimnasio,
+                    () -> fotos.stream().allMatch(media::esPublicaYLista));
+            if (listas || System.nanoTime() > limite) {
+                return;
+            }
+            procesador.procesarGimnasio(gimnasio.id());
+            Thread.sleep(200);
+        }
     }
 }
