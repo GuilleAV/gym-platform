@@ -62,6 +62,16 @@ export const routes: Routes = [
     loadComponent: () => import('./profesores/pagina-mi-perfil').then((m) => m.PaginaMiPerfil),
   },
   {
+    path: 'alumnos',
+    canActivate: [soloPersonal],
+    loadComponent: () => import('./alumnos/pagina-alumnos').then((m) => m.PaginaAlumnos),
+  },
+  {
+    path: 'alumnos/:id',
+    canActivate: [soloPersonal],
+    loadComponent: () => import('./alumnos/pagina-alumno').then((m) => m.PaginaAlumno),
+  },
+  {
     path: 'recepcion',
     canActivate: [soloPersonal],
     loadComponent: () => import('./recepcion/pagina-recepcion').then((m) => m.PaginaRecepcion),

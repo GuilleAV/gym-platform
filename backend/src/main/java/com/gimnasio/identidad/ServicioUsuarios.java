@@ -124,6 +124,27 @@ public class ServicioUsuarios {
                 nuevoEstado, usuarioId) == 1;
     }
 
+    /**
+     * Suspende una cuenta activa (por ejemplo, la baja de un alumno) y cierra sus sesiones abiertas: con una cookie
+     * vieja tampoco puede seguir entrando.
+     *
+     * @return false si la cuenta no estaba activa
+     */
+    public boolean suspender(long usuarioId) {
+        boolean cambio = base.jdbc().update("UPDATE usuario SET estado = 'SUSPENDIDO' WHERE id = ? AND estado = 'ACTIVO'",
+                usuarioId) == 1;
+        if (cambio) {
+            emailDe(usuarioId).ifPresent(this::cerrarSesionesDe);
+        }
+        return cambio;
+    }
+
+    /** Vuelve a activar una cuenta suspendida. @return false si no estaba suspendida */
+    public boolean reactivar(long usuarioId) {
+        return base.jdbc().update("UPDATE usuario SET estado = 'ACTIVO' WHERE id = ? AND estado = 'SUSPENDIDO'",
+                usuarioId) == 1;
+    }
+
     /** Correo del usuario (para asignarle roles por correo). */
     public Optional<String> emailDe(long usuarioId) {
         return base.jdbc().queryForList("SELECT email FROM usuario WHERE id = ?", String.class, usuarioId).stream().findFirst();
