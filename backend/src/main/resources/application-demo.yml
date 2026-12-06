@@ -45,7 +45,24 @@ gym:
         email: disenio@gym-norte.localhost
         nombre: Diseño Gym Norte
         roles: [DISENADOR]
+      # Fase 1 (EntrenamientoDemo): un profesor con su ficha y una alumna con su rutina, historial y PIN del kiosco.
+      - gimnasio: gym-norte
+        email: profe@gym-norte.localhost
+        nombre: Martín Ríos
+        roles: [PROFESOR]
+      - gimnasio: gym-norte
+        email: alumno@gym-norte.localhost
+        nombre: Valentina Sosa
+        roles: [ALUMNO]
       - gimnasio: power-fit
         email: admin@power-fit.localhost
         nombre: Admin Power Fit
         roles: [ADMINISTRADOR]
+      - gimnasio: power-fit
+        email: profe@power-fit.localhost
+        nombre: Martín Ríos
+        roles: [PROFESOR]
+      - gimnasio: power-fit
+        email: alumno@power-fit.localhost
+        nombre: Valentina Sosa
+        roles: [ALUMNO]
