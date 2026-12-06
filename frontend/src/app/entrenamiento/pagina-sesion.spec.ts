@@ -1,9 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { SesionEntrenamiento } from './mi-entrenamiento.service';
 import { PaginaSesion } from './pagina-sesion';
+import { PantallaSesion } from './sesion-entrenamiento';
 
 const esperar = (ms = 0) => new Promise((resolver) => setTimeout(resolver, ms));
 
@@ -142,5 +144,26 @@ describe('PaginaSesion (/entrenar/sesion/:id)', () => {
     pedido.flush({ version: 5 });
     await refrescar();
     expect(navegar).toHaveBeenCalledWith(['/progreso']);
+  });
+
+  it('se sincroniza sola: si otro dispositivo anotó algo (versión nueva), la pantalla lo muestra', async () => {
+    const pantalla = fixture.debugElement.query(By.directive(PantallaSesion))
+      .componentInstance as unknown as {
+      refrescar(): Promise<void>;
+    };
+    const refresco = pantalla.refrescar();
+    await esperar();
+    http.expectOne('/api/mi-entrenamiento/sesiones/8').flush({
+      ...SESION,
+      version: 5,
+      series: [
+        ...SESION.series,
+        { rutinaEjercicioId: 50, numero: 2, repeticiones: 8, segundos: null, peso: 47.5 },
+      ],
+    });
+    await refresco;
+    await refrescar();
+    expect(campo('Sentadilla con barra serie 2').value).toBe('8');
+    expect(botones('Borrar').length).toBe(2);
   });
 });

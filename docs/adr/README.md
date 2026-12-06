@@ -21,3 +21,4 @@ Formato: `NNNN-titulo-corto.md` (copiar `0000-plantilla.md`). Un ADR aceptado no
 | 0013 | Profesores: ficha y postulación desde la web (aprobar = invitar al personal) | Aceptado |
 | 0014 | Gestión de alumnos: lista paginada, baja sin borrar y revisión final de fichas | Aceptado |
 | 0015 | La app instalable (PWA): manifiesto e íconos por gimnasio, service worker sin datos de la API | Aceptado |
+| 0016 | El kiosco: tablet enrolada, PIN de 6 dígitos con bloqueo, tablero con alias y autorización temporal | Aceptado |

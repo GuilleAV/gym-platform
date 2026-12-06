@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatosFicha, OBJETIVOS, traducirError } from '../ficha/ficha.modelos';
+import { KioscoService } from '../kiosco/kiosco.service';
 import { AlumnosService, DetalleAlumno, Resultado } from './alumnos.service';
 
 const texto = (requerido = false) =>
@@ -95,6 +96,35 @@ const texto = (requerido = false) =>
       </form>
 
       <section class="tarjeta">
+        <h3>PIN del kiosco</h3>
+        <p class="secundario">
+          Para quien no usa la app: que elija 6 números y los escriba acá. Con su DNI y ese PIN usa
+          la tablet.
+        </p>
+        <div class="acciones">
+          <label
+            >PIN nuevo
+            <input
+              name="pinKiosco"
+              type="password"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="off"
+              [value]="pin()"
+              (input)="pin.set(valor($event))"
+          /></label>
+          <button
+            type="button"
+            class="secundaria"
+            [disabled]="pin().length !== 6 || ocupado()"
+            (click)="guardarPin(a)"
+          >
+            Guardar PIN
+          </button>
+        </div>
+      </section>
+
+      <section class="tarjeta">
         @if (a.estado === 'ACTIVO') {
           <h3>Dar de baja</h3>
           <p class="secundario">
@@ -128,6 +158,7 @@ const texto = (requerido = false) =>
 })
 export class PaginaAlumno implements OnInit {
   private readonly servicio = inject(AlumnosService);
+  private readonly kiosco = inject(KioscoService);
   private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
   protected readonly traducir = traducirError;
@@ -137,6 +168,7 @@ export class PaginaAlumno implements OnInit {
   protected readonly aviso = signal('');
   protected readonly ocupado = signal(false);
   protected readonly motivo = signal('');
+  protected readonly pin = signal('');
 
   protected readonly formulario = new FormGroup({
     nombre: texto(true),
@@ -200,6 +232,25 @@ export class PaginaAlumno implements OnInit {
         }),
       'Cambios guardados.',
     );
+  }
+
+  protected async guardarPin(a: DetalleAlumno): Promise<void> {
+    this.ocupado.set(true);
+    this.errores.set([]);
+    this.aviso.set('');
+    try {
+      const errores = await this.kiosco.pinDesdeElMostrador(a.id, this.pin());
+      if (errores.length) {
+        this.errores.set(errores.map((e) => e.replace(/^pin: /, 'PIN: ')));
+      } else {
+        this.pin.set('');
+        this.aviso.set(`PIN del kiosco de ${a.nombre} guardado.`);
+      }
+    } catch {
+      this.aviso.set('No se pudo conectar con el servidor. Probá de nuevo.');
+    } finally {
+      this.ocupado.set(false);
+    }
   }
 
   protected async baja(a: DetalleAlumno): Promise<void> {

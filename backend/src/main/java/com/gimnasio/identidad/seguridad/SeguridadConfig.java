@@ -84,6 +84,12 @@ class SeguridadConfig {
                         .requestMatchers(HttpMethod.POST, "/api/postulacion", "/api/postulacion/confirmar").permitAll()
                         .requestMatchers("/api/profesores", "/api/profesores/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/api/mi-perfil-profesor").hasRole("PROFESOR")
+                        // Kiosco (ADR-0016): las terminales las maneja el administrador; el PIN propio, el alumno. El
+                        // resto de /api/kiosco no usa sesión: lo autoriza la cookie de la TABLET enrolada (y el PIN), y
+                        // eso lo verifica KioscoController en cada pedido.
+                        .requestMatchers("/api/kiosco/terminales", "/api/kiosco/terminales/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/mi-kiosco").hasRole("ALUMNO")
+                        .requestMatchers("/api/kiosco/**").permitAll()
                         // El personal del gimnasio (paso 3): solo el administrador invita y ve al personal.
                         .requestMatchers("/api/personal", "/api/personal/**").hasRole("ADMINISTRADOR")
                         // Entrenamiento (ADR-0012): el catálogo de ejercicios es del profesor y del administrador.

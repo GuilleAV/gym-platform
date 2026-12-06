@@ -40,7 +40,10 @@ export class App implements OnInit {
     { initialValue: sinAnclaNiParametros(this.router.url) },
   );
   /** ¿Estamos en la página pública? (la ruta "/") */
-  protected readonly enLaPaginaPublica = computed(() => this.ruta() === '/');
+  /** La página pública y el kiosco van a lo ancho, con su propio encabezado (ADR-0009, ADR-0016). */
+  protected readonly enLaPaginaPublica = computed(
+    () => this.ruta() === '/' || this.ruta() === '/kiosco',
+  );
   /** En el panel: ¿es la invitación de un diseñador de la plataforma? (/bienvenida#t=…) */
   protected readonly bienvenidaDelPanel = computed(() => this.ruta() === '/bienvenida');
   /** El que entró desde el panel es un diseñador (solo diseña), no el superadmin (acceso total). */

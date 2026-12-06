@@ -59,10 +59,20 @@ export type ResultadoSerie =
   { tipo: 'ok'; version: number } | { tipo: 'conflicto' } | { tipo: 'errores'; errores: string[] };
 
 /**
+ * Lo que necesita la pantalla de una sesión de entrenamiento. Lo implementan el celular (este servicio) y el kiosco
+ * (con la autorización del PIN): la misma pantalla y la misma lógica para los dos (ADR-0016).
+ */
+export interface FuenteDeEntrenamiento {
+  sesion(id: number): Promise<SesionEntrenamiento>;
+  registrar(sesionId: number, datos: DatosSerie, version: number): Promise<ResultadoSerie>;
+  terminar(sesionId: number, version: number): Promise<ResultadoSerie>;
+}
+
+/**
  * El alumno entrena (ADR-0012 §4). Ninguna llamada manda el id del alumno: el backend lo saca de la sesión.
  */
 @Injectable({ providedIn: 'root' })
-export class MiEntrenamientoService {
+export class MiEntrenamientoService implements FuenteDeEntrenamiento {
   private readonly http = inject(HttpClient);
 
   hoy(): Promise<MiHoy> {

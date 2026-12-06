@@ -30,6 +30,7 @@ type Paso = 'clave' | 'olvide' | 'restablecer';
           <app-instalar-app />
           <a routerLink="/entrenar">Mi rutina</a>
           <a routerLink="/progreso">Mi progreso</a>
+          <a routerLink="/mi-kiosco">Mi PIN del kiosco</a>
         }
         @if (sesion.esPersonal()) {
           <a routerLink="/recepcion">Ir a recepción</a>
@@ -44,6 +45,7 @@ type Paso = 'clave' | 'olvide' | 'restablecer';
         }
         @if (sesion.esAdministrador()) {
           <a routerLink="/profesores">Profesores</a>
+          <a routerLink="/kiosco/terminales">Kiosco (tablets)</a>
           <a routerLink="/personal">Personal</a>
         }
         @if (sesion.esDisenador()) {

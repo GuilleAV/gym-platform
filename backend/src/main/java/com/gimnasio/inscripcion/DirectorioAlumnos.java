@@ -51,4 +51,22 @@ public class DirectorioAlumnos {
     public Optional<Long> idPorUsuario(long usuarioId) {
         return base.jdbc().queryForList("SELECT id FROM alumno WHERE usuario_id = ?", Long.class, usuarioId).stream().findFirst();
     }
+
+    /**
+     * El alumno ACTIVO con ese DNI (para el kiosco, ADR-0016). Se comparan sin puntos ni espacios ("30.123.456" =
+     * "30123456"). Si hubiera dos alumnos con el mismo DNI no se elige ninguno: mejor no entrar que entrar como otro.
+     */
+    public Optional<Long> idActivoPorDni(String dni) {
+        if (dni == null) {
+            return Optional.empty();
+        }
+        String limpio = dni.replaceAll("[.\\s]", "");
+        if (!limpio.matches("[0-9A-Za-z]{6,15}")) {
+            return Optional.empty();
+        }
+        List<Long> ids = base.jdbc().queryForList(
+                "SELECT id FROM alumno WHERE REPLACE(REPLACE(dni, '.', ''), ' ', '') = ? AND estado = 'ACTIVO' LIMIT 2",
+                Long.class, limpio);
+        return ids.size() == 1 ? Optional.of(ids.get(0)) : Optional.empty();
+    }
 }
