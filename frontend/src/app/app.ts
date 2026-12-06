@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { AvisoDeVersion } from './app-instalable/aviso-de-version';
 import { PaginaBienvenida } from './bienvenida/pagina-bienvenida';
 import { PaginaPanel } from './panel/pagina-panel';
 import { SesionService } from './sesion/sesion.service';
@@ -18,7 +19,7 @@ export { textoDeEspera } from './sesion/texto-de-espera';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, PaginaPanel, PaginaBienvenida],
+  imports: [RouterOutlet, PaginaPanel, PaginaBienvenida, AvisoDeVersion],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

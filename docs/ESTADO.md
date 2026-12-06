@@ -185,8 +185,8 @@ Plan completo de la Fase 0:
 | F1-3 | El alumno entrena: /entrenar (empezar un día), registra series con bloqueo optimista y descanso; /progreso con gráfico; el profesor ve el progreso | ✅ PR #45 |
 | F1-4 | Videos de YouTube/Vimeo dentro de la app (sin cookies, se cargan al tocar); el backend solo acepta enlaces a un video | ✅ PR #46 |
 | F1-5 | Profesores: postulación desde la web (/postulacion, mismo antirrobots), aprobar = invitar con rol Profesor; ficha en /profesores y /mi-perfil (ADR-0013) | ✅ PR #47 |
-| F1-6 | Gestión de alumnos: /alumnos (búsqueda paginada), editar ficha, baja y reactivar; revisión final en /recepcion (ADR-0014) | PR (en revisión) |
-| F1-7 | App instalable (PWA) | |
+| F1-6 | Gestión de alumnos: /alumnos (búsqueda paginada), editar ficha, baja y reactivar; revisión final en /recepcion (ADR-0014) | ✅ PR #48 |
+| F1-7 | App instalable (PWA): manifiesto e íconos por gimnasio, service worker, aviso de versión nueva, botón "Instalar" (ADR-0015) | PR (en revisión) |
 | F1-8 | Kiosco | |
 
 ## Entorno

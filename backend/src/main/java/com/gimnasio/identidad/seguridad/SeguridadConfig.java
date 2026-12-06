@@ -97,6 +97,8 @@ class SeguridadConfig {
                         // La página pública (ADR-0009): verla, cualquiera; colores y logo, solo el superadmin; el resto
                         // (borrador, publicar, historial), el diseñador y el superadmin. El administrador no.
                         .requestMatchers(HttpMethod.GET, "/api/pagina").permitAll()
+                        // La app instalable (ADR-0015): el navegador pide el manifiesto y los íconos sin sesión.
+                        .requestMatchers(HttpMethod.GET, "/api/app/manifest.webmanifest", "/api/app/icono-*.png").permitAll()
                         .requestMatchers("/api/pagina/tema").hasRole("SUPERADMIN")
                         .requestMatchers("/api/pagina/**").hasAnyRole("DISENADOR", "SUPERADMIN")
                         // Los endpoints del panel solo existen en el dominio del panel (ADR-0003).

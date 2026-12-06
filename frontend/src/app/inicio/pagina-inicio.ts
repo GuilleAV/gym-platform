@@ -4,6 +4,7 @@ import { PasoClave } from '../sesion/paso-clave';
 import { PasoOlvide } from '../sesion/paso-olvide';
 import { PasoRestablecer } from '../sesion/paso-restablecer';
 import { SesionService } from '../sesion/sesion.service';
+import { InstalarApp } from '../app-instalable/instalar-app';
 
 /**
  * En qué paso está el usuario (ADR-0008): ingresar con contraseña, o recuperar la contraseña
@@ -17,7 +18,7 @@ type Paso = 'clave' | 'olvide' | 'restablecer';
  */
 @Component({
   selector: 'app-pagina-inicio',
-  imports: [RouterLink, PasoClave, PasoOlvide, PasoRestablecer],
+  imports: [RouterLink, PasoClave, PasoOlvide, PasoRestablecer, InstalarApp],
   template: `
     @if (sesion.usuario(); as usuario) {
       <section class="tarjeta">
@@ -26,6 +27,7 @@ type Paso = 'clave' | 'olvide' | 'restablecer';
         </p>
         <p class="secundario">{{ usuario.email }}</p>
         @if (sesion.entrena()) {
+          <app-instalar-app />
           <a routerLink="/entrenar">Mi rutina</a>
           <a routerLink="/progreso">Mi progreso</a>
         }
