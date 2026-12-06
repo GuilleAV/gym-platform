@@ -1,7 +1,8 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withXsrfConfiguration } from '@angular/common/http';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -18,5 +19,12 @@ export const appConfig: ApplicationConfig = {
     // borrarlo y dibujarlo de nuevo. withEventReplay: un toque hecho antes de que cargue el JavaScript no se
     // pierde; se repite apenas Angular está listo.
     provideClientHydration(withEventReplay()),
+    // La app instalable (ADR-0015). El service worker guarda el "esqueleto" de la app (JS, CSS) para que abra
+    // rápido y avisa cuando hay una versión nueva. NO guarda respuestas de /api: son datos personales y cambian.
+    // Se registra cuando la app terminó de arrancar (o a los 30 s), para no competir con la primera carga.
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };

@@ -6,6 +6,12 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!-- La app instalable (ADR-0015): el backend arma el manifiesto y los íconos con el nombre, el color y el
+         logo del gimnasio de este dominio. -->
+    <link rel="manifest" href="/api/app/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/api/app/icono-180.png" />
+    <meta name="theme-color" content="#1D4ED8" />
+    <meta name="mobile-web-app-capable" content="yes" />
   </head>
   <body>
     <app-root></app-root>

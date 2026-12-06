@@ -20,3 +20,4 @@ Formato: `NNNN-titulo-corto.md` (copiar `0000-plantilla.md`). Un ADR aceptado no
 | 0012 | Ejercicios, rutinas y registro de entrenamiento (lo indicado y lo realizado, separados) | Aceptado |
 | 0013 | Profesores: ficha y postulación desde la web (aprobar = invitar al personal) | Aceptado |
 | 0014 | Gestión de alumnos: lista paginada, baja sin borrar y revisión final de fichas | Aceptado |
+| 0015 | La app instalable (PWA): manifiesto e íconos por gimnasio, service worker sin datos de la API | Aceptado |

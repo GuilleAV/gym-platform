@@ -36,12 +36,28 @@ app.set('trust proxy', process.env['GYM_PROXY_CONFIABLE'] ?? 'loopback');
  */
 const angularApp = new AngularNodeAppEngine({ allowedHosts: ['*'] });
 
+/**
+ * Los archivos que el service worker usa para saber si hay versión nueva (ADR-0015). NO llevan hash en el nombre:
+ * si el navegador los guardara un año, el celular nunca se enteraría de una actualización.
+ */
+const SIN_CACHE = new Set([
+  'ngsw-worker.js',
+  'ngsw.json',
+  'safety-worker.js',
+  'worker-basic.min.js',
+]);
+
 /** Los archivos del build (JS, CSS, íconos): llevan un hash en el nombre, así que se guardan en caché un año. */
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
     index: false,
     redirect: false,
+    setHeaders: (res, ruta) => {
+      if (SIN_CACHE.has(ruta.split(/[\\/]/).pop() ?? '')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
   }),
 );
 
