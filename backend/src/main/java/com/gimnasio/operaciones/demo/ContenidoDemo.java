@@ -33,7 +33,7 @@ import com.gimnasio.plataforma.Gimnasios;
 /**
  * Contenido de ejemplo para mostrar el sistema (solo perfil demo, {@code gym.demo.contenido=true}).
  *
- * <p>A Gym Norte y Power Fit les arma la página pública con fotos, colores y logo, carga algunos alumnos con la
+ * <p>A Gym Norte, Power Fit y DARE Training les arma la página pública con fotos, colores y logo, carga algunos alumnos con la
  * ficha pendiente y deja solicitudes de la web en la bandeja. Las "fotos" son ilustraciones generadas por código
  * ({@code resources/demo/fotos}), no fotos de terceros.</p>
  *
@@ -51,9 +51,11 @@ class ContenidoDemo implements ApplicationRunner {
     private static final String ACTOR = "demo";
 
     /** Lo que cambia de un gimnasio de ejemplo a otro. */
-    record Perfil(String slug, String colorPrincipal, String colorSecundario, String logo, String titulo, String frase,
-            String quienesSomos, String direccion, String whatsapp, String instagram, List<String> fotosPortada,
-            List<Bloque.Planes.Plan> planes) {
+    record Perfil(String slug, String colorPrincipal, String colorSecundario, String modo, String logo, String titulo,
+            String frase, String quienesSomos, String direccion, String whatsapp, String instagram,
+            List<String> fotosPortada, List<Bloque.Actividades.Actividad> actividades,
+            List<Bloque.Horarios.Franja> horarios, List<Bloque.Planes.Plan> planes,
+            List<Bloque.Profesores.Profesor> profesores) {
 
         String admin() {
             return "admin@" + slug + ".localhost";
@@ -64,24 +66,73 @@ class ContenidoDemo implements ApplicationRunner {
         }
     }
 
+    /** Las actividades usan nombres de ilustración (sala, funcional…); al cargar se cambian por el id de la foto. */
+    private static Bloque.Actividades.Actividad actividad(String nombre, String descripcion, String foto) {
+        return new Bloque.Actividades.Actividad(nombre, descripcion, foto);
+    }
+
+    private static final List<Bloque.Horarios.Franja> HORARIO_COMUN = List.of(
+            new Bloque.Horarios.Franja("Lunes a viernes", "7 a 23 h"),
+            new Bloque.Horarios.Franja("Sábados", "9 a 18 h"),
+            new Bloque.Horarios.Franja("Domingos y feriados", "Cerrado"));
+
+    private static final List<Bloque.Profesores.Profesor> EQUIPO_COMUN = List.of(
+            new Bloque.Profesores.Profesor("Laura Gómez", "Funcional y movilidad", null),
+            new Bloque.Profesores.Profesor("Martín Ríos", "Musculación", null),
+            new Bloque.Profesores.Profesor("Sofía Paz", "Spinning y yoga", null));
+
     static final List<Perfil> PERFILES = List.of(
-            new Perfil("gym-norte", "#1D4ED8", "#F59E0B", "logo-gym-norte.png", "Entrená a tu ritmo",
+            new Perfil("gym-norte", "#1D4ED8", "#F59E0B", "CLARO", "logo-gym-norte.png", "Entrená a tu ritmo",
                     "Sala de musculación, funcional y spinning en el corazón del barrio.",
                     "Somos un gimnasio de barrio con más de 10 años acompañando a vecinos de todas las edades. "
                             + "Profes que te conocen por tu nombre, equipos nuevos y un ambiente donde nadie se siente fuera de lugar.",
                     "Av. Siempreviva 742, Buenos Aires", "5491155550001", "gymnorte.demo",
                     List.of("sala", "funcional", "spinning"),
+                    List.of(actividad("Musculación", "Sala completa con máquinas y peso libre.", "sala"),
+                            actividad("Funcional", "Clases en grupo de 45 minutos, todos los niveles.", "funcional"),
+                            actividad("Spinning", "Música, luces y mucha energía.", "spinning"),
+                            actividad("Yoga", "Movilidad, respiración y fuerza.", "yoga")),
+                    HORARIO_COMUN,
                     List.of(new Bloque.Planes.Plan("Libre", "$32.000 por mes", "Sala y todas las clases"),
                             new Bloque.Planes.Plan("3 veces por semana", "$26.000 por mes", "Sala o clases, a elección"),
-                            new Bloque.Planes.Plan("Pase diario", "$5.000", "Un día, todo incluido"))),
-            new Perfil("power-fit", "#DC2626", "#111827", "logo-power-fit.png", "Más fuerte cada día",
+                            new Bloque.Planes.Plan("Pase diario", "$5.000", "Un día, todo incluido")),
+                    EQUIPO_COMUN),
+            new Perfil("power-fit", "#DC2626", "#111827", "CLARO", "logo-power-fit.png", "Más fuerte cada día",
                     "Entrenamiento de fuerza y cardio con seguimiento personalizado.",
                     "En Power Fit creemos que el entrenamiento tiene que ser medible: armamos tu plan, lo seguimos "
                             + "semana a semana y lo ajustamos con vos. Fuerza, cardio y movilidad en un solo lugar.",
                     "Calle Falsa 123, Córdoba", "5493515550002", "powerfit.demo",
                     List.of("pesas", "cardio", "yoga"),
+                    List.of(actividad("Musculación", "Sala completa con máquinas y peso libre.", "sala"),
+                            actividad("Funcional", "Clases en grupo de 45 minutos, todos los niveles.", "funcional"),
+                            actividad("Spinning", "Música, luces y mucha energía.", "spinning"),
+                            actividad("Yoga", "Movilidad, respiración y fuerza.", "yoga")),
+                    HORARIO_COMUN,
                     List.of(new Bloque.Planes.Plan("Mensual", "$35.000 por mes", "Acceso libre + plan personalizado"),
-                            new Bloque.Planes.Plan("Trimestral", "$95.000", "Tres meses, con evaluación mensual"))));
+                            new Bloque.Planes.Plan("Trimestral", "$95.000", "Tres meses, con evaluación mensual")),
+                    EQUIPO_COMUN),
+            // DARE Training: el gimnasio de la demo. Marca negra con verde lima (de su Instagram público): pone a
+            // prueba el modo oscuro y el contraste automático (sobre lima, el texto va negro). La dirección y el
+            // WhatsApp se confirman con el gimnasio: hasta entonces, solo la ciudad y sin WhatsApp.
+            new Perfil("dare", "#96F500", "#FFFFFF", "OSCURO", "logo-dare.png", "Desafiate. Atrevete. Reinventate. Entrená.",
+                    "Sala con instructores, kickboxing, jiu jitsu, boxeo y zumba. Somos la familia DARE.",
+                    "En DARE entrenamos como familia: profes que te acompañan en la sala y clases para todos los "
+                            + "niveles. Vení como estés, el resto lo hacemos juntos.",
+                    "Reconquista", null, "gimnasio_dare_training",
+                    List.of("pesas", "sala", "funcional"),
+                    List.of(actividad("Sala con instructores", "Musculación con un profe que te arma y corrige la rutina.", "sala"),
+                            actividad("Kickboxing", "Técnica, cardio y mucha descarga.", "funcional"),
+                            actividad("Jiu jitsu", "Defensa personal y trabajo en el piso.", "yoga"),
+                            actividad("Boxeo", "Golpes, guardia y estado físico.", "cardio"),
+                            actividad("Zumba", "Baile y energía para arrancar el día.", "spinning")),
+                    List.of(new Bloque.Horarios.Franja("Lunes a viernes", "6 a 22 h"),
+                            new Bloque.Horarios.Franja("Sábados", "14 a 17 h · sala libre"),
+                            new Bloque.Horarios.Franja("Domingos y feriados", "Cerrado")),
+                    List.of(new Bloque.Planes.Plan("Sala libre", "Consultá en recepción", "Sala con instructores"),
+                            new Bloque.Planes.Plan("Clases", "Consultá en recepción", "Kickboxing, jiu jitsu, boxeo o zumba")),
+                    List.of(new Bloque.Profesores.Profesor("Instructor de sala", "Musculación", null),
+                            new Bloque.Profesores.Profesor("Profe de kickboxing", "Kickboxing", null),
+                            new Bloque.Profesores.Profesor("Profe de jiu jitsu", "Jiu jitsu", null))));
 
     private final Gimnasios gimnasios;
     private final ServicioMedia media;
@@ -129,7 +180,8 @@ class ContenidoDemo implements ApplicationRunner {
         // (Sin esto, a veces la página fallaba con "la foto no terminó de procesarse": una carrera entre hilos.)
         esperarFotosListas(gimnasio, fotos.values());
         ContextoGimnasio.ejecutarPara(gimnasio, () -> {
-            paginas.guardarTema(new Tema(fotos.get("logo"), perfil.colorPrincipal(), perfil.colorSecundario()), ACTOR);
+            paginas.guardarTema(new Tema(fotos.get("logo"), perfil.colorPrincipal(), perfil.colorSecundario(), perfil.modo()),
+                    ACTOR);
             paginas.guardarBorrador(new Contenido(bloques(perfil, fotos)), ACTOR);
             paginas.publicar(ACTOR);
             cargarAlumnos(perfil);
@@ -160,20 +212,12 @@ class ContenidoDemo implements ApplicationRunner {
         return List.of(
                 new Bloque.Portada(true, p.titulo(), p.frase(), "Inscribite", p.fotosPortada().stream().map(f::get).toList()),
                 new Bloque.QuienesSomos(true, "Quiénes somos", p.quienesSomos(), f.get(p.fotosPortada().get(1))),
-                new Bloque.Actividades(true, "Actividades", List.of(
-                        new Bloque.Actividades.Actividad("Musculación", "Sala completa con máquinas y peso libre.", f.get("sala")),
-                        new Bloque.Actividades.Actividad("Funcional", "Clases en grupo de 45 minutos, todos los niveles.", f.get("funcional")),
-                        new Bloque.Actividades.Actividad("Spinning", "Música, luces y mucha energía.", f.get("spinning")),
-                        new Bloque.Actividades.Actividad("Yoga", "Movilidad, respiración y fuerza.", f.get("yoga")))),
-                new Bloque.Horarios(true, "Horarios", List.of(
-                        new Bloque.Horarios.Franja("Lunes a viernes", "7 a 23 h"),
-                        new Bloque.Horarios.Franja("Sábados", "9 a 18 h"),
-                        new Bloque.Horarios.Franja("Domingos y feriados", "Cerrado"))),
+                new Bloque.Actividades(true, "Actividades", p.actividades().stream()
+                        .map(a -> new Bloque.Actividades.Actividad(a.nombre(), a.descripcion(), f.get(a.foto())))
+                        .toList()),
+                new Bloque.Horarios(true, "Horarios", p.horarios()),
                 new Bloque.Planes(true, "Planes", p.planes()),
-                new Bloque.Profesores(true, "Nuestro equipo", List.of(
-                        new Bloque.Profesores.Profesor("Laura Gómez", "Funcional y movilidad", null),
-                        new Bloque.Profesores.Profesor("Martín Ríos", "Musculación", null),
-                        new Bloque.Profesores.Profesor("Sofía Paz", "Spinning y yoga", null))),
+                new Bloque.Profesores(true, "Nuestro equipo", p.profesores()),
                 new Bloque.Galeria(true, "Galería", List.of(f.get("sala"), f.get("funcional"), f.get("spinning"),
                         f.get("yoga"), f.get("pesas"), f.get("cardio"))),
                 new Bloque.Contacto(true, "Contacto", p.direccion(), p.whatsapp(), p.instagram(),

@@ -80,7 +80,8 @@ public class AppInstalable {
         manifiesto.put("start_url", "/ingresar");
         manifiesto.put("scope", "/");
         manifiesto.put("display", "standalone");
-        manifiesto.put("background_color", "#FFFFFF");
+        // La pantalla de arranque de la app instalada, del color de fondo del tema (negro en modo oscuro).
+        manifiesto.put("background_color", "OSCURO".equals(tema.modo()) ? "#0A0A0A" : "#FFFFFF");
         manifiesto.put("theme_color", tema.colorPrincipal());
         manifiesto.put("icons", iconosDelManifiesto);
         return manifiesto;

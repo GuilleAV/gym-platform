@@ -1,4 +1,4 @@
-# Perfil "demo" (desarrollo): al arrancar da de alta dos gimnasios de ejemplo.
+# Perfil "demo" (desarrollo): al arrancar da de alta tres gimnasios de ejemplo.
 # El alta es idempotente: reiniciar la app no duplica nada.
 # Activarlo en IntelliJ: Run > Edit Configurations > Program arguments: --spring.profiles.active=demo
 #
@@ -20,6 +20,10 @@ gym:
       - slug: power-fit
         nombre: Power Fit
         dominios: [power-fit.localhost]
+      # El gimnasio de la demo: tema oscuro con verde lima (ADR-0017).
+      - slug: dare
+        nombre: DARE Training
+        dominios: [dare.localhost]
 
   # Usuario administrador de ejemplo en cada gimnasio. La clave sale de GYM_DEMO_CLAVE (tu .env).
   # Con el rol ADMINISTRADOR entra a /recepcion. Entra con correo y contraseña (ADR-0008).
@@ -64,5 +68,21 @@ gym:
         roles: [PROFESOR]
       - gimnasio: power-fit
         email: alumno@power-fit.localhost
+        nombre: Valentina Sosa
+        roles: [ALUMNO]
+      - gimnasio: dare
+        email: admin@dare.localhost
+        nombre: Admin DARE
+        roles: [ADMINISTRADOR]
+      - gimnasio: dare
+        email: recepcion@dare.localhost
+        nombre: Recepción DARE
+        roles: [RECEPCION]
+      - gimnasio: dare
+        email: profe@dare.localhost
+        nombre: Martín Ríos
+        roles: [PROFESOR]
+      - gimnasio: dare
+        email: alumno@dare.localhost
         nombre: Valentina Sosa
         roles: [ALUMNO]

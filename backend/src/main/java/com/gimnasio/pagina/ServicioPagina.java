@@ -167,8 +167,9 @@ public class ServicioPagina {
     // ------------------------------------------------------------------------------------------------ tema
 
     public Tema tema() {
-        return base.jdbc().queryForObject("SELECT logo, color_principal, color_secundario FROM pagina_tema WHERE id = 1",
-                (fila, n) -> new Tema(fila.getString("logo"), fila.getString("color_principal"), fila.getString("color_secundario")));
+        return base.jdbc().queryForObject("SELECT logo, color_principal, color_secundario, modo FROM pagina_tema WHERE id = 1",
+                (fila, n) -> new Tema(fila.getString("logo"), fila.getString("color_principal"), fila.getString("color_secundario"),
+                        fila.getString("modo")));
     }
 
     /** Solo el superadmin (lo exige la seguridad). */
@@ -181,8 +182,8 @@ public class ServicioPagina {
             throw new ContenidoInvalido(errores);
         }
         base.jdbc().update("""
-                UPDATE pagina_tema SET logo = ?, color_principal = ?, color_secundario = ?, actualizado_por = ? WHERE id = 1""",
-                tema.logo(), tema.colorPrincipal(), tema.colorSecundario(), actor);
+                UPDATE pagina_tema SET logo = ?, color_principal = ?, color_secundario = ?, modo = ?, actualizado_por = ? WHERE id = 1""",
+                tema.logo(), tema.colorPrincipal(), tema.colorSecundario(), tema.modo(), actor);
         auditoria.registrar(actor, "PAGINA_TEMA_CAMBIADO", "pagina", null, null);
         olvidarPublicada();
     }
