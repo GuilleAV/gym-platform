@@ -90,6 +90,10 @@ class SeguridadConfig {
                         .requestMatchers("/api/kiosco/terminales", "/api/kiosco/terminales/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/api/mi-kiosco").hasRole("ALUMNO")
                         .requestMatchers("/api/kiosco/**").permitAll()
+                        // Planes y precios (ADR-0018): verlos, el administrador y la recepción (los ofrece al
+                        // inscribir); crear, editar, desactivar y cambiar precios, solo el administrador.
+                        .requestMatchers(HttpMethod.GET, "/api/planes", "/api/planes/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
+                        .requestMatchers("/api/planes", "/api/planes/**").hasRole("ADMINISTRADOR")
                         // El personal del gimnasio (paso 3): solo el administrador invita y ve al personal.
                         .requestMatchers("/api/personal", "/api/personal/**").hasRole("ADMINISTRADOR")
                         // Entrenamiento (ADR-0012): el catálogo de ejercicios es del profesor y del administrador.
