@@ -975,6 +975,12 @@ button.secundaria:hover:not(:disabled) {
   flex: 1;
 }
 
+.opciones-carrusel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
 .bloque-editor.apagado {
   opacity: 0.6;
 }

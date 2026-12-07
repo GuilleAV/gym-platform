@@ -18,6 +18,10 @@ export interface Portada {
   frase?: string | null;
   textoBoton?: string | null;
   fotos: string[];
+  /** Cómo pasan las fotos (ADR-0017). Si no vienen: automático, fundido, normal. */
+  movimiento?: 'AUTOMATICO' | 'MANUAL';
+  efecto?: 'FUNDIDO' | 'DESLIZAR';
+  velocidad?: 'LENTA' | 'NORMAL' | 'RAPIDA';
 }
 
 export interface QuienesSomos {

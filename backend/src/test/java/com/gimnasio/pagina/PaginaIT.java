@@ -188,6 +188,21 @@ class PaginaIT extends MysqlPlataformaContenedor {
     }
 
     @Test
+    void cadaGimnasioEligeComoPasanLasFotosDeLaPortada() throws Exception {
+        guardar(NORTE, disenador, contenido("{\"tipo\":\"PORTADA\",\"visible\":true,\"titulo\":\"Norte\",\"fotos\":[],"
+                + "\"movimiento\":\"AUTOMATICO\",\"efecto\":\"DESLIZAR\",\"velocidad\":\"LENTA\"}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("http://" + NORTE + "/api/pagina/borrador").cookie(disenador))
+                .andExpect(jsonPath("$.contenido.bloques[0].efecto").value("DESLIZAR"))
+                .andExpect(jsonPath("$.contenido.bloques[0].velocidad").value("LENTA"));
+
+        guardar(NORTE, disenador, contenido("{\"tipo\":\"PORTADA\",\"visible\":true,\"titulo\":\"Norte\",\"fotos\":[],"
+                + "\"efecto\":\"GIRAR\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores[0]").value("bloques[0].efecto: FUNDIDO o DESLIZAR"));
+    }
+
+    @Test
     void unaFotoQueSeUsaEnLaPaginaNoSePuedeBorrar() throws Exception {
         String enUso = subirFoto(norte, NORTE, disenador, "PUBLICA");
         guardar(NORTE, disenador, contenido(portada("Con foto"),

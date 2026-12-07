@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -51,12 +52,38 @@ public sealed interface Bloque permits Bloque.Portada, Bloque.QuienesSomos, Bloq
 
     // ------------------------------------------------------------------------------------------------ bloques
 
-    record Portada(boolean visible, String titulo, String frase, String textoBoton, List<String> fotos) implements Bloque {
+    /**
+     * Portada: título, frase, botón y hasta 5 fotos que pasan solas (ADR-0017).
+     *
+     * <p>Cómo pasan las fotos son opciones cerradas, no CSS: {@code movimiento} AUTOMATICO|MANUAL, {@code efecto}
+     * FUNDIDO|DESLIZAR y {@code velocidad} LENTA|NORMAL|RAPIDA. Si no vienen (una página guardada antes de existir
+     * estas opciones), valen AUTOMATICO, FUNDIDO y NORMAL. Como el contenido se guarda en JSON, no hace falta migrar.</p>
+     */
+    record Portada(boolean visible, String titulo, String frase, String textoBoton, List<String> fotos,
+            String movimiento, String efecto, String velocidad) implements Bloque {
+
+        static final List<String> MOVIMIENTOS = List.of("AUTOMATICO", "MANUAL");
+        static final List<String> EFECTOS = List.of("FUNDIDO", "DESLIZAR");
+        static final List<String> VELOCIDADES = List.of("LENTA", "NORMAL", "RAPIDA");
+
+        @JsonCreator // con dos constructores, el JSON usa siempre el completo
         public Portada {
             titulo = limpio(titulo);
             frase = limpio(frase);
             textoBoton = limpio(textoBoton);
             fotos = lista(fotos);
+            movimiento = opcion(movimiento, "AUTOMATICO");
+            efecto = opcion(efecto, "FUNDIDO");
+            velocidad = opcion(velocidad, "NORMAL");
+        }
+
+        /** Una portada con el carrusel por defecto (automático, fundido, velocidad normal). */
+        public Portada(boolean visible, String titulo, String frase, String textoBoton, List<String> fotos) {
+            this(visible, titulo, frase, textoBoton, fotos, null, null, null);
+        }
+
+        private static String opcion(String valor, String porDefecto) {
+            return valor == null || valor.isBlank() ? porDefecto : valor.strip().toUpperCase(java.util.Locale.ROOT);
         }
 
         @Override
@@ -77,6 +104,15 @@ public sealed interface Bloque permits Bloque.Portada, Bloque.QuienesSomos, Bloq
             v.cantidad("fotos", fotos, 0, 5);
             for (int i = 0; i < fotos.size(); i++) {
                 v.foto("fotos[" + i + "]", fotos.get(i), true);
+            }
+            if (!MOVIMIENTOS.contains(movimiento)) {
+                v.agregar("movimiento", "AUTOMATICO o MANUAL");
+            }
+            if (!EFECTOS.contains(efecto)) {
+                v.agregar("efecto", "FUNDIDO o DESLIZAR");
+            }
+            if (!VELOCIDADES.contains(velocidad)) {
+                v.agregar("velocidad", "LENTA, NORMAL o RAPIDA");
             }
         }
     }

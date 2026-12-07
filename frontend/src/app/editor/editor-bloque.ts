@@ -47,6 +47,48 @@ type Item = Record<string, string | null | undefined>;
           [maximo]="5"
           (cambio)="ponerValor('fotos', $event)"
         />
+        <!-- Cómo pasan las fotos (ADR-0017): opciones cerradas, cada gimnasio elige las suyas. -->
+        <div class="opciones-carrusel">
+          <label
+            >Las fotos pasan
+            <select name="movimiento" (change)="poner('movimiento', $event)">
+              <option
+                value="AUTOMATICO"
+                [selected]="opcion('movimiento', 'AUTOMATICO') === 'AUTOMATICO'"
+              >
+                Solas
+              </option>
+              <option value="MANUAL" [selected]="opcion('movimiento', 'AUTOMATICO') === 'MANUAL'">
+                Solo con el dedo o las flechas
+              </option>
+            </select>
+          </label>
+          <label
+            >Efecto
+            <select name="efecto" (change)="poner('efecto', $event)">
+              <option value="FUNDIDO" [selected]="opcion('efecto', 'FUNDIDO') === 'FUNDIDO'">
+                Fundido con zoom lento
+              </option>
+              <option value="DESLIZAR" [selected]="opcion('efecto', 'FUNDIDO') === 'DESLIZAR'">
+                Deslizar
+              </option>
+            </select>
+          </label>
+          <label
+            >Velocidad
+            <select name="velocidad" (change)="poner('velocidad', $event)">
+              <option value="LENTA" [selected]="opcion('velocidad', 'NORMAL') === 'LENTA'">
+                Lenta (9 s)
+              </option>
+              <option value="NORMAL" [selected]="opcion('velocidad', 'NORMAL') === 'NORMAL'">
+                Normal (6 s)
+              </option>
+              <option value="RAPIDA" [selected]="opcion('velocidad', 'NORMAL') === 'RAPIDA'">
+                Rápida (4 s)
+              </option>
+            </select>
+          </label>
+        </div>
       }
       @case ('QUIENES_SOMOS') {
         <label
@@ -339,6 +381,11 @@ export class EditorBloque {
 
   protected items(campo: string): Item[] {
     return (this.datos[campo] as Item[] | undefined) ?? [];
+  }
+
+  /** El valor elegido de una opción del bloque, o el de por defecto si todavía no se eligió. */
+  protected opcion(campo: string, porDefecto: string): string {
+    return this.texto(campo) || porDefecto;
   }
 
   protected poner(campo: string, evento: Event): void {

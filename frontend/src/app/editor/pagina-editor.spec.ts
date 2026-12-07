@@ -158,6 +158,25 @@ describe('PaginaEditor (/pagina)', () => {
     expect(http.expectOne('/api/pagina/borrador').request.body.bloques[0].fotos).toEqual([F2, F1]);
   });
 
+  it('en la portada se elige cómo pasan las fotos (por defecto: solas, con fundido)', async () => {
+    await abrirCon([PORTADA]);
+    const efecto = raiz().querySelector<HTMLSelectElement>('select[name=efecto]')!;
+    expect(efecto.value).toBe('FUNDIDO');
+    efecto.value = 'DESLIZAR';
+    efecto.dispatchEvent(new Event('change'));
+    await refrescar();
+    const velocidad = raiz().querySelector<HTMLSelectElement>('select[name=velocidad]')!;
+    velocidad.value = 'RAPIDA';
+    velocidad.dispatchEvent(new Event('change'));
+    await refrescar();
+    boton('Guardar borrador').click();
+    await esperar();
+
+    const bloque = http.expectOne('/api/pagina/borrador').request.body.bloques[0];
+    expect(bloque.efecto).toBe('DESLIZAR');
+    expect(bloque.velocidad).toBe('RAPIDA');
+  });
+
   it('los errores del backend aparecen debajo del bloque que corresponde', async () => {
     await abrirCon([PORTADA, GALERIA]);
     escribir(todos<HTMLInputElement>('input[name=titulo]')[0], '');
