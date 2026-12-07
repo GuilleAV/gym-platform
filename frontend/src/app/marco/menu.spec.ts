@@ -17,6 +17,7 @@ describe('menú según el rol', () => {
     expect(r).toContain('/rutinas');
     expect(r).toContain('/personal');
     expect(r).toContain('/kiosco/terminales');
+    expect(r).toContain('/planes');
     expect(r).not.toContain('/fotos');
     expect(r).not.toContain('/mi-perfil');
   });

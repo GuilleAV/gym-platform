@@ -126,7 +126,8 @@ Las reglas se aplican en este orden:
 
 | Paso | Contenido | PR |
 |---|---|---|
-| 1A | Planes e historial de precios, backend: gimnasio V19 (`plan`, `plan_precio`), módulo `comercial` (`Planes`, `HistorialDePrecios`), `/api/planes` | `feature/planes` |
+| 1A | Planes e historial de precios, backend: gimnasio V19 (`plan`, `plan_precio`), módulo `comercial` (`Planes`, `HistorialDePrecios`), `/api/planes` | PR #60 |
+| 1B | Pantalla `/planes` para el administrador | `feature/planes-pantallas` |
 
 ## Consecuencias
 
