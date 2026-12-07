@@ -59,6 +59,32 @@ class ContenidoTest {
     }
 
     @Test
+    void laPortadaTraeElCarruselAutomaticoConFundidoPorDefecto() throws Exception {
+        // Una página guardada antes de existir las opciones del carrusel: toma los valores por defecto.
+        Bloque viejo = json.readValue("{\"tipo\":\"PORTADA\",\"visible\":true,\"titulo\":\"DARE\",\"fotos\":[]}", Bloque.class);
+        assertThat(viejo).isInstanceOfSatisfying(Bloque.Portada.class, p -> {
+            assertThat(p.movimiento()).isEqualTo("AUTOMATICO");
+            assertThat(p.efecto()).isEqualTo("FUNDIDO");
+            assertThat(p.velocidad()).isEqualTo("NORMAL");
+        });
+
+        Bloque.Portada elegida = new Bloque.Portada(true, "Gym", null, null, List.of(), "manual", " deslizar ", "LENTA");
+        assertThat(elegida.movimiento()).isEqualTo("MANUAL");
+        assertThat(elegida.efecto()).isEqualTo("DESLIZAR");
+        assertThat(new Contenido(List.of(elegida)).errores()).isEmpty();
+    }
+
+    @Test
+    void elCarruselSoloAceptaLasOpcionesCerradas() {
+        Contenido contenido = new Contenido(List.of(
+                new Bloque.Portada(true, "Gym", null, null, List.of(), "SIEMPRE", "GIRAR", "TURBO")));
+        assertThat(contenido.errores()).containsExactly(
+                "bloques[0].movimiento: AUTOMATICO o MANUAL",
+                "bloques[0].efecto: FUNDIDO o DESLIZAR",
+                "bloques[0].velocidad: LENTA, NORMAL o RAPIDA");
+    }
+
+    @Test
     void unBloqueDeCadaTipo() {
         Contenido contenido = new Contenido(List.of(
                 new Bloque.Galeria(true, null, List.of(FOTO)), new Bloque.Galeria(true, null, List.of(FOTO))));

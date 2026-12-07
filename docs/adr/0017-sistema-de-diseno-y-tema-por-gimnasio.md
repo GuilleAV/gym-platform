@@ -42,6 +42,13 @@ lima), muy distinto de Gym Norte (azul sobre blanco) y Power Fit (rojo).
    (nunca desde el CDN de Google, que recibe la IP de cada visitante). Texto con la fuente del sistema (cero descarga).
 9. **Íconos propios** en SVG en línea (20 trazos): sin librería, toman el color del texto.
 
+10. **Carrusel de la portada que pasa solo** (agregado el 07/12/2026), configurable por gimnasio con opciones
+    cerradas dentro del bloque Portada (JSON, sin migración): `movimiento` AUTOMATICO|MANUAL, `efecto`
+    FUNDIDO|DESLIZAR (fundido con zoom lento por defecto) y `velocidad` LENTA 9 s|NORMAL 6 s|RAPIDA 4 s. Reglas fijas:
+    se pausa con el mouse, el foco o el botón de pausa (WCAG 2.2.2), no se mueve con "reducir movimiento", se frena
+    con la pestaña oculta, el SSR manda solo la primera foto y las demás se bajan de a una. Sin librería (Swiper
+    sumaría ~40 KB).
+
 ## Alternativas consideradas
 
 | Alternativa | Por qué se descartó |
