@@ -26,15 +26,15 @@ import { DatosFicha, EnvioFicha, FichaAlumno, OBJETIVOS, traducirError } from '.
     }
     select {
       padding: 0.625rem 0.75rem;
-      border: 1px solid #c9ccd3;
+      border: 1px solid var(--borde);
       border-radius: 0.5rem;
       font: inherit;
-      background: #fff;
+      background: var(--superficie);
     }
     .documento {
       padding: 0.75rem;
       border-radius: 0.5rem;
-      background: #f4f5f7;
+      background: var(--superficie-suave);
     }
     .documento p {
       margin: 0.5rem 0;

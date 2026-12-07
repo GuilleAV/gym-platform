@@ -74,6 +74,31 @@ describe('PaginaEjercicios (/ejercicios)', () => {
     campo.dispatchEvent(new Event('input'));
   }
 
+  it('cada ejercicio muestra su mapa muscular, con los principales en el color del gimnasio', () => {
+    const filas = raiz().querySelectorAll('.fila');
+    const mapa = filas[0].querySelector('app-mapa-muscular')!;
+    expect(mapa.querySelector('[data-musculo="CUADRICEPS"]')!.classList).toContain('principal');
+    expect(mapa.querySelector('[data-musculo="GLUTEOS"]')!.classList).toContain('secundario');
+  });
+
+  it('tocar un músculo en el mapa filtra por su grupo, y tocarlo otra vez quita el filtro', async () => {
+    const mapa = raiz().querySelector('.mapa-filtro app-mapa-muscular')!;
+    mapa.querySelector('[data-musculo="DORSAL"]')!.dispatchEvent(new Event('click'));
+    await esperar();
+    const pedido = http.expectOne((r) => r.url === '/api/ejercicios');
+    expect(pedido.request.params.get('grupo')).toBe('ESPALDA');
+    pedido.flush([PROPIO]);
+    await refrescar();
+    expect(raiz().querySelector<HTMLSelectElement>('select[name=grupo]')!.value).toBe('ESPALDA');
+
+    mapa.querySelector('[data-musculo="DORSAL"]')!.dispatchEvent(new Event('click'));
+    await esperar();
+    const otra = http.expectOne((r) => r.url === '/api/ejercicios');
+    expect(otra.request.params.has('grupo')).toBe(false);
+    otra.flush([SENTADILLA, PROPIO]);
+    await refrescar();
+  });
+
   it('lista los ejercicios con sus músculos y solo deja editar los propios', () => {
     expect(texto()).toContain('Sentadilla con barra');
     expect(texto()).toContain('De fábrica · Barra');

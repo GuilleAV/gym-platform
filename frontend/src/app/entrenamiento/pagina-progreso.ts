@@ -29,20 +29,20 @@ const MARGEN = { izq: 44, der: 16, arr: 16, aba: 28 };
       display: block;
     }
     .eje {
-      stroke: #e4e7ec;
+      stroke: var(--borde);
     }
     .etiqueta {
-      fill: #5b6170;
+      fill: var(--texto-suave);
       font-size: 12px;
     }
     .linea {
       fill: none;
-      stroke: #1f5eff;
+      stroke: var(--color-principal);
       stroke-width: 2;
     }
     .punto {
-      fill: #1f5eff;
-      stroke: #fff;
+      fill: var(--color-principal);
+      stroke: var(--superficie);
       stroke-width: 2;
     }
     .zona {
@@ -60,7 +60,7 @@ const MARGEN = { izq: 44, der: 16, arr: 16, aba: 28 };
     th {
       text-align: left;
       padding: 0.3rem;
-      border-bottom: 1px solid #e4e7ec;
+      border-bottom: 1px solid var(--borde);
     }
   `,
   template: `

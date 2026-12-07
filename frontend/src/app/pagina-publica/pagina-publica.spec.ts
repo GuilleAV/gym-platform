@@ -90,7 +90,7 @@ describe('PaginaPublica (/)', () => {
       e.tagName.toLowerCase(),
     );
     expect(etiquetas).toEqual([
-      'header',
+      'app-barra-publica',
       'app-bloque-portada',
       'app-bloque-quienes-somos',
       'app-bloque-actividades',
@@ -99,7 +99,7 @@ describe('PaginaPublica (/)', () => {
       'app-bloque-profesores',
       'app-bloque-galeria',
       'app-bloque-contacto',
-      'footer',
+      'app-pie-publico',
     ]);
     expect(texto()).toContain('Entrená en Gym Norte');
     expect(texto()).toContain('$25.000 por mes');
@@ -110,8 +110,8 @@ describe('PaginaPublica (/)', () => {
 
     const vista = uno<HTMLElement>('app-vista-pagina');
     expect(vista.style.getPropertyValue('--color-principal')).toBe('#1D4ED8');
-    expect(vista.style.getPropertyValue('--texto-sobre-principal')).toBe('#ffffff'); // azul oscuro → texto blanco
-    expect(vista.style.getPropertyValue('--texto-sobre-secundario')).toBe('#111827'); // amarillo claro → texto oscuro
+    expect(vista.style.getPropertyValue('--texto-sobre-principal')).toBe('#FFFFFF'); // azul oscuro → texto blanco
+    expect(vista.style.getPropertyValue('--texto-sobre-secundario')).toBe('#111111'); // amarillo claro → texto oscuro
   });
 
   it('las fotos usan la versión adecuada a cada pantalla y las de abajo se cargan después', async () => {

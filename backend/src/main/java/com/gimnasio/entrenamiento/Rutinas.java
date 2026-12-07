@@ -38,9 +38,12 @@ public class Rutinas {
     /**
      * @param videoUrl    el que se muestra: el de la rutina si hay, si no el del ejercicio
      * @param videoPropio solo el de la rutina (para editarlo)
+     * @param principales códigos de los músculos principales (para el mapa muscular, ADR-0017)
+     * @param secundarios códigos de los músculos secundarios
      */
     public record EjercicioDelDia(long id, long ejercicioId, String nombre, String medida, String equipo, Integer descansoSeg,
-            String nota, String videoUrl, String videoPropio, List<Serie> series) {
+            String nota, String videoUrl, String videoPropio, List<Serie> series, List<String> principales,
+            List<String> secundarios) {
     }
 
     public record Dia(long id, String nombre, List<EjercicioDelDia> ejercicios) {
@@ -296,7 +299,10 @@ public class Rutinas {
                         instante((Timestamp) f[5]), dias((Long) f[0])));
     }
 
-    /** Los días de una versión, con sus ejercicios y series: tres consultas, armadas en memoria. */
+    /**
+     * Los días de una versión, con sus ejercicios, series y músculos: cuatro consultas fijas, armadas en memoria (nunca
+     * una consulta por ejercicio: con 40 ejercicios serían 40 viajes a la base).
+     */
     public List<Dia> dias(long versionId) {
         Map<Long, String> nombresDeDia = new LinkedHashMap<>();
         base.jdbc().query("SELECT id, nombre FROM rutina_dia WHERE version_id = ? ORDER BY orden",
@@ -312,6 +318,16 @@ public class Rutinas {
                     series.computeIfAbsent(rs.getLong(1), k -> new ArrayList<>()).add(new Serie(rs.getInt(2),
                             rs.getObject(3, Integer.class), rs.getObject(4, Integer.class), rs.getBigDecimal(5)));
                 }, versionId);
+        Map<Long, List<String>> principales = new HashMap<>();
+        Map<Long, List<String>> secundarios = new HashMap<>();
+        base.jdbc().query("""
+                SELECT DISTINCT em.ejercicio_id, em.musculo_codigo, em.tipo
+                FROM ejercicio_musculo em JOIN rutina_ejercicio re ON re.ejercicio_id = em.ejercicio_id
+                JOIN rutina_dia d ON d.id = re.dia_id WHERE d.version_id = ? ORDER BY em.musculo_codigo
+                """, rs -> {
+                    var destino = "PRINCIPAL".equals(rs.getString(3)) ? principales : secundarios;
+                    destino.computeIfAbsent(rs.getLong(1), k -> new ArrayList<>()).add(rs.getString(2));
+                }, versionId);
         Map<Long, List<EjercicioDelDia>> porDia = new HashMap<>();
         base.jdbc().query("""
                 SELECT re.id, re.dia_id, re.ejercicio_id, e.nombre, e.medida, e.equipo, re.descanso_seg, re.nota,
@@ -320,9 +336,11 @@ public class Rutinas {
                 JOIN rutina_dia d ON d.id = re.dia_id WHERE d.version_id = ? ORDER BY re.orden
                 """, rs -> {
                     long id = rs.getLong(1);
-                    porDia.computeIfAbsent(rs.getLong(2), k -> new ArrayList<>()).add(new EjercicioDelDia(id, rs.getLong(3),
+                    long ejercicioId = rs.getLong(3);
+                    porDia.computeIfAbsent(rs.getLong(2), k -> new ArrayList<>()).add(new EjercicioDelDia(id, ejercicioId,
                             rs.getString(4), rs.getString(5), rs.getString(6), rs.getObject(7, Integer.class), rs.getString(8),
-                            rs.getString(9), rs.getString(10), series.getOrDefault(id, List.of())));
+                            rs.getString(9), rs.getString(10), series.getOrDefault(id, List.of()),
+                            principales.getOrDefault(ejercicioId, List.of()), secundarios.getOrDefault(ejercicioId, List.of())));
                 }, versionId);
         return nombresDeDia.entrySet().stream()
                 .map(d -> new Dia(d.getKey(), d.getValue(), porDia.getOrDefault(d.getKey(), List.of()))).toList();

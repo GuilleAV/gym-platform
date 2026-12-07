@@ -110,4 +110,13 @@ class ContenidoTest {
                 .containsExactly("colorPrincipal: un color como #1D4ED8", "colorSecundario: un color como #F59E0B");
         assertThat(new Tema("no-es-id", "#000000", "#FFFFFF").errores()).containsExactly("logo: foto inválida");
     }
+
+    @Test
+    void elTemaTieneModoClaroPorDefectoYSoloAceptaClaroUOscuro() {
+        assertThat(new Tema(null, "#1D4ED8", "#F59E0B").modo()).as("los temas viejos siguen claros").isEqualTo("CLARO");
+        assertThat(new Tema(null, "#96F500", "#FFFFFF", null).modo()).isEqualTo("CLARO");
+        assertThat(new Tema(null, "#96F500", "#FFFFFF", " oscuro ").modo()).isEqualTo("OSCURO");
+        assertThat(new Tema(null, "#96F500", "#FFFFFF", "OSCURO").errores()).isEmpty();
+        assertThat(new Tema(null, "#96F500", "#FFFFFF", "NEON").errores()).containsExactly("modo: CLARO u OSCURO");
+    }
 }

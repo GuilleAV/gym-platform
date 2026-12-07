@@ -1,6 +1,9 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { musculosDe } from '../marco/musculos';
+import { MapaMuscular } from '../ui/mapa-muscular';
 import { MiEntrenamientoService, MiHoy } from './mi-entrenamiento.service';
+import { DiaVista } from './rutinas.service';
 
 /**
  * /entrenar: lo primero que ve el alumno. Sus rutinas publicadas, con los días; toca uno y empieza (ADR-0012 §4).
@@ -8,15 +11,30 @@ import { MiEntrenamientoService, MiHoy } from './mi-entrenamiento.service';
  */
 @Component({
   selector: 'app-pagina-mi-entrenamiento',
-  imports: [RouterLink],
+  imports: [RouterLink, MapaMuscular],
   styles: `
     .dia {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.6rem 0;
-      border-bottom: 1px solid #e6e8ec;
+      gap: 0.9rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--borde);
+    }
+    .dia:last-child {
+      border-bottom: 0;
+    }
+    .dia h3 {
+      margin: 0;
+      text-transform: uppercase;
+    }
+    @media (max-width: 30rem) {
+      .dia {
+        grid-template-columns: auto 1fr;
+      }
+      .dia button {
+        grid-column: 1 / -1;
+      }
     }
   `,
   template: `
@@ -37,8 +55,13 @@ import { MiEntrenamientoService, MiHoy } from './mi-entrenamiento.service';
           }
           @for (d of r.publicada?.dias ?? []; track d.id) {
             <div class="dia">
+              <app-mapa-muscular
+                [chico]="true"
+                [principales]="musculos(d).principales"
+                [secundarios]="musculos(d).secundarios"
+              />
               <div>
-                <strong>{{ d.nombre }}</strong>
+                <h3>{{ d.nombre }}</h3>
                 <div class="secundario">{{ d.ejercicios.length }} ejercicios</div>
               </div>
               <button type="button" [disabled]="ocupado()" (click)="empezar(d.id)">Empezar</button>
@@ -64,6 +87,7 @@ export class PaginaMiEntrenamiento implements OnInit {
   protected readonly hoy = signal<MiHoy | null>(null);
   protected readonly aviso = signal('');
   protected readonly ocupado = signal(false);
+  protected readonly musculos = (dia: DiaVista) => musculosDe([dia]);
 
   async ngOnInit(): Promise<void> {
     try {

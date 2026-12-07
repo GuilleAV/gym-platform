@@ -12,7 +12,7 @@ import { DatosProfesor, FichaProfesor, Postulacion, ProfesoresService } from './
   imports: [RouterLink, EditorFichaProfesor],
   styles: `
     .item {
-      border-top: 1px solid #e4e7ec;
+      border-top: 1px solid var(--borde);
       padding: 0.75rem 0;
     }
     .acciones {

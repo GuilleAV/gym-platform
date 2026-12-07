@@ -97,7 +97,11 @@ class EntrenamientoIT extends MysqlPlataformaContenedor {
         long dia = primerDia();
         mvc.perform(get("http://" + NORTE + "/api/mi-entrenamiento").cookie(lucia)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.rutinas[0].nombre").value("Fuerza"))
-                .andExpect(jsonPath("$.rutinas[0].publicada.dias[0].ejercicios[0].nombre").value("Sentadilla con barra"));
+                .andExpect(jsonPath("$.rutinas[0].publicada.dias[0].ejercicios[0].nombre").value("Sentadilla con barra"))
+                // Los músculos llegan con cada ejercicio, para el mapa muscular (ADR-0017), en orden alfabético.
+                .andExpect(jsonPath("$.rutinas[0].publicada.dias[0].ejercicios[0].principales[0]").value("CUADRICEPS"))
+                .andExpect(jsonPath("$.rutinas[0].publicada.dias[0].ejercicios[0].principales[1]").value("GLUTEOS"))
+                .andExpect(jsonPath("$.rutinas[0].publicada.dias[0].ejercicios[0].secundarios.length()").value(3));
 
         long sesion = empezar(dia);
         // Tocar dos veces "Empezar" devuelve la misma sesión.

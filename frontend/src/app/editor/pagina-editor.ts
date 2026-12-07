@@ -2,6 +2,8 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Foto, FotosService } from '../fotos/fotos.service';
 import { Bloque, PaginaPublica, Tema } from '../pagina-publica/pagina.modelos';
+import { Modo, avisosDeContraste, modoDe } from '../tema/colores';
+import { TemaService } from '../tema/tema.service';
 import { VistaPagina } from '../pagina-publica/vista-pagina';
 import { SesionService } from '../sesion/sesion.service';
 import { CATALOGO, erroresPorBloque, nombreDe } from './catalogo';
@@ -142,6 +144,32 @@ import { EditorService, Version } from './editor.service';
               />
             </label>
           </div>
+          <fieldset class="en-linea" style="border: 0; padding: 0; margin: 0">
+            <legend class="secundario" style="margin-bottom: 0.35rem">Fondo</legend>
+            <label class="en-linea" style="font-weight: 500">
+              <input
+                type="radio"
+                name="modo"
+                value="CLARO"
+                [checked]="modo() === 'CLARO'"
+                (change)="ponerModo('CLARO')"
+              />
+              Claro
+            </label>
+            <label class="en-linea" style="font-weight: 500">
+              <input
+                type="radio"
+                name="modo"
+                value="OSCURO"
+                [checked]="modo() === 'OSCURO'"
+                (change)="ponerModo('OSCURO')"
+              />
+              Oscuro
+            </label>
+          </fieldset>
+          @for (a of avisosTema(); track a) {
+            <p class="aviso-contraste" role="status">{{ a }}</p>
+          }
           <p class="secundario">Logo (de la galería; uno con fondo transparente queda mejor):</p>
           <app-selector-fotos
             [fotos]="fotos()"
@@ -178,6 +206,7 @@ export class PaginaEditor implements OnInit {
   private readonly servicio = inject(EditorService);
   private readonly fotosServicio = inject(FotosService);
   private readonly sesion = inject(SesionService);
+  private readonly temaDeLaApp = inject(TemaService);
 
   protected readonly bloques = signal<Bloque[]>([]);
   protected readonly fotos = signal<Foto[]>([]);
@@ -186,7 +215,11 @@ export class PaginaEditor implements OnInit {
     logo: null,
     colorPrincipal: '#1D4ED8',
     colorSecundario: '#F59E0B',
+    modo: 'CLARO',
   });
+  protected readonly modo = computed(() => modoDe(this.tema()));
+  /** Avisa (sin impedir) si el color principal casi no se ve sobre el fondo elegido (ADR-0017). */
+  protected readonly avisosTema = computed(() => avisosDeContraste(this.tema()));
   protected readonly publicadaEn = signal('');
   protected readonly cambiosSinPublicar = signal(false);
   protected readonly sinGuardar = signal(false);
@@ -301,6 +334,10 @@ export class PaginaEditor implements OnInit {
     this.tema.update((t) => ({ ...t, [campo]: valor }));
   }
 
+  protected ponerModo(modo: Modo): void {
+    this.tema.update((t) => ({ ...t, modo }));
+  }
+
   protected ponerLogo(id: string | null): void {
     this.tema.update((t) => ({ ...t, logo: id }));
   }
@@ -315,6 +352,7 @@ export class PaginaEditor implements OnInit {
         this.erroresTema.set(r.errores);
       } else {
         this.aviso.set('Colores y logo guardados: ya se ven en la página.');
+        this.temaDeLaApp.usar({ tema: this.tema() }); // la app entera cambia de colores ya, sin recargar
       }
     } catch {
       this.erroresTema.set(['No se pudieron guardar los colores. Probá de nuevo.']);

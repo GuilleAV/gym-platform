@@ -1,30 +1,72 @@
-import { Component, OnInit, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AvisoDeVersion } from './app-instalable/aviso-de-version';
 import { PaginaBienvenida } from './bienvenida/pagina-bienvenida';
+import { MarcoInterno } from './marco/marco-interno';
+import { MarcoPublico } from './marco/marco-publico';
 import { PaginaPanel } from './panel/pagina-panel';
 import { SesionService } from './sesion/sesion.service';
+import { TemaService } from './tema/tema.service';
 
 export { textoDeEspera } from './sesion/texto-de-espera';
 
 /**
- * El marco de la app: nombre y bienvenida del gimnasio y, debajo, la página de la ruta actual.
- * Es la misma app para todos los gimnasios: el contenido depende del dominio. En el dominio del panel de la
- * plataforma (admin.localhost) muestra el panel del superadmin.
+ * Qué marco lleva cada pantalla (ADR-0017):
+ * - 'pagina': la página pública ("/"), con su propio encabezado y pie.
+ * - 'kiosco': la tablet, a pantalla completa.
+ * - 'publico': ingreso y formularios públicos, con el encabezado y el pie de la página.
+ * - 'interno': la app por dentro (menú lateral o pestañas).
+ */
+export type Marco = 'pagina' | 'kiosco' | 'publico' | 'interno';
+
+/** Pantallas públicas aunque haya sesión abierta: siempre con el encabezado de la página. */
+const RUTAS_PUBLICAS = [
+  '/inscripcion',
+  '/inscripcion/confirmar',
+  '/postulacion',
+  '/postulacion/confirmar',
+  '/invitacion',
+  '/bienvenida',
+  '/soporte',
+];
+/** Formularios largos (la ficha completa): tarjeta más ancha. */
+const RUTAS_ANCHAS = ['/inscripcion', '/invitacion', '/postulacion'];
+
+export function marcoPara(ruta: string, conSesion: boolean): Marco {
+  if (ruta === '/') return 'pagina';
+  if (ruta === '/kiosco') return 'kiosco';
+  if (RUTAS_PUBLICAS.includes(ruta) || !conSesion) return 'publico';
+  return 'interno';
+}
+
+/**
+ * El marco de la app. Es la misma app para todos los gimnasios: el contenido y los colores dependen del dominio.
+ * En el dominio del panel de la plataforma (admin.localhost) muestra el panel del superadmin.
  *
- * La página pública (/) va a lo ancho y con su propio encabezado; el resto de las pantallas, en la columna angosta
- * con el nombre del gimnasio arriba.
+ * Los colores del gimnasio se ponen acá como variables CSS (host [style]) y los heredan TODAS las pantallas.
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, PaginaPanel, PaginaBienvenida, AvisoDeVersion],
+  imports: [
+    RouterOutlet,
+    PaginaPanel,
+    PaginaBienvenida,
+    AvisoDeVersion,
+    MarcoPublico,
+    MarcoInterno,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
+  host: {
+    '[style]': 'variables()',
+    '[attr.data-modo]': 'modo()',
+  },
 })
 export class App implements OnInit {
   protected readonly sesion = inject(SesionService);
+  private readonly tema = inject(TemaService);
   private readonly router = inject(Router);
 
   /**
@@ -39,10 +81,15 @@ export class App implements OnInit {
     ),
     { initialValue: sinAnclaNiParametros(this.router.url) },
   );
-  /** ¿Estamos en la página pública? (la ruta "/") */
-  /** La página pública y el kiosco van a lo ancho, con su propio encabezado (ADR-0009, ADR-0016). */
-  protected readonly enLaPaginaPublica = computed(
-    () => this.ruta() === '/' || this.ruta() === '/kiosco',
+  protected readonly marco = computed(() => marcoPara(this.ruta(), this.sesion.conectado()));
+  protected readonly formularioAncho = computed(() => RUTAS_ANCHAS.includes(this.ruta()));
+  protected readonly enElIngreso = computed(() => this.ruta() === '/ingresar');
+  /** En el panel de la plataforma no hay gimnasio: colores neutros. */
+  protected readonly variables = computed(() =>
+    this.sesion.estado() === 'panel' ? {} : this.tema.variables(),
+  );
+  protected readonly modo = computed(() =>
+    this.sesion.estado() === 'panel' ? null : this.tema.modo(),
   );
   /** En el panel: ¿es la invitación de un diseñador de la plataforma? (/bienvenida#t=…) */
   protected readonly bienvenidaDelPanel = computed(() => this.ruta() === '/bienvenida');
@@ -50,6 +97,15 @@ export class App implements OnInit {
   protected readonly soporteEsDisenador = computed(
     () => !(this.sesion.usuario()?.roles ?? []).includes('SUPERADMIN'),
   );
+
+  constructor() {
+    // La página pública trae su propio tema; el resto de las pantallas lo piden una vez, ya sabiendo el gimnasio.
+    effect(() => {
+      if (this.sesion.estado() === 'listo' && this.marco() !== 'pagina') {
+        untracked(() => void this.tema.asegurar());
+      }
+    });
+  }
 
   ngOnInit(): void {
     void this.sesion.iniciar();

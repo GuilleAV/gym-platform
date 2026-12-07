@@ -33,7 +33,7 @@ interface Borrador {
   imports: [VideoEjercicio],
   styles: `
     .ejercicio {
-      border-top: 1px solid #e6e8ec;
+      border-top: 1px solid var(--borde);
       padding: 0.75rem 0;
     }
     .serie {
@@ -47,13 +47,13 @@ interface Borrador {
       width: 5.5rem;
     }
     .hecha {
-      color: #067647;
+      color: var(--color-ok);
       font-weight: 600;
     }
     .descanso {
       position: sticky;
       bottom: 0;
-      background: #fff8e6;
+      background: color-mix(in srgb, var(--color-alerta) 14%, var(--superficie));
       padding: 0.75rem;
       border-radius: 8px;
       text-align: center;

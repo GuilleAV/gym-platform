@@ -98,7 +98,7 @@ verificar "crea un gimnasio desde el panel ($codigo)" test "$codigo" = 201
 # --- 4. El gimnasio nuevo: certificado a pedido, página armada en el servidor y API ------------------
 verificar "el gimnasio nuevo tiene HTTPS sin tocar la configuración" \
   https "$GYM" -o "$TRABAJO/portada.html" "https://$GYM/"
-verificar "la página pública llega armada desde el servidor (SSR)" grep -q '<strong>Gym CI</strong>' "$TRABAJO/portada.html"
+verificar "la página pública llega armada desde el servidor (SSR)" grep -qE 'class="nombre"[^>]*>Gym CI<' "$TRABAJO/portada.html"
 verificar "…con los datos para el navegador (TransferState)" grep -q 'id="ng-state"' "$TRABAJO/portada.html"
 api_del_gimnasio() { https "$GYM" "https://$GYM/api/gimnasio" | grep -q '"slug":"gym-ci"'; }
 verificar "la API responde por el mismo dominio" api_del_gimnasio

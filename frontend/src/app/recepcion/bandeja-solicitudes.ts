@@ -14,7 +14,7 @@ import {
   styles: `
     .fila {
       padding: 0.75rem 0;
-      border-bottom: 1px solid #e6e8ec;
+      border-bottom: 1px solid var(--borde);
     }
     .fila:last-child {
       border-bottom: 0;
@@ -27,7 +27,7 @@ import {
     }
     .menor {
       font-size: 0.8rem;
-      background: #fef3c7;
+      background: color-mix(in srgb, var(--color-alerta) 14%, var(--superficie));
       border-radius: 4px;
       padding: 0 0.35rem;
     }

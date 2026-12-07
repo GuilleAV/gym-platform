@@ -1,26 +1,135 @@
 /*
- * Estilos globales: los elementos base que comparten todas las pantallas (tarjeta, formulario, botones).
- * Los estilos de cada componente quedan en su propio .scss (encapsulados por Angular).
+ * Estilos globales: el sistema de diseño de la app (ADR-0017).
+ *
+ * Una sola hoja para todos los gimnasios. Los colores NUNCA se escriben acá: salen de variables (--color-principal,
+ * --fondo, --texto…) que arma tema/colores.ts con el tema de cada gimnasio. Lo que sí vive acá son las decisiones
+ * que no cambian: espacios, radios, sombras, tipografía, tamaños de toque.
+ *
+ * Los estilos de cada componente quedan en su propio componente (encapsulados por Angular).
  */
+
+/* ------------------------------------------------------------------------------------------- tokens fijos */
+:root {
+  --fuente-texto: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Títulos: Barlow Condensed, servida desde nuestro dominio (nunca desde el CDN de Google: filtra la IP). */
+  --fuente-titulos: 'Barlow Condensed', 'Arial Narrow', var(--fuente-texto);
+  --radio: 0.75rem;
+  --radio-chico: 0.5rem;
+  --sombra: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.1);
+  --sombra-alta: 0 12px 32px -8px rgb(16 24 40 / 0.18);
+  --ancho-menu: 16rem;
+  --transicion: 160ms ease;
+  /* Valores por si una pantalla se dibuja antes de tener el tema (o fuera de la app). */
+  --fondo: #f4f5f7;
+  --superficie: #fff;
+  --superficie-suave: #f8f9fb;
+  --texto: #111827;
+  --texto-suave: #5b6170;
+  --borde: #e4e7ec;
+  --color-principal: #344054;
+  --texto-sobre-principal: #fff;
+  --color-secundario: #98a2b3;
+  --texto-sobre-secundario: #111;
+  --color-enlace: #344054;
+  --color-titulo: #344054;
+  --color-error: #b42318;
+  --color-ok: #067647;
+  --color-alerta: #93370d;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* En modo oscuro, los controles nativos del navegador (calendario, barras de desplazamiento) también oscuros. */
+[data-modo='OSCURO'] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  line-height: 1.5;
+  background: var(--fondo);
+  color: var(--texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+h2 {
+  font-size: 1.6rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+a {
+  color: var(--color-enlace);
+  text-underline-offset: 0.18em;
+}
+
+/* Quien navega con teclado siempre ve dónde está. */
+:focus-visible {
+  outline: 3px solid var(--color-principal);
+  outline-offset: 2px;
+}
+
+/* Texto solo para lectores de pantalla (el botón con ícono dice "Menú" aunque no se vea). */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------- piezas base */
 
 .tarjeta {
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
-  margin-top: 2rem;
+  margin-top: 1.25rem;
   padding: 1.5rem;
-  border-radius: 0.75rem;
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  box-shadow: var(--sombra);
 }
 
 .tarjeta h2,
+.tarjeta h3,
 .tarjeta p {
   margin: 0;
 }
 
 .secundario {
-  color: #5b6170;
+  color: var(--texto-suave);
 }
 
 label {
@@ -28,26 +137,95 @@ label {
   flex-direction: column;
   gap: 0.375rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 input,
-select {
+select,
+textarea {
+  min-height: 2.75rem; /* 44 px: se toca bien con el dedo */
   padding: 0.625rem 0.75rem;
-  border: 1px solid #c9ccd3;
-  border-radius: 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  background: var(--superficie);
+  color: var(--texto);
   font: inherit;
+  font-weight: 400;
+  transition:
+    border-color var(--transicion),
+    box-shadow var(--transicion);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--texto-suave);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-principal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-principal) 28%, transparent);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  min-height: auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-principal);
+}
+
+/* Casillas y opciones: el texto al lado, no abajo. */
+label:has(> input[type='checkbox']),
+label:has(> input[type='radio']) {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+input[type='color'] {
+  width: 3rem;
+  padding: 0.2rem;
+}
+
+/* Campo con error: el mensaje va debajo del campo, en rojo y con un ícono de texto (no solo color). */
+input.ng-invalid.ng-touched,
+select.ng-invalid.ng-touched,
+input[aria-invalid='true'] {
+  border-color: var(--color-error);
 }
 
 button {
-  padding: 0.7rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.1rem;
   border: 0;
-  border-radius: 0.5rem;
-  background: #1f5eff;
-  color: #fff;
+  border-radius: var(--radio-chico);
+  background: var(--color-principal);
+  color: var(--texto-sobre-principal);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  transition:
+    filter var(--transicion),
+    transform var(--transicion),
+    box-shadow var(--transicion);
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: var(--sombra);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 button:disabled {
@@ -57,16 +235,26 @@ button:disabled {
 
 /* Acción secundaria ("Volver", "Usar un código de recuperación"): parece un enlace. */
 button.secundaria {
+  min-height: auto;
+  justify-content: flex-start;
   padding: 0.25rem 0;
   background: none;
-  color: #1f5eff;
-  font-weight: 500;
+  color: var(--color-enlace);
+  font-weight: 600;
   text-align: left;
+  box-shadow: none;
+}
+
+button.secundaria:hover:not(:disabled) {
+  text-decoration: underline;
+  filter: none;
+  box-shadow: none;
 }
 
 .error {
   margin: 0;
-  color: #b42318;
+  color: var(--color-error);
+  font-weight: 500;
 }
 
 /* Textos que se copian a mano (claves, códigos): letra de ancho fijo y separación clara. */
@@ -78,10 +266,11 @@ button.secundaria {
 /* Confirmaciones ("Listo: …"). */
 .aviso {
   margin: 0;
-  color: #067647;
+  color: var(--color-ok);
+  font-weight: 500;
 }
 
-/* Tablas simples (lista de gimnasios del panel). En el celular se puede deslizar de costado. */
+/* Tablas: en el celular se deslizan de costado. */
 .tabla {
   display: block;
   overflow-x: auto;
@@ -91,23 +280,61 @@ button.secundaria {
 
 .tabla th,
 .tabla td {
-  padding: 0.4rem 0.6rem;
-  border-bottom: 1px solid #e4e7ec;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--borde);
   text-align: left;
   white-space: nowrap;
+}
+
+.tabla th {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 /* Aviso fijo cuando el superadmin está adentro de un gimnasio ("Entrar a Gym X"). */
 .aviso-soporte {
   margin: 0 0 1rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: 8px;
-  background: #fff4e5;
-  color: #93370d;
-  font-weight: 500;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radio-chico);
+  background: color-mix(in srgb, var(--color-alerta) 14%, var(--superficie));
+  color: var(--color-alerta);
+  font-weight: 600;
 }
 
-/* Grilla de fotos (pantalla del diseñador): se adapta sola al ancho, de 2 columnas en el celular a 5 o más. */
+/* Esqueletos: mientras carga, la forma de lo que viene (no una pantalla en blanco). */
+.esqueleto {
+  display: block;
+  height: 1rem;
+  border-radius: var(--radio-chico);
+  background: linear-gradient(
+    90deg,
+    var(--superficie-suave) 25%,
+    var(--borde) 50%,
+    var(--superficie-suave) 75%
+  );
+  background-size: 200% 100%;
+  animation: brillo 1.2s infinite linear;
+}
+
+.esqueleto.titulo {
+  height: 2rem;
+  width: 60%;
+}
+
+.esqueleto.corto {
+  width: 40%;
+}
+
+@keyframes brillo {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Grilla de fotos (pantalla del diseñador): de 2 columnas en el celular a 5 o más. */
 .grilla-fotos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -123,8 +350,8 @@ button.secundaria {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: 8px;
-  background: #f2f4f7;
+  border-radius: var(--radio-chico);
+  background: var(--superficie-suave);
 }
 
 .foto-estado {
@@ -150,73 +377,457 @@ button.secundaria {
   align-items: center;
 }
 
-/* ---------------------------------------------------------------- Página pública (ADR-0009)
-   Los bloques usan las variables del tema (--color-principal…), que pone app-vista-pagina. */
-.pagina-publica {
-  display: block;
-  min-height: 100vh;
-  background: #fff;
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.pagina-publica .barra {
+/* ------------------------------------------------------------------- encabezado y pie públicos (ADR-0017) */
+
+.barra {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 20;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.6rem 1.25rem;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 1px 0 #e4e7ec;
+  padding: 0.65rem clamp(1rem, 4vw, 2rem);
+  background: color-mix(in srgb, var(--superficie) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--borde);
 }
 
-.pagina-publica .marca {
+.barra .marca {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-}
-
-.pagina-publica .logo {
-  height: 40px;
-  width: auto;
-}
-
-.pagina-publica .boton-ingresar,
-.pagina-publica .boton-principal {
-  display: inline-block;
-  padding: 0.6rem 1.1rem;
-  border-radius: 999px;
-  font-weight: 600;
+  gap: 0.65rem;
+  color: var(--texto);
   text-decoration: none;
 }
 
-.pagina-publica .boton-ingresar {
+.barra .logo {
+  height: 40px;
+  width: 40px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.barra .nombre {
+  font-family: var(--fuente-titulos);
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.boton-ingresar,
+.boton-principal {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter var(--transicion);
+}
+
+.boton-ingresar:hover,
+.boton-principal:hover {
+  filter: brightness(1.08);
+}
+
+.boton-ingresar {
   background: var(--color-principal);
   color: var(--texto-sobre-principal);
 }
 
-.pagina-publica .boton-principal {
+.boton-principal {
   background: var(--color-secundario);
   color: var(--texto-sobre-secundario);
   font-size: 1.1rem;
 }
 
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem 1.25rem;
+  border-top: 1px solid var(--borde);
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.pie a {
+  color: var(--texto-suave);
+}
+
+.pie a:hover {
+  color: var(--color-enlace);
+}
+
+/* ------------------------------------------------------------- marco público: formularios (ADR-0017) */
+
+.marco-publico {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.marco-publico .escenario {
+  position: relative;
+  flex: 1;
+  padding: 2.5rem 1.25rem 3.5rem;
+}
+
+/* La franja del color del gimnasio detrás de la tarjeta: el eco de la portada de la página. */
+.marco-publico .franja {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(46vh, 22rem);
+  background:
+    radial-gradient(
+      120% 90% at 85% 0%,
+      color-mix(in srgb, var(--color-secundario) 30%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      160deg,
+      var(--color-principal),
+      color-mix(in srgb, var(--color-principal) 70%, #000)
+    );
+}
+
+[data-modo='OSCURO'] .marco-publico .franja {
+  /* En oscuro, una franja negra con un brillo del color: el lima pleno a lo ancho encandila. */
+  background:
+    radial-gradient(
+      80% 120% at 80% 0%,
+      color-mix(in srgb, var(--color-principal) 35%, transparent),
+      transparent 65%
+    ),
+    #000;
+  border-bottom: 1px solid var(--borde);
+}
+
+.contenido-publico {
+  position: relative;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+.contenido-publico.ancho {
+  max-width: 44rem;
+}
+
+.contenido-publico > .tarjeta:first-of-type,
+.contenido-publico > * > .tarjeta:first-of-type {
+  margin-top: 0;
+}
+
+.contenido-publico .tarjeta {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  box-shadow: var(--sombra-alta);
+}
+
+.bienvenida-publica {
+  margin: 0 0 1.25rem;
+  color: var(--texto-sobre-principal);
+  font-family: var(--fuente-titulos);
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+[data-modo='OSCURO'] .bienvenida-publica {
+  color: var(--texto);
+}
+
+/* ------------------------------------------------------------------ marco interno: la app (ADR-0017) */
+
+.marco-interno {
+  display: block;
+  min-height: 100dvh;
+}
+
+.barra-app {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+}
+
+.marca-app {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.logo-app {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.nombre-app {
+  overflow: hidden;
+  font-family: var(--fuente-titulos);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boton-icono {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.5rem;
+  background: transparent;
+  color: var(--texto);
+}
+
+.boton-icono:hover:not(:disabled) {
+  background: var(--superficie-suave);
+  box-shadow: none;
+  filter: none;
+}
+
+.menu-app {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: min(var(--ancho-menu), 85vw);
+  padding: 1rem 0.75rem;
+  overflow-y: auto;
+  background: var(--superficie);
+  border-right: 1px solid var(--borde);
+  transform: translateX(-105%);
+  transition: transform 220ms ease;
+}
+
+.menu-abierto .menu-app {
+  transform: none;
+  box-shadow: var(--sombra-alta);
+}
+
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(0 0 0 / 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.menu-abierto .velo {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.marca-app.en-menu {
+  margin: 0 0.5rem 1rem;
+}
+
+.titulo-grupo {
+  margin: 1rem 0.75rem 0.35rem;
+  color: var(--texto-suave);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radio-chico);
+  color: var(--texto);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--transicion);
+}
+
+.opcion:hover {
+  background: var(--superficie-suave);
+}
+
+/* La opción actual: el color del gimnasio, suave de fondo y fuerte en el borde. */
+.opcion.activa {
+  background: color-mix(in srgb, var(--color-principal) 14%, var(--superficie));
+  box-shadow: inset 3px 0 0 var(--color-principal);
+  font-weight: 700;
+}
+
+.ver-pagina {
+  margin-top: 1rem;
+  color: var(--texto-suave);
+}
+
+.persona {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding: 0.75rem 0.5rem 0;
+  border-top: 1px solid var(--borde);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--color-principal);
+  color: var(--texto-sobre-principal);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.persona-datos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.persona-datos strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.persona-datos small {
+  color: var(--texto-suave);
+}
+
+.area {
+  display: block;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+/* El contenido de cada pantalla: legible, sin estirarse de punta a punta en una pantalla ancha. */
+.area > :not(app-pagina-inicio):not(.aviso-soporte) {
+  display: block;
+  max-width: 52rem;
+}
+
+.pestanas {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--superficie);
+  border-top: 1px solid var(--borde);
+}
+
+.pestanas a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.25rem;
+  color: var(--texto-suave);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pestanas a.activa {
+  color: var(--texto);
+}
+
+.pestanas a.activa .icono {
+  color: var(--color-titulo);
+}
+
+.con-pestanas .area {
+  padding-bottom: 6rem;
+}
+
+/* Compu: menú lateral fijo, sin barra de arriba ni pestañas. */
+@media (min-width: 60rem) {
+  .barra-app,
+  .velo,
+  .pestanas {
+    display: none;
+  }
+
+  .menu-app {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .area,
+  .con-pestanas .area {
+    margin-left: var(--ancho-menu);
+    padding: 2rem clamp(1.5rem, 3vw, 3rem) 4rem;
+  }
+}
+
+/* ---------------------------------------------------------------- página pública (ADR-0009, ADR-0017)
+   Los bloques usan las variables del tema, que pone app-vista-pagina. */
+.pagina-publica {
+  display: block;
+  min-height: 100vh;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+[data-modo='OSCURO'].pagina-publica,
+[data-modo='OSCURO'] .pagina-publica {
+  background: var(--fondo);
+}
+
 .pagina-publica .bloque {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 3rem 1.25rem;
+  padding: 3.5rem 1.25rem;
 }
 
 .pagina-publica .bloque h2 {
   margin: 0 0 1.5rem;
-  font-size: clamp(1.5rem, 4vw, 2.2rem);
-  color: var(--color-principal);
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+  color: var(--color-titulo);
+  text-transform: uppercase;
 }
 
 .pagina-publica .texto-largo {
   white-space: pre-line; /* respeta los saltos de línea que escribió el diseñador */
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .pagina-publica .dos-columnas {
@@ -239,9 +850,14 @@ button.secundaria {
 
 .pagina-publica .tarjeta-pagina {
   padding: 1rem;
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--color-principal);
   border-radius: 12px;
-  background: #f9fafb;
-  border-top: 4px solid var(--color-secundario);
+  background: var(--superficie-suave);
+}
+
+[data-modo='OSCURO'].pagina-publica .tarjeta-pagina {
+  background: var(--superficie);
 }
 
 .pagina-publica .tarjeta-pagina img {
@@ -256,9 +872,10 @@ button.secundaria {
 }
 
 .pagina-publica .precio {
-  font-size: 1.6rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.8rem;
   font-weight: 700;
-  color: var(--color-principal);
+  color: var(--color-titulo);
 }
 
 .pagina-publica .horarios {
@@ -298,22 +915,10 @@ button.secundaria {
 }
 
 .pagina-publica .contacto a {
-  color: var(--color-principal);
+  color: var(--color-enlace);
 }
 
-.pagina-publica .pie {
-  padding: 2rem 1.25rem;
-  text-align: center;
-  color: #667085;
-  font-size: 0.9rem;
-}
-
-/* Editor de la página (ADR-0009). */
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
+/* ------------------------------------------------------------------------- editor de la página (ADR-0009) */
 
 .encabezado-bloque {
   display: flex;
@@ -334,8 +939,8 @@ button.secundaria {
 .item {
   display: grid;
   gap: 0.5rem;
-  border: 1px solid #e4e7ec;
-  border-radius: 8px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
   padding: 0.75rem;
 }
 
@@ -347,6 +952,7 @@ button.secundaria {
 .miniatura {
   position: relative;
   padding: 0;
+  min-height: auto;
   border: 3px solid transparent;
   border-radius: 10px;
   background: none;
@@ -361,7 +967,7 @@ button.secundaria {
 }
 
 .miniatura.elegida {
-  border-color: #1d4ed8;
+  border-color: var(--color-principal);
 }
 
 .miniatura .orden {
@@ -370,13 +976,29 @@ button.secundaria {
   left: 0.3rem;
   min-width: 1.5rem;
   border-radius: 999px;
-  background: #1d4ed8;
-  color: #fff;
+  background: var(--color-principal);
+  color: var(--texto-sobre-principal);
   font-weight: 700;
 }
 
-/* La vista previa sale del ancho angosto del editor para verse como la página real. */
+/* La vista previa sale del ancho del editor para verse como la página real. */
 .vista-previa {
-  margin: 0 calc(50% - 50vw);
-  border-top: 4px dashed #f59e0b;
+  display: block;
+  margin-top: 1rem;
+  border: 2px dashed #f59e0b;
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.aviso-contraste {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radio-chico);
+  background: color-mix(in srgb, var(--color-alerta) 12%, var(--superficie));
+  color: var(--color-alerta);
+}
+
+/* Con el menú siempre a mano, los "← Volver al inicio" de cada pantalla sobran. */
+.area p:has(> a[href='/ingresar']:only-child) {
+  display: none;
 }

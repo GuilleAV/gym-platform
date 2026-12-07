@@ -214,6 +214,22 @@ class PaginaIT extends MysqlPlataformaContenedor {
     }
 
     @Test
+    void elModoOscuroSeGuardaYLlegaALaPaginaPublica() throws Exception {
+        guardarTema(NORTE, superadmin, "{\"colorPrincipal\":\"#96F500\",\"colorSecundario\":\"#FFFFFF\",\"modo\":\"OSCURO\"}")
+                .andExpect(status().isNoContent());
+        mvc.perform(get("http://" + NORTE + "/api/pagina")).andExpect(jsonPath("$.tema.modo").value("OSCURO"));
+
+        // Sin "modo" (un editor viejo): vuelve a claro, nunca queda un valor inventado.
+        guardarTema(NORTE, superadmin, "{\"colorPrincipal\":\"#96F500\",\"colorSecundario\":\"#FFFFFF\"}")
+                .andExpect(status().isNoContent());
+        mvc.perform(get("http://" + NORTE + "/api/pagina")).andExpect(jsonPath("$.tema.modo").value("CLARO"));
+
+        guardarTema(NORTE, superadmin, "{\"colorPrincipal\":\"#96F500\",\"colorSecundario\":\"#FFFFFF\",\"modo\":\"NEON\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores[0]").value("modo: CLARO u OSCURO"));
+    }
+
+    @Test
     void unTemaInvalidoSeRechaza() throws Exception {
         guardarTema(NORTE, superadmin, "{\"colorPrincipal\":\"azul\",\"colorSecundario\":\"#445566\"}")
                 .andExpect(status().isBadRequest())

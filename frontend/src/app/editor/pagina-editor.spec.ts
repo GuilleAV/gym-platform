@@ -7,6 +7,7 @@ import { Bloque } from '../pagina-publica/pagina.modelos';
 import { erroresPorBloque } from './catalogo';
 import { Borrador } from './editor.service';
 import { PaginaEditor } from './pagina-editor';
+import { TemaService } from '../tema/tema.service';
 import { SesionService } from '../sesion/sesion.service';
 
 const esperar = () => new Promise((resolver) => setTimeout(resolver, 0));
@@ -242,6 +243,38 @@ describe('PaginaEditor (/pagina)', () => {
         .querySelector<HTMLElement>('app-vista-pagina')!
         .style.getPropertyValue('--color-principal'),
     ).toBe('#112233');
+  });
+
+  it('el superadmin elige el fondo oscuro; si el color casi no se ve, se le avisa', async () => {
+    await abrirCon([PORTADA]);
+    TestBed.inject(SesionService).usuario.set({
+      email: 'yo@x.com',
+      nombre: 'Superadmin',
+      gimnasio: 'gym',
+      roles: ['SUPERADMIN'],
+    });
+    await refrescar();
+
+    const color = raiz().querySelector<HTMLInputElement>('input[name=colorPrincipal]')!;
+    color.value = '#96f500'; // el lima de DARE: sobre blanco no se ve
+    color.dispatchEvent(new Event('input'));
+    await refrescar();
+    expect(texto()).toContain('casi no se distingue del fondo');
+
+    raiz().querySelector<HTMLInputElement>('input[name=modo][value=OSCURO]')!.click();
+    await refrescar();
+    expect(texto()).not.toContain('casi no se distingue del fondo');
+
+    boton('Guardar colores y logo').click();
+    await esperar();
+    const pedido = http.expectOne('/api/pagina/tema');
+    expect(pedido.request.body).toEqual(
+      expect.objectContaining({ colorPrincipal: '#96F500', modo: 'OSCURO' }),
+    );
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await refrescar();
+    // La app entera toma el tema nuevo sin recargar.
+    expect(TestBed.inject(TemaService).modo()).toBe('OSCURO');
   });
 
   it('la vista previa usa el mismo dibujo que la página pública y solo los bloques visibles', async () => {

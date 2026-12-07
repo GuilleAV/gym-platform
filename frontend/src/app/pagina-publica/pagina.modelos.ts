@@ -7,6 +7,8 @@ export interface Tema {
   logo: string | null;
   colorPrincipal: string;
   colorSecundario: string;
+  /** Fondo claro u oscuro (ADR-0017). Opcional: un backend viejo no lo manda, y entonces es CLARO. */
+  modo?: 'CLARO' | 'OSCURO';
 }
 
 export interface Portada {
