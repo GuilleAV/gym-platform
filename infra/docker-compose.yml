@@ -48,7 +48,7 @@ services:
     # Servidor de correo FALSO para desarrollo: atrapa todos los mails que manda la app
     # (invitaciones, avisos de vencimiento) y los muestra en http://localhost:8025.
     # Ningún mail de prueba llega a una persona real.
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1.34.1
     restart: unless-stopped
     environment:
       MP_DATABASE: /data/mailpit.db      # los mails sobreviven a un reinicio del contenedor
