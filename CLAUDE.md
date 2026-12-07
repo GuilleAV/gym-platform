@@ -28,6 +28,11 @@ Ningún cambio sin tests: unitarios de dominio, integración con Testcontainers 
 - Dinero en `DECIMAL(12,2)` / `BigDecimal`. Fechas en UTC; zona por gimnasio.
 - Ser honesto: si algo no se compiló o testeó, decirlo y dar el comando (`./mvnw verify`, `npm test`).
 
+## Diseño de pantallas
+Para diseñar o revisar UI usar la skill `ui-ux-pro-max` (`.claude/skills/`, ver su `ORIGEN.md`). Sus sugerencias no
+mandan sobre las reglas del proyecto: colores y logo salen del tema de cada gimnasio, stack Angular, fuentes servidas
+desde nuestro dominio.
+
 ## Preferencias del usuario (pedidos explícitos)
 - **"Arrancá docker"** → lo hace Claude, no le pasa los pasos al usuario:
   1. Si no existe `C:\Gimnasio\.env`, crearlo desde `.env.example` con una `MYSQL_ROOT_PASSWORD` aleatoria
