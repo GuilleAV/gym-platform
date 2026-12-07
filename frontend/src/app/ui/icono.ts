@@ -21,6 +21,7 @@ const TRAZOS = {
   profesores: 'M12 11a4 4 0 100-8 4 4 0 000 8zM5 21v-1a7 7 0 0110.5-6M16 19l2 2 4-4',
   personal: 'M4 5h16v14H4zM9 12a2 2 0 100-4 2 2 0 000 4zM6 16a3 3 0 016 0M14 9h3M14 13h3',
   kiosco: 'M6 3h12v18H6zM10 18h4',
+  planes: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',
   pagina: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18',
   fotos: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01',
   salir: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',

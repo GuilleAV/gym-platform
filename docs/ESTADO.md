@@ -190,6 +190,7 @@ Plan completo de la Fase 0:
 | F1-8 | Kiosco: tablet enrolada y revocable, PIN de 6 dígitos con bloqueo, "Entré", tablero con alias y consentimiento, rutina y series con autorización temporal, sincronización (ADR-0016) | ✅ PR #50 |
 | D-1 | Diseño profesional (ADR-0017): tokens por gimnasio con contraste automático, modo oscuro (V18), encabezado y pie de la página en los formularios, menú lateral / pestañas, inicio por rol, mapa muscular SVG, gimnasio demo DARE (dare.localhost) | PR #57 |
 | F2-1A | Planes e historial de precios (ADR-0018): MENSUAL / PAQUETE, precio con vigencia sin aumentos retroactivos, cancelar un aumento programado, desactivar; ver ADMINISTRADOR y RECEPCION, cambiar solo ADMINISTRADOR | `feature/planes`: gimnasio V19, módulo `comercial`, `PlanesIT`, `HistorialDePreciosTest`, `DatosPlanTest` |
+| F2-1B | Pantalla /planes (solo administrador): lista con precio de hoy y aumento programado, alta de mensual o paquete con montos a la argentina ("30.000,50"), errores al lado de cada campo, historial, programar y cancelar aumentos, editar, desactivar con segundo clic; opción "Planes y precios" en el menú | `feature/planes-pantallas`: `PaginaPlanes`, `PlanesService`, 14 tests de Angular (264 en total) |
 
 ## Entorno
 

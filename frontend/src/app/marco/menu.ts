@@ -87,6 +87,12 @@ const GIMNASIO: OpcionMenu[] = [
     detalle: 'Invitar a recepción y diseño',
   },
   {
+    ruta: '/planes',
+    texto: 'Planes y precios',
+    icono: 'planes',
+    detalle: 'Cuotas, paquetes y aumentos',
+  },
+  {
     ruta: '/kiosco/terminales',
     texto: 'Kiosco (tablets)',
     icono: 'kiosco',
