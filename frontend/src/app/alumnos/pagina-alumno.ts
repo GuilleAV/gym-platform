@@ -29,7 +29,7 @@ const texto = (requerido = false) =>
     }
   `,
   template: `
-    <p><a routerLink="/alumnos">← Alumnos</a></p>
+    <p><a routerLink="/alumnos" class="volver">Alumnos</a></p>
 
     @if (alumno(); as a) {
       <form class="tarjeta" [formGroup]="formulario" (ngSubmit)="guardar(a)">

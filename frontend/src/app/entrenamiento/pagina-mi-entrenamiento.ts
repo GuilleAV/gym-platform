@@ -38,7 +38,7 @@ import { DiaVista } from './rutinas.service';
     }
   `,
   template: `
-    <p><a routerLink="/ingresar">← Volver al inicio</a></p>
+    <p><a routerLink="/ingresar" class="volver">Volver al inicio</a></p>
 
     @if (hoy(); as h) {
       @if (h.sesionEnCurso) {

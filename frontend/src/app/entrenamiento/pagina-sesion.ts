@@ -11,7 +11,7 @@ import { PantallaSesion } from './sesion-entrenamiento';
   selector: 'app-pagina-sesion',
   imports: [RouterLink, PantallaSesion],
   template: `
-    <p><a routerLink="/entrenar">← Mi rutina</a></p>
+    <p><a routerLink="/entrenar" class="volver">Mi rutina</a></p>
     <app-sesion-entrenamiento [fuente]="servicio" [sesionId]="id" (terminada)="alTerminar()" />
   `,
 })

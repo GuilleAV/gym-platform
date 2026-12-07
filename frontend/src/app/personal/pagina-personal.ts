@@ -13,7 +13,7 @@ import { Miembro, PersonalService, RolInvitable } from './personal.service';
   selector: 'app-pagina-personal',
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <a routerLink="/ingresar">← Volver</a>
+    <a routerLink="/ingresar" class="volver">Volver</a>
 
     <section class="tarjeta">
       <h2>Personal</h2>

@@ -75,7 +75,7 @@ const MAX_SERIES = 10;
     }
   `,
   template: `
-    <p><a routerLink="/rutinas">← Rutinas</a></p>
+    <p><a routerLink="/rutinas" class="volver">Rutinas</a></p>
 
     @if (rutina(); as r) {
       <section class="tarjeta">
