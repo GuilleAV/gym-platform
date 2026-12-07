@@ -64,7 +64,7 @@ const MARGEN = { izq: 44, der: 16, arr: 16, aba: 28 };
     }
   `,
   template: `
-    <p><a routerLink="/entrenar">← Mi rutina</a></p>
+    <p><a routerLink="/entrenar" class="volver">Mi rutina</a></p>
     <section class="tarjeta">
       <h2>Mi progreso</h2>
       @if (ejercicios().length) {

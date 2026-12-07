@@ -22,7 +22,7 @@ import { EditorService, Version } from './editor.service';
   selector: 'app-pagina-editor',
   imports: [RouterLink, EditorBloque, VistaPagina, SelectorFotos],
   template: `
-    <a routerLink="/ingresar">← Volver</a>
+    <a routerLink="/ingresar" class="volver">Volver</a>
 
     <section class="tarjeta">
       <h2>Página pública</h2>

@@ -125,7 +125,7 @@ function vacio(): DatosEjercicio {
     }
   `,
   template: `
-    <p><a routerLink="/ingresar">← Volver al inicio</a></p>
+    <p><a routerLink="/ingresar" class="volver">Volver al inicio</a></p>
 
     @if (editando(); as e) {
       <form class="tarjeta" (submit)="$event.preventDefault(); guardar()">

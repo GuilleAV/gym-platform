@@ -24,7 +24,7 @@ import { InscripcionPublicaService } from './inscripcion-publica.service';
     }
   `,
   template: `
-    <p><a routerLink="/">← Volver</a></p>
+    <p><a routerLink="/" class="volver">Volver</a></p>
 
     @if (enviado()) {
       <section class="tarjeta" role="status">

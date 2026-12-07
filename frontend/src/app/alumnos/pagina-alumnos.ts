@@ -39,7 +39,7 @@ import { AlumnosService, ESTADOS_ALUMNO, EstadoAlumno, ListaAlumnos } from './al
     }
   `,
   template: `
-    <p><a routerLink="/ingresar">← Volver al inicio</a></p>
+    <p><a routerLink="/ingresar" class="volver">Volver al inicio</a></p>
     <section class="tarjeta">
       <h2>Alumnos</h2>
       <div class="filtros">

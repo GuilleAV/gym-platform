@@ -8,7 +8,7 @@ import { DatosProfesor, FichaProfesor, ProfesoresService } from './profesores.se
   selector: 'app-pagina-mi-perfil',
   imports: [RouterLink, EditorFichaProfesor],
   template: `
-    <p><a routerLink="/ingresar">← Volver al inicio</a></p>
+    <p><a routerLink="/ingresar" class="volver">Volver al inicio</a></p>
     <section class="tarjeta">
       <h2>Mi perfil de profesor</h2>
       @if (ficha(); as f) {

@@ -10,7 +10,7 @@ import { KioscoService, MiKiosco } from './kiosco.service';
   selector: 'app-pagina-mi-kiosco',
   imports: [RouterLink],
   template: `
-    <p><a routerLink="/ingresar">← Volver al inicio</a></p>
+    <p><a routerLink="/ingresar" class="volver">Volver al inicio</a></p>
     <form class="tarjeta" (submit)="$event.preventDefault(); guardar()">
       <h2>Mi kiosco</h2>
       <p class="secundario">

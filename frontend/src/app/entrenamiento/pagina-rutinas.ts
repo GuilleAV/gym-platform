@@ -24,7 +24,7 @@ import { AlumnoBuscado, ResumenRutina, RutinasService } from './rutinas.service'
     }
   `,
   template: `
-    <p><a routerLink="/ingresar">← Volver al inicio</a></p>
+    <p><a routerLink="/ingresar" class="volver">Volver al inicio</a></p>
 
     <section class="tarjeta">
       <h2>Rutinas</h2>
