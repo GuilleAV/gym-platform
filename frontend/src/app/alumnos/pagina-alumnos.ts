@@ -21,13 +21,13 @@ import { AlumnosService, ESTADOS_ALUMNO, EstadoAlumno, ListaAlumnos } from './al
       justify-content: space-between;
       gap: 0.5rem;
       padding: 0.6rem 0;
-      border-bottom: 1px solid #e4e7ec;
+      border-bottom: 1px solid var(--borde);
     }
     .estado {
       font-size: 0.85rem;
       padding: 0.1rem 0.5rem;
       border-radius: 999px;
-      background: #f2f4f7;
+      background: var(--superficie-suave);
       white-space: nowrap;
       align-self: center;
     }

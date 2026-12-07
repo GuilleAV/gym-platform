@@ -40,6 +40,9 @@ export interface EjercicioDelDia {
   /** Solo el de la rutina (para editarlo). */
   videoPropio: string | null;
   series: SerieVista[];
+  /** Códigos de los músculos (para el mapa muscular, ADR-0017). Opcionales: un backend viejo no los manda. */
+  principales?: string[];
+  secundarios?: string[];
 }
 
 export interface DiaVista {

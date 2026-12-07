@@ -1,5 +1,7 @@
 import { Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { BarraPublica } from '../marco/barra-publica';
+import { PiePublico } from '../marco/pie-publico';
+import { modoDe, variablesDelTema } from '../tema/colores';
 import { BloquePortada } from './bloques/bloque-portada';
 import {
   BloqueActividades,
@@ -10,7 +12,7 @@ import {
   BloqueProfesores,
   BloqueQuienesSomos,
 } from './bloques/bloques-simples';
-import { PaginaPublica, textoSobre, urlFoto } from './pagina.modelos';
+import { PaginaPublica } from './pagina.modelos';
 
 /**
  * Dibuja una página (ADR-0009): el encabezado con el logo, los bloques en orden y el pie. No pide nada al servidor:
@@ -22,7 +24,8 @@ import { PaginaPublica, textoSobre, urlFoto } from './pagina.modelos';
 @Component({
   selector: 'app-vista-pagina',
   imports: [
-    RouterLink,
+    BarraPublica,
+    PiePublico,
     BloquePortada,
     BloqueQuienesSomos,
     BloqueActividades,
@@ -34,21 +37,17 @@ import { PaginaPublica, textoSobre, urlFoto } from './pagina.modelos';
   ],
   host: {
     class: 'pagina-publica',
-    '[style.--color-principal]': 'pagina().tema.colorPrincipal',
-    '[style.--color-secundario]': 'pagina().tema.colorSecundario',
-    '[style.--texto-sobre-principal]': 'textoPrincipal()',
-    '[style.--texto-sobre-secundario]': 'textoSecundario()',
+    // Todas las variables del tema (colores, fondo claro u oscuro, contraste): las mismas que usa el resto de la
+    // app. Se ponen también acá porque la vista previa del editor muestra un tema que todavía no se guardó.
+    '[style]': 'variables()',
+    '[attr.data-modo]': 'modo()',
   },
   template: `
-    <header class="barra">
-      <span class="marca">
-        @if (pagina().tema.logo; as logo) {
-          <img [src]="logo320(logo)" alt="" class="logo" />
-        }
-        <strong>{{ pagina().gimnasio }}</strong>
-      </span>
-      <a routerLink="/ingresar" class="boton-ingresar">{{ textoIngresar() }}</a>
-    </header>
+    <app-barra-publica
+      [nombre]="pagina().gimnasio"
+      [logo]="pagina().tema.logo"
+      [conSesion]="conSesion()"
+    />
 
     @if (pagina().publicada) {
       @for (bloque of pagina().bloques; track $index) {
@@ -93,10 +92,7 @@ import { PaginaPublica, textoSobre, urlFoto } from './pagina.modelos';
       />
     }
 
-    <footer class="pie">
-      <span>© {{ pagina().gimnasio }}</span>
-      · <a routerLink="/postulacion">¿Sos profe? Trabajá con nosotros</a>
-    </footer>
+    <app-pie-publico [nombre]="pagina().gimnasio" />
   `,
 })
 export class VistaPagina {
@@ -104,10 +100,6 @@ export class VistaPagina {
   /** Si ya hay sesión, el botón dice "Mi cuenta" en vez de "Ingresar". */
   readonly conSesion = input(false);
 
-  protected readonly textoPrincipal = computed(() => textoSobre(this.pagina().tema.colorPrincipal));
-  protected readonly textoSecundario = computed(() =>
-    textoSobre(this.pagina().tema.colorSecundario),
-  );
-  protected readonly textoIngresar = computed(() => (this.conSesion() ? 'Mi cuenta' : 'Ingresar'));
-  protected readonly logo320 = (id: string) => urlFoto(id, '320');
+  protected readonly variables = computed(() => variablesDelTema(this.pagina().tema));
+  protected readonly modo = computed(() => modoDe(this.pagina().tema));
 }

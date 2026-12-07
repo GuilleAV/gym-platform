@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { routes } from './app.routes';
-import { App, textoDeEspera } from './app';
+import { App, marcoPara, textoDeEspera } from './app';
 
 /** Deja correr las promesas pendientes (cada `await` del servicio) antes de responder la siguiente petición. */
 const esperar = () => new Promise((resolver) => setTimeout(resolver, 0));
@@ -23,7 +23,28 @@ describe('App (pantalla del gimnasio)', () => {
     await TestBed.inject(Router).navigateByUrl('/ingresar'); // el ingreso va en el <router-outlet>
   });
 
-  afterEach(() => http.verify()); // ninguna petición quedó sin responder ni hubo peticiones de más
+  afterEach(() => {
+    responderExtras();
+    http.verify(); // ninguna petición quedó sin responder ni hubo peticiones de más
+  });
+
+  /**
+   * Pedidos "de adorno" que no son el foco de estos tests: el tema del gimnasio (ADR-0017) y el entrenamiento de hoy
+   * del alumno en el inicio. Se responden para que http.verify() controle el resto.
+   */
+  function responderExtras(): void {
+    for (const pedido of http.match('/api/pagina')) {
+      pedido.flush({
+        gimnasio: 'Gym Norte',
+        tema: { logo: null, colorPrincipal: '#1D4ED8', colorSecundario: '#F59E0B', modo: 'CLARO' },
+        bloques: [],
+        publicada: false,
+      });
+    }
+    for (const pedido of http.match('/api/mi-entrenamiento')) {
+      pedido.flush({ rutinas: [], sesionEnCurso: null });
+    }
+  }
 
   /** Responde en orden las peticiones de arranque. */
   async function arrancar(usuario: object | null): Promise<void> {
@@ -43,6 +64,8 @@ describe('App (pantalla del gimnasio)', () => {
     }
     await esperar();
     await fixture.whenStable();
+    responderExtras();
+    await esperar();
   }
 
   const texto = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -108,12 +131,17 @@ describe('App (pantalla del gimnasio)', () => {
     await arrancar(null);
     await TestBed.inject(Router).navigateByUrl('/');
     await esperar();
-    http.expectOne('/api/pagina').flush({
-      gimnasio: 'Gym Norte',
-      tema: { logo: null, colorPrincipal: '#1D4ED8', colorSecundario: '#F59E0B' },
-      bloques: [],
-      publicada: false,
-    });
+    // Puede haber dos: la página pública y el tema que pidió /ingresar antes de navegar.
+    const pedidos = http.match('/api/pagina');
+    expect(pedidos.length).toBeGreaterThan(0);
+    pedidos.forEach((p) =>
+      p.flush({
+        gimnasio: 'Gym Norte',
+        tema: { logo: null, colorPrincipal: '#1D4ED8', colorSecundario: '#F59E0B' },
+        bloques: [],
+        publicada: false,
+      }),
+    );
     await esperar();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -168,6 +196,50 @@ describe('App (pantalla del gimnasio)', () => {
       roles: ['RECEPCION'],
     });
     expect(texto()).toContain('Ir a recepción');
+  });
+
+  it('sin sesión, el ingreso va con el encabezado y el pie de la página del gimnasio', async () => {
+    await arrancar(null);
+    expect(elemento('app-marco-publico app-barra-publica')).toBeTruthy();
+    expect(elemento('app-marco-publico app-pie-publico')).toBeTruthy();
+    expect(elemento('app-marco-interno')).toBeNull();
+  });
+
+  it('adentro, el personal tiene el menú de la app con sus opciones (y no las que no le tocan)', async () => {
+    await arrancar({
+      email: 'r@correo.com',
+      nombre: 'Rita Paz',
+      gimnasio: 'gym-norte',
+      roles: ['RECEPCION'],
+    });
+    const menu = elemento<HTMLElement>('app-marco-interno nav.menu-app');
+    expect(menu).toBeTruthy();
+    expect(menu.textContent).toContain('Recepción');
+    expect(menu.textContent).toContain('Alumnos');
+    expect(menu.textContent).not.toContain('Personal');
+    expect(menu.textContent).toContain('RP'); // iniciales en el avatar
+    expect(elemento('nav.pestanas')).toBeNull(); // el personal no tiene pestañas abajo
+  });
+
+  it('el alumno tiene pestañas abajo, como una app del celular', async () => {
+    await arrancar({
+      email: 'v@correo.com',
+      nombre: 'Vale',
+      gimnasio: 'gym-norte',
+      roles: ['ALUMNO'],
+    });
+    const pestanas = elemento<HTMLElement>('nav.pestanas');
+    expect(pestanas.textContent).toContain('Rutina');
+    expect(pestanas.textContent).toContain('PIN');
+  });
+
+  it('pone los colores del gimnasio como variables en toda la app', async () => {
+    await arrancar(null);
+    await refrescar();
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(raiz.style.getPropertyValue('--color-principal')).toBe('#1D4ED8');
+    expect(raiz.style.getPropertyValue('--texto-sobre-principal')).toBe('#FFFFFF');
+    expect(raiz.getAttribute('data-modo')).toBe('CLARO');
   });
 
   it('el superadmin que entró con "Entrar a Gym X" ve un aviso de que tiene acceso total', async () => {
@@ -418,5 +490,20 @@ describe('textoDeEspera', () => {
     expect(textoDeEspera(60)).toBe('1 minuto');
     expect(textoDeEspera(61)).toBe('2 minutos');
     expect(textoDeEspera(900)).toBe('15 minutos');
+  });
+});
+
+describe('marcoPara', () => {
+  it('la página y el kiosco tienen su propio marco; los formularios públicos, el público', () => {
+    expect(marcoPara('/', true)).toBe('pagina');
+    expect(marcoPara('/kiosco', false)).toBe('kiosco');
+    expect(marcoPara('/inscripcion', true)).toBe('publico');
+    expect(marcoPara('/postulacion', false)).toBe('publico');
+  });
+
+  it('sin sesión todo es público; con sesión, la app por dentro', () => {
+    expect(marcoPara('/ingresar', false)).toBe('publico');
+    expect(marcoPara('/ingresar', true)).toBe('interno');
+    expect(marcoPara('/recepcion', true)).toBe('interno');
   });
 });

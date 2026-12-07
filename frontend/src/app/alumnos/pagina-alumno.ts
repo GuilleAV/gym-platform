@@ -17,7 +17,7 @@ const texto = (requerido = false) =>
   imports: [ReactiveFormsModule, RouterLink],
   styles: `
     fieldset {
-      border: 1px solid #e4e7ec;
+      border: 1px solid var(--borde);
       border-radius: 8px;
       margin: 0.75rem 0;
     }

@@ -4,6 +4,7 @@ import { SesionService } from '../sesion/sesion.service';
 import { EtiquetasCompartir, etiquetasDe } from './etiquetas-compartir';
 import { PaginaPublica as Pagina } from './pagina.modelos';
 import { PaginaPublicaService } from './pagina-publica.service';
+import { TemaService } from '../tema/tema.service';
 import { VistaPagina } from './vista-pagina';
 
 /**
@@ -31,6 +32,7 @@ export class PaginaPublica implements OnInit {
   protected readonly sesion = inject(SesionService);
   private readonly servicio = inject(PaginaPublicaService);
   private readonly etiquetas = inject(EtiquetasCompartir);
+  private readonly tema = inject(TemaService);
 
   protected readonly pagina = signal<Pagina | null>(this.servicio.precargada());
   protected readonly error = signal(false);
@@ -52,6 +54,8 @@ export class PaginaPublica implements OnInit {
   }
 
   private ponerEtiquetas(): void {
+    // Que el resto de la app (ingresar, formularios) use ya estos colores, sin volver a pedirlos.
+    this.tema.usar(this.pagina()!);
     this.etiquetas.aplicar(
       etiquetasDe(this.pagina()!, this.sesion.bienvenida(), this.servicio.origen()),
     );

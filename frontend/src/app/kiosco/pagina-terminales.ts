@@ -16,7 +16,7 @@ import { CodigoDeTerminal, KioscoService, Terminal } from './kiosco.service';
       align-items: center;
       gap: 0.5rem;
       padding: 0.6rem 0;
-      border-bottom: 1px solid #e4e7ec;
+      border-bottom: 1px solid var(--borde);
       flex-wrap: wrap;
     }
     .codigo {

@@ -68,6 +68,45 @@ describe('PaginaMiEntrenamiento (/entrenar)', () => {
     expect(navegar).toHaveBeenCalledWith(['/entrenar/sesion', 8]);
   });
 
+  it('cada día muestra el mapa de los músculos que trabaja', async () => {
+    await esperar();
+    http.expectOne('/api/mi-entrenamiento').flush({
+      sesionEnCurso: null,
+      rutinas: [
+        {
+          id: 3,
+          alumnoId: 7,
+          alumno: 'Ana',
+          nombre: 'Fuerza',
+          objetivo: null,
+          estado: 'ACTIVA',
+          borrador: null,
+          versiones: [],
+          publicada: {
+            id: 11,
+            numero: 1,
+            estado: 'PUBLICADA',
+            vigenteDesde: null,
+            vigenteHasta: null,
+            publicadaEn: null,
+            dias: [
+              {
+                id: 21,
+                nombre: 'Piernas',
+                ejercicios: [{ principales: ['CUADRICEPS'], secundarios: ['GLUTEOS'] }],
+              },
+            ],
+          },
+        },
+      ],
+    });
+    await refrescar();
+    const mapa = raiz().querySelector('.dia app-mapa-muscular')!;
+    expect(mapa.querySelector('svg')!.getAttribute('aria-label')).toBe(
+      'Principales: Cuádriceps. Secundarios: Glúteos',
+    );
+  });
+
   it('sin rutina publicada le dice que la pida', async () => {
     await esperar();
     http.expectOne('/api/mi-entrenamiento').flush({ sesionEnCurso: null, rutinas: [] });

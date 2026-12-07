@@ -16,7 +16,7 @@ import { AlumnoBuscado, ResumenRutina, RutinasService } from './rutinas.service'
       align-items: center;
       gap: 0.5rem;
       padding: 0.6rem 0;
-      border-bottom: 1px solid #e6e8ec;
+      border-bottom: 1px solid var(--borde);
     }
     .resultado {
       text-align: left;

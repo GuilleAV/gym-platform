@@ -22,3 +22,4 @@ Formato: `NNNN-titulo-corto.md` (copiar `0000-plantilla.md`). Un ADR aceptado no
 | 0014 | Gestión de alumnos: lista paginada, baja sin borrar y revisión final de fichas | Aceptado |
 | 0015 | La app instalable (PWA): manifiesto e íconos por gimnasio, service worker sin datos de la API | Aceptado |
 | 0016 | El kiosco: tablet enrolada, PIN de 6 dígitos con bloqueo, tablero con alias y autorización temporal | Aceptado |
+| 0017 | Sistema de diseño: tema por gimnasio con modo oscuro, marcos público e interno, inicio por rol y mapa muscular | Aceptado |

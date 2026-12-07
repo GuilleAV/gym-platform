@@ -187,7 +187,8 @@ Plan completo de la Fase 0:
 | F1-5 | Profesores: postulación desde la web (/postulacion, mismo antirrobots), aprobar = invitar con rol Profesor; ficha en /profesores y /mi-perfil (ADR-0013) | ✅ PR #47 |
 | F1-6 | Gestión de alumnos: /alumnos (búsqueda paginada), editar ficha, baja y reactivar; revisión final en /recepcion (ADR-0014) | ✅ PR #48 |
 | F1-7 | App instalable (PWA): manifiesto e íconos por gimnasio, service worker, aviso de versión nueva, botón "Instalar" (ADR-0015) | ✅ PR #49 |
-| F1-8 | Kiosco: tablet enrolada y revocable, PIN de 6 dígitos con bloqueo, "Entré", tablero con alias y consentimiento, rutina y series con autorización temporal, sincronización (ADR-0016) | PR (en revisión) |
+| F1-8 | Kiosco: tablet enrolada y revocable, PIN de 6 dígitos con bloqueo, "Entré", tablero con alias y consentimiento, rutina y series con autorización temporal, sincronización (ADR-0016) | ✅ PR #50 |
+| D-1 | Diseño profesional (ADR-0017): tokens por gimnasio con contraste automático, modo oscuro (V18), encabezado y pie de la página en los formularios, menú lateral / pestañas, inicio por rol, mapa muscular SVG, gimnasio demo DARE (dare.localhost) | PR #57 |
 
 ## Entorno
 

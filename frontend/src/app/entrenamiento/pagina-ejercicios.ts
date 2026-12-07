@@ -2,6 +2,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { RouterLink } from '@angular/router';
 import { traducirError } from '../ficha/ficha.modelos';
 import { incrustable } from './enlace-de-video';
+import { MapaMuscular } from '../ui/mapa-muscular';
 import { VideoEjercicio } from './video-ejercicio';
 import {
   DatosEjercicio,
@@ -31,7 +32,7 @@ function vacio(): DatosEjercicio {
  */
 @Component({
   selector: 'app-pagina-ejercicios',
-  imports: [RouterLink, VideoEjercicio],
+  imports: [RouterLink, VideoEjercicio, MapaMuscular],
   styles: `
     .filtros {
       display: flex;
@@ -44,7 +45,7 @@ function vacio(): DatosEjercicio {
     }
     .fila {
       padding: 0.75rem 0;
-      border-bottom: 1px solid #e6e8ec;
+      border-bottom: 1px solid var(--borde);
     }
     .fila.oculto {
       opacity: 0.55;
@@ -59,14 +60,14 @@ function vacio(): DatosEjercicio {
       font-size: 0.8rem;
       border-radius: 999px;
       padding: 0.05rem 0.5rem;
-      background: #eef2ff;
+      background: color-mix(in srgb, var(--color-principal) 16%, var(--superficie));
     }
     .chip.secundario {
-      background: #f3f4f6;
+      background: var(--superficie-suave);
     }
     .etiqueta {
       font-size: 0.75rem;
-      color: #6b7280;
+      color: var(--texto-suave);
       margin-left: 0.4rem;
     }
     .acciones {
@@ -85,8 +86,42 @@ function vacio(): DatosEjercicio {
       font-weight: normal;
     }
     fieldset {
-      border: 1px solid #e6e8ec;
+      border: 1px solid var(--borde);
       border-radius: 8px;
+    }
+    .fila {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 1rem;
+      align-items: center;
+    }
+    .fila-datos {
+      min-width: 0;
+    }
+    .vista-mapa {
+      display: grid;
+      justify-items: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      border-radius: var(--radio);
+      background: var(--superficie-suave);
+    }
+    .encabezado-lista {
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 46rem) {
+      .encabezado-lista {
+        grid-template-columns: 1fr 15rem;
+        align-items: start;
+      }
+    }
+    .mapa-filtro {
+      display: grid;
+      justify-items: center;
+      gap: 0.25rem;
+      text-align: center;
+      font-size: 0.8rem;
     }
   `,
   template: `
@@ -132,6 +167,17 @@ function vacio(): DatosEjercicio {
             </option>
           </select>
         </label>
+        <div class="vista-mapa">
+          <app-mapa-muscular
+            [principales]="e.datos.principales"
+            [secundarios]="e.datos.secundarios"
+            [nombres]="nombres()"
+            [conLeyenda]="true"
+          />
+          <small class="secundario"
+            >Así lo va a ver el alumno: fuerte los principales, suave los secundarios.</small
+          >
+        </div>
         @for (tipo of tiposDeMusculo; track tipo.campo) {
           <fieldset>
             <legend>{{ tipo.titulo }}</legend>
@@ -179,34 +225,47 @@ function vacio(): DatosEjercicio {
     } @else {
       <section class="tarjeta">
         <h2>Ejercicios</h2>
-        <div class="filtros">
-          <label
-            >Buscar
-            <input
-              name="buscar"
-              placeholder="sentadilla, bíceps…"
-              [value]="texto()"
-              (input)="buscarCon(valor($event))"
-          /></label>
-          <label
-            >Grupo
-            <select name="grupo" (change)="grupo.set(valor($event)); cargar()">
-              <option value="">Todos</option>
-              @for (g of grupos; track g.codigo) {
-                <option [value]="g.codigo">{{ g.nombre }}</option>
-              }
-            </select>
-          </label>
-          <label class="secundario"
-            ><input
-              type="checkbox"
-              name="ocultos"
-              [checked]="ocultos()"
-              (change)="ocultos.set(!ocultos()); cargar()"
+        <div class="encabezado-lista">
+          <div class="filtros">
+            <label
+              >Buscar
+              <input
+                name="buscar"
+                placeholder="sentadilla, bíceps…"
+                [value]="texto()"
+                (input)="buscarCon(valor($event))"
+            /></label>
+            <label
+              >Grupo
+              <select name="grupo" (change)="grupo.set(valor($event)); cargar()">
+                <option value="" [selected]="!grupo()">Todos</option>
+                @for (g of grupos; track g.codigo) {
+                  <option [value]="g.codigo" [selected]="g.codigo === grupo()">
+                    {{ g.nombre }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label class="secundario"
+              ><input
+                type="checkbox"
+                name="ocultos"
+                [checked]="ocultos()"
+                (change)="ocultos.set(!ocultos()); cargar()"
+              />
+              Ver ocultos</label
+            >
+            <button type="button" (click)="nuevo()">Nuevo ejercicio</button>
+          </div>
+          <div class="mapa-filtro">
+            <app-mapa-muscular
+              [principales]="musculosDelGrupo()"
+              [nombres]="nombres()"
+              [interactivo]="true"
+              (elegir)="filtrarPorMusculo($event)"
             />
-            Ver ocultos</label
-          >
-          <button type="button" (click)="nuevo()">Nuevo ejercicio</button>
+            <span class="secundario">Tocá un músculo para ver sus ejercicios</span>
+          </div>
         </div>
         @if (aviso()) {
           <p role="status">{{ aviso() }}</p>
@@ -214,29 +273,37 @@ function vacio(): DatosEjercicio {
         <p class="secundario">{{ ejercicios().length }} ejercicios</p>
         @for (ej of ejercicios(); track ej.id) {
           <div class="fila" [class.oculto]="!ej.activo">
-            <strong>{{ ej.nombre }}</strong>
-            <span class="etiqueta"
-              >{{ ej.origen === 'FABRICA' ? 'De fábrica' : 'Propio' }} · {{ equipo(ej.equipo) }}
-              @if (!ej.activo) {
-                · oculto
-              }
-            </span>
-            <div class="chips">
-              @for (m of ej.principales; track m) {
-                <span class="chip">{{ nombreMusculo(m) }}</span>
-              }
-              @for (m of ej.secundarios; track m) {
-                <span class="chip secundario">{{ nombreMusculo(m) }}</span>
-              }
+            <div class="fila-datos">
+              <strong>{{ ej.nombre }}</strong>
+              <span class="etiqueta"
+                >{{ ej.origen === 'FABRICA' ? 'De fábrica' : 'Propio' }} · {{ equipo(ej.equipo) }}
+                @if (!ej.activo) {
+                  · oculto
+                }
+              </span>
+              <div class="chips">
+                @for (m of ej.principales; track m) {
+                  <span class="chip">{{ nombreMusculo(m) }}</span>
+                }
+                @for (m of ej.secundarios; track m) {
+                  <span class="chip secundario">{{ nombreMusculo(m) }}</span>
+                }
+              </div>
+              <div class="acciones">
+                @if (ej.origen === 'GIMNASIO') {
+                  <button type="button" class="secundaria" (click)="editar(ej)">Editar</button>
+                }
+                <button type="button" class="secundaria" (click)="alternarVisible(ej)">
+                  {{ ej.activo ? 'Ocultar' : 'Mostrar' }}
+                </button>
+              </div>
             </div>
-            <div class="acciones">
-              @if (ej.origen === 'GIMNASIO') {
-                <button type="button" class="secundaria" (click)="editar(ej)">Editar</button>
-              }
-              <button type="button" class="secundaria" (click)="alternarVisible(ej)">
-                {{ ej.activo ? 'Ocultar' : 'Mostrar' }}
-              </button>
-            </div>
+            <app-mapa-muscular
+              [chico]="true"
+              [principales]="ej.principales"
+              [secundarios]="ej.secundarios"
+              [nombres]="nombres()"
+            />
           </div>
         } @empty {
           <p class="secundario">No hay ejercicios con ese filtro.</p>
@@ -266,8 +333,14 @@ export class PaginaEjercicios implements OnInit {
   protected readonly errores = signal<string[]>([]);
   protected readonly ocupado = signal(false);
   protected readonly editando = signal<{ id: number | null; datos: DatosEjercicio } | null>(null);
-  private readonly nombres = computed(
+  protected readonly nombres = computed(
     () => new Map(this.musculos().map((m) => [m.codigo, m.nombre] as const)),
+  );
+  /** Los músculos del grupo elegido, pintados en el mapa del filtro. */
+  protected readonly musculosDelGrupo = computed(() =>
+    this.musculos()
+      .filter((m) => m.grupo === this.grupo())
+      .map((m) => m.codigo),
   );
   private espera: ReturnType<typeof setTimeout> | null = null;
 
@@ -294,6 +367,13 @@ export class PaginaEjercicios implements OnInit {
 
   protected nombreMusculo(codigo: string): string {
     return this.nombres().get(codigo) ?? codigo;
+  }
+
+  /** Tocar un músculo en el mapa filtra por su grupo (tocarlo de nuevo quita el filtro). */
+  protected filtrarPorMusculo(codigo: string): void {
+    const grupo = this.musculos().find((m) => m.codigo === codigo)?.grupo ?? '';
+    this.grupo.set(this.grupo() === grupo ? '' : grupo);
+    void this.cargar();
   }
 
   protected equipo(codigo: string): string {

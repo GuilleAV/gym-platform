@@ -12,7 +12,7 @@ import { AlumnosService, Resultado } from './alumnos.service';
   selector: 'app-revision-fichas',
   styles: `
     .item {
-      border-top: 1px solid #e4e7ec;
+      border-top: 1px solid var(--borde);
       padding: 0.75rem 0;
     }
     .acciones {
@@ -27,7 +27,7 @@ import { AlumnosService, Resultado } from './alumnos.service';
       gap: 0.2rem 0.75rem;
     }
     dt {
-      color: #5b6170;
+      color: var(--texto-suave);
     }
   `,
   template: `

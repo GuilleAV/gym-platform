@@ -47,13 +47,13 @@ const MAX_SERIES = 10;
   imports: [RouterLink, VideoEjercicio],
   styles: `
     .dia {
-      border: 1px solid #e6e8ec;
+      border: 1px solid var(--borde);
       border-radius: 8px;
       padding: 0.75rem;
       margin: 0.75rem 0;
     }
     .ejercicio {
-      border-top: 1px dashed #e6e8ec;
+      border-top: 1px dashed var(--borde);
       padding: 0.6rem 0;
     }
     .serie {
@@ -71,7 +71,7 @@ const MAX_SERIES = 10;
       flex-wrap: wrap;
     }
     .errores {
-      color: #b42318;
+      color: var(--color-error);
     }
   `,
   template: `
