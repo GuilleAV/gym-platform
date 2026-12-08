@@ -128,10 +128,14 @@ class PlanesIT extends MysqlPlataformaContenedor {
         long id = crear("Pilates RE", "MENSUAL", null, null, "25000");
         agregarPrecio(id, "27000", hoy.minusDays(1)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errores[0]").value(org.hamcrest.Matchers.startsWith("vigenteDesde: no puede ser anterior a hoy")));
-        // Tampoco se puede crear un plan con un precio que "ya regía ayer".
+        // Un plan NUEVO puede empezar a regir desde el primero del mes (no hay cuotas que cambiar), no antes.
+        LocalDate primero = hoy.withDayOfMonth(1);
         enviar(post("http://" + NORTE + "/api/planes"), admin, """
-                {"nombre":"Ayer RE","tipo":"MENSUAL","precio":1000,"vigenteDesde":"%s"}""".formatted(hoy.minusDays(1)))
+                {"nombre":"Mes pasado RE","tipo":"MENSUAL","precio":1000,"vigenteDesde":"%s"}""".formatted(primero.minusDays(1)))
                 .andExpect(status().isBadRequest());
+        enviar(post("http://" + NORTE + "/api/planes"), admin, """
+                {"nombre":"Desde el primero RE","tipo":"MENSUAL","precio":1000,"vigenteDesde":"%s"}""".formatted(primero))
+                .andExpect(status().isCreated());
 
         // Ya hay un precio que empieza hoy (el de la creación): otro el mismo día es ambiguo.
         agregarPrecio(id, "26000", hoy).andExpect(status().isConflict());

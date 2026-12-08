@@ -9,6 +9,7 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 
 import com.gimnasio.auditoria.Auditoria;
+import com.gimnasio.comercial.Membresias;
 import com.gimnasio.identidad.ServicioUsuarios;
 import com.gimnasio.plataforma.BaseDelGimnasio;
 
@@ -57,13 +58,15 @@ public class GestionAlumnos {
     private final ServicioUsuarios usuarios;
     private final ServicioInscripcion inscripciones;
     private final Auditoria auditoria;
+    private final Membresias membresias;
 
     public GestionAlumnos(BaseDelGimnasio base, ServicioUsuarios usuarios, ServicioInscripcion inscripciones,
-            Auditoria auditoria) {
+            Auditoria auditoria, Membresias membresias) {
         this.base = base;
         this.usuarios = usuarios;
         this.inscripciones = inscripciones;
         this.auditoria = auditoria;
+        this.membresias = membresias;
     }
 
     /**
@@ -139,7 +142,10 @@ public class GestionAlumnos {
         return Cambio.HECHO;
     }
 
-    /** Baja: el alumno pasa a INACTIVO y su cuenta (si tiene) se suspende y pierde las sesiones abiertas. */
+    /**
+     * Baja: el alumno pasa a INACTIVO, su cuenta (si tiene) se suspende y pierde las sesiones abiertas, y su plan
+     * mensual termina hoy (si no, la generación de cuotas le seguiría cobrando). Todo en la misma transacción.
+     */
     public Cambio darDeBaja(long id, String motivo, String actor) {
         return base.<Cambio>enTransaccion(() -> {
             Optional<Object[]> fila = filaBloqueada(id);
@@ -153,6 +159,7 @@ public class GestionAlumnos {
             if (fila.get()[1] != null) {
                 usuarios.suspender((Long) fila.get()[1]);
             }
+            membresias.terminarPorBaja(id, actor);
             auditoria.registrar(actor, "ALUMNO_BAJA", "alumno", id, motivoCorto(motivo));
             return Cambio.HECHO;
         });

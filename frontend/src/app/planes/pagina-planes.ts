@@ -208,7 +208,7 @@ const CAMPOS = [
               <input
                 name="vigenteDesde"
                 type="date"
-                [min]="hoy"
+                [min]="primeroDelMes"
                 [value]="desde()"
                 (input)="desde.set(valor($event))"
                 [attr.aria-describedby]="errorDe('vigenteDesde') ? 'error-desde' : null"
@@ -408,6 +408,8 @@ export class PaginaPlanes implements OnInit {
   protected readonly pesos = pesos;
   protected readonly fechaCorta = fechaCorta;
   protected readonly hoy = hoyIso();
+  /** Un plan nuevo puede regir desde el primero del mes (los aumentos, desde hoy). */
+  protected readonly primeroDelMes = this.hoy.slice(0, 8) + '01';
 
   protected readonly planes = signal<Plan[]>([]);
   protected readonly verInactivos = signal(false);

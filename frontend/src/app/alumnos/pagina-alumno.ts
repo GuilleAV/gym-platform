@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatosFicha, OBJETIVOS, traducirError } from '../ficha/ficha.modelos';
+import { PlanDelAlumno } from '../planes/plan-del-alumno';
 import { KioscoService } from '../kiosco/kiosco.service';
 import { AlumnosService, DetalleAlumno, Resultado } from './alumnos.service';
 
@@ -14,7 +15,7 @@ const texto = (requerido = false) =>
  */
 @Component({
   selector: 'app-pagina-alumno',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, PlanDelAlumno],
   styles: `
     fieldset {
       border: 1px solid var(--borde);
@@ -94,6 +95,8 @@ const texto = (requerido = false) =>
         }
         <button type="submit" [disabled]="formulario.invalid || ocupado()">Guardar cambios</button>
       </form>
+
+      <app-plan-del-alumno [alumnoId]="a.id" [activo]="a.estado !== 'INACTIVO'" />
 
       <section class="tarjeta">
         <h3>PIN del kiosco</h3>

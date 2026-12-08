@@ -31,29 +31,6 @@ import com.gimnasio.plataforma.ContextoGimnasio;
 @Service
 public class Planes {
 
-    /** Cómo terminó una operación. El controlador lo traduce a HTTP. */
-    public enum Estado { OK, NO_EXISTE, INVALIDO, CONFLICTO }
-
-    /** @param id el id creado (si corresponde) · @param error el motivo, para INVALIDO y CONFLICTO */
-    public record Resultado(Estado estado, Long id, String error) {
-
-        static Resultado ok(Long id) {
-            return new Resultado(Estado.OK, id, null);
-        }
-
-        static Resultado noExiste() {
-            return new Resultado(Estado.NO_EXISTE, null, null);
-        }
-
-        static Resultado invalido(String error) {
-            return new Resultado(Estado.INVALIDO, null, error);
-        }
-
-        static Resultado conflicto(String error) {
-            return new Resultado(Estado.CONFLICTO, null, error);
-        }
-    }
-
     /**
      * Lo que se ve en la lista de planes.
      *
@@ -127,11 +104,17 @@ public class Planes {
 
     // ------------------------------------------------------------------ cambios
 
-    /** Crea el plan con su primer precio, todo junto o nada. */
+    /**
+     * Crea el plan con su primer precio, todo junto o nada.
+     *
+     * <p>El primer precio puede regir desde el primero del mes actual: el plan es nuevo, así que no hay ninguna cuota
+     * que pueda cambiar, y permite cargar a quien empezó a entrenar antes de que el plan existiera en el sistema. Los
+     * aumentos posteriores ({@link #agregarPrecio}) nunca van hacia atrás.</p>
+     */
     public Resultado crear(DatosPlan datos, String actor) {
         LocalDate desde = datos.vigenteDesde() == null ? hoy() : datos.vigenteDesde();
-        if (desde.isBefore(hoy())) {
-            return Resultado.invalido("vigenteDesde: no puede ser anterior a hoy");
+        if (desde.isBefore(Periodo.primeroDelMes(hoy()))) {
+            return Resultado.invalido("vigenteDesde: no puede ser anterior al primero de este mes");
         }
         String tipo = datos.tipoNormalizado();
         try {

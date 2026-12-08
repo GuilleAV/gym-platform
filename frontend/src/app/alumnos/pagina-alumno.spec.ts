@@ -1,9 +1,18 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { DetalleAlumno } from './alumnos.service';
 import { PaginaAlumno } from './pagina-alumno';
+import { PlanDelAlumno } from '../planes/plan-del-alumno';
+
+/** El plan del alumno se prueba aparte (plan-del-alumno.spec.ts): acá se reemplaza por uno vacío. */
+@Component({ selector: 'app-plan-del-alumno', template: '' })
+class PlanDelAlumnoFalso {
+  readonly alumnoId = input.required<number>();
+  readonly activo = input(true);
+}
 
 const esperar = () => new Promise((resolver) => setTimeout(resolver, 0));
 
@@ -52,7 +61,12 @@ describe('PaginaAlumno (/alumnos/:id)', () => {
           useValue: { snapshot: { paramMap: convertToParamMap({ id: '7' }) } },
         },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(PaginaAlumno, {
+        remove: { imports: [PlanDelAlumno] },
+        add: { imports: [PlanDelAlumnoFalso] },
+      })
+      .compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(PaginaAlumno);
     fixture.detectChanges();
