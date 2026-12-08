@@ -42,6 +42,22 @@ export interface NuevoPlan {
   vigenteDesde: string | null;
 }
 
+export type EstadoMembresia = 'PROGRAMADA' | 'VIGENTE' | 'VENCIDA' | 'TERMINADA';
+
+/** El plan de un alumno (ADR-0018 paso 2). */
+export interface Membresia {
+  id: number;
+  planId: number;
+  planNombre: string;
+  tipo: TipoPlan;
+  clases: number | null;
+  desde: string;
+  vence: string | null;
+  hasta: string | null;
+  estado: EstadoMembresia;
+  motivoFin: string | null;
+}
+
 export type ResultadoPlan =
   | { tipo: 'ok'; id?: number }
   | { tipo: 'errores'; errores: string[] }
@@ -79,6 +95,28 @@ export class PlanesService {
 
   cancelarPrecio(id: number, precioId: number): Promise<ResultadoPlan> {
     return this.cambio(this.http.delete(`/api/planes/${id}/precios/${precioId}`));
+  }
+
+  membresias(alumnoId: number): Promise<Membresia[]> {
+    return firstValueFrom(this.http.get<Membresia[]>(`/api/alumnos/${alumnoId}/membresias`));
+  }
+
+  asignar(alumnoId: number, planId: number, desde: string | null): Promise<ResultadoPlan> {
+    return this.cambio(this.http.post(`/api/alumnos/${alumnoId}/membresias`, { planId, desde }));
+  }
+
+  /** Cambia el plan mensual: el actual termina el día anterior a `desde`. */
+  cambiarPlan(alumnoId: number, planId: number, desde: string | null): Promise<ResultadoPlan> {
+    return this.cambio(
+      this.http.post(`/api/alumnos/${alumnoId}/membresias/cambio`, { planId, desde }),
+    );
+  }
+
+  /** Termina hoy una membresía (o la anula si todavía no empezó). */
+  terminar(alumnoId: number, membresiaId: number, motivo: string | null): Promise<ResultadoPlan> {
+    return this.cambio(
+      this.http.post(`/api/alumnos/${alumnoId}/membresias/${membresiaId}/terminar`, { motivo }),
+    );
   }
 
   /** 400 → errores por campo, 409 → conflicto, 404 → no existe. El resto (red, 500) se propaga. */

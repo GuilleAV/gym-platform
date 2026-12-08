@@ -32,11 +32,27 @@ producto definió las reglas de cobro del gimnasio el 07/12/2026.
 - Un plan es `MENSUAL` (cuota por mes) o `PAQUETE` (N clases para usar en M días, se cobra una vez).
 - El precio vive en un **historial con fecha de vigencia**: el precio en una fecha es el del tramo con la mayor
   `vigente_desde` que no sea posterior a esa fecha.
-- **No hay aumentos retroactivos:** un precio nuevo empieza hoy o después (fecha local del gimnasio).
+- **No hay aumentos retroactivos:** un precio nuevo empieza hoy o después (fecha local del gimnasio). Única
+  excepción: el **primer** precio de un plan nuevo puede regir desde el primero del mes (no hay cuotas que cambiar, y
+  permite cargar a quien empezó a entrenar antes de que el plan existiera en el sistema).
 - Un precio que todavía no rige se puede cancelar; uno que ya rige es historia. Un plan nunca queda sin precio.
 - Tipo, clases y vigencia no se editan después de crear el plan: para cambiar las condiciones se crea otro plan y
   se desactiva el viejo (RN-06). Un plan no se borra: se desactiva.
 - Ver: ADMINISTRADOR y RECEPCION. Cambiar: solo ADMINISTRADOR.
+
+### 2b. Membresías (alumno ↔ plan)
+
+- Del plan se copian el tipo y las clases del paquete (RN-06). El precio no: lo toma cada cuota al generarse.
+- **Un solo plan mensual a la vez** (sin superposición de fechas). "Cambiar de plan" cierra el actual el día anterior
+  y abre el nuevo en una transacción. Los **paquetes se suman** y vencen solos (`desde + días - 1`).
+- Fechas: desde el primero del mes actual hasta 90 días adelante. El plan tiene que estar activo y tener precio en esa
+  fecha. A un alumno dado de baja no se le asigna nada.
+- Terminar: la vigente termina en la fecha indicada (por defecto hoy); la que todavía no empezó se anula (se borra,
+  nunca rigió).
+- **Dar de baja a un alumno cierra su mensual hoy** y anula lo programado, en la misma transacción.
+- Concurrencia: se bloquea la fila del alumno (`SELECT ... FOR UPDATE`) antes de decidir; la base respalda "un solo
+  mensual abierto" con una columna generada única.
+- Lo asignan ADMINISTRADOR y RECEPCION desde la ficha del alumno.
 
 ### 3. Generación de la cuota
 
@@ -127,7 +143,8 @@ Las reglas se aplican en este orden:
 | Paso | Contenido | PR |
 |---|---|---|
 | 1A | Planes e historial de precios, backend: gimnasio V19 (`plan`, `plan_precio`), módulo `comercial` (`Planes`, `HistorialDePrecios`), `/api/planes` | PR #60 |
-| 1B | Pantalla `/planes` para el administrador | `feature/planes-pantallas` |
+| 1B | Pantalla `/planes` para el administrador | PR #61 |
+| 2 | Membresías: gimnasio V20 (`membresia`), `Membresias`, `Periodo`, sección "Plan" en la ficha del alumno | `feature/membresias` |
 
 ## Consecuencias
 

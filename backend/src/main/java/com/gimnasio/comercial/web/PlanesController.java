@@ -19,6 +19,7 @@ import com.gimnasio.auditoria.Auditoria;
 import com.gimnasio.comercial.DatosPlan;
 import com.gimnasio.comercial.DatosPrecio;
 import com.gimnasio.comercial.Planes;
+import com.gimnasio.comercial.Resultado;
 import com.gimnasio.identidad.ServicioUsuarios;
 
 /**
@@ -106,7 +107,7 @@ class PlanesController {
     }
 
     /** OK → 201 con el id (si se creó algo) o 204 · NO_EXISTE → 404 · INVALIDO → 400 · CONFLICTO → 409. */
-    private static ResponseEntity<?> responder(Planes.Resultado resultado, boolean crea) {
+    private static ResponseEntity<?> responder(Resultado resultado, boolean crea) {
         return switch (resultado.estado()) {
             case OK -> crea
                     ? ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", resultado.id()))
