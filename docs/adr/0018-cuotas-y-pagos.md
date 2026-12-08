@@ -135,7 +135,7 @@ Las reglas se aplican en este orden:
 | `cuota.dia_generacion` | 1 |
 | `cuota.dia_vencimiento` | 10 |
 | `cuota.recargo_tramos` | `[{desde: 11, tipo: PORCENTAJE, valor: 10}]` |
-| `cuota.dia_corte_ingreso_tardio` | 20 |
+| `cuota.dia_corte_ingreso_tardio` | 20 (0 = la regla no se usa) |
 | `medio_pago.*` | Catálogo de la sección 8 |
 
 ## Implementación
@@ -144,7 +144,8 @@ Las reglas se aplican en este orden:
 |---|---|---|
 | 1A | Planes e historial de precios, backend: gimnasio V19 (`plan`, `plan_precio`), módulo `comercial` (`Planes`, `HistorialDePrecios`), `/api/planes` | PR #60 |
 | 1B | Pantalla `/planes` para el administrador | PR #61 |
-| 2 | Membresías: gimnasio V20 (`membresia`), `Membresias`, `Periodo`, sección "Plan" en la ficha del alumno | `feature/membresias` |
+| 2 | Membresías: gimnasio V20 (`membresia`), `Membresias`, `Periodo`, sección "Plan" en la ficha del alumno | PR #62 |
+| 3 a 7 | Cuotas, cuenta corriente, cobros, bonificaciones, caja y deuda: gimnasio V21, pantallas (cuenta en la ficha, /caja, /cobros) y datos de demo | PR #63 |
 
 ## Consecuencias
 

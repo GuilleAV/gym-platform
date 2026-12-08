@@ -67,6 +67,16 @@ export const routes: Routes = [
     loadComponent: () => import('./kiosco/pagina-kiosco').then((m) => m.PaginaKiosco),
   },
   {
+    path: 'caja',
+    canActivate: [soloPersonal],
+    loadComponent: () => import('./cobros/pagina-caja').then((m) => m.PaginaCaja),
+  },
+  {
+    path: 'cobros',
+    canActivate: [soloAdministrador],
+    loadComponent: () => import('./cobros/pagina-config-cobros').then((m) => m.PaginaConfigCobros),
+  },
+  {
     path: 'planes',
     canActivate: [soloAdministrador],
     loadComponent: () => import('./planes/pagina-planes').then((m) => m.PaginaPlanes),

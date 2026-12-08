@@ -127,6 +127,24 @@ describe('PaginaKiosco (/kiosco)', () => {
     expect(raiz().querySelector('app-teclado-pin')).toBeNull();
   });
 
+  it('si el gimnasio frena por deuda, el kiosco dice que pase por recepción', async () => {
+    await abrirConTerminal();
+    boton('Entré').click();
+    await refrescar();
+    await teclear('30111222');
+    boton('Seguir').click();
+    await refrescar();
+    await teclear('482915');
+    http
+      .expectOne({ method: 'POST', url: '/api/kiosco/entrada' })
+      .flush(
+        { error: 'Tenés una cuota vencida. Pasá por recepción.', motivo: 'DEUDA' },
+        { status: 403, statusText: 'Forbidden' },
+      );
+    await refrescar();
+    expect(texto()).toContain('Pasá por recepción');
+  });
+
   it('tocar una tarjeta pide solo el PIN y abre la rutina; al empezar muestra la sesión', async () => {
     await abrirConTerminal();
     boton('Lu G.').click();

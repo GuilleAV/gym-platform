@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatosFicha, OBJETIVOS, traducirError } from '../ficha/ficha.modelos';
 import { PlanDelAlumno } from '../planes/plan-del-alumno';
+import { CuentaDelAlumno } from '../cobros/cuenta-del-alumno';
 import { KioscoService } from '../kiosco/kiosco.service';
 import { AlumnosService, DetalleAlumno, Resultado } from './alumnos.service';
 
@@ -15,7 +16,7 @@ const texto = (requerido = false) =>
  */
 @Component({
   selector: 'app-pagina-alumno',
-  imports: [ReactiveFormsModule, RouterLink, PlanDelAlumno],
+  imports: [ReactiveFormsModule, RouterLink, PlanDelAlumno, CuentaDelAlumno],
   styles: `
     fieldset {
       border: 1px solid var(--borde);
@@ -96,7 +97,12 @@ const texto = (requerido = false) =>
         <button type="submit" [disabled]="formulario.invalid || ocupado()">Guardar cambios</button>
       </form>
 
-      <app-plan-del-alumno [alumnoId]="a.id" [activo]="a.estado !== 'INACTIVO'" />
+      <app-plan-del-alumno
+        [alumnoId]="a.id"
+        [activo]="a.estado !== 'INACTIVO'"
+        (cambio)="versionCuenta.update((v) => v + 1)"
+      />
+      <app-cuenta-del-alumno [alumnoId]="a.id" [version]="versionCuenta()" />
 
       <section class="tarjeta">
         <h3>PIN del kiosco</h3>
@@ -167,6 +173,8 @@ export class PaginaAlumno implements OnInit {
   protected readonly traducir = traducirError;
   protected readonly objetivos = OBJETIVOS;
   protected readonly alumno = signal<DetalleAlumno | null>(null);
+  /** Sube cuando el plan cambia algo que mueve la cuenta (una cuota nueva): la cuenta se recarga. */
+  protected readonly versionCuenta = signal(0);
   protected readonly errores = signal<string[]>([]);
   protected readonly aviso = signal('');
   protected readonly ocupado = signal(false);
