@@ -78,7 +78,17 @@ class SeguridadConfig {
                         .requestMatchers(HttpMethod.GET, "/api/inscripcion/desafio").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/inscripcion/solicitud", "/api/inscripcion/confirmar").permitAll()
                         .requestMatchers("/api/inscripciones", "/api/inscripciones/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
+                        // Cobros (ADR-0018): anular un cobro y bonificar, solo el administrador. Va ANTES de la regla
+                        // general de /api/alumnos/** porque Spring aplica la primera que coincide.
+                        .requestMatchers(HttpMethod.POST, "/api/alumnos/*/pagos/*/anular", "/api/alumnos/*/bonificaciones",
+                                "/api/alumnos/*/bonificaciones/*/anular").hasRole("ADMINISTRADOR")
                         .requestMatchers("/api/alumnos", "/api/alumnos/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
+                        // Caja por turno: cada uno la suya. El historial de todos los turnos, solo el administrador.
+                        .requestMatchers(HttpMethod.GET, "/api/caja/turnos").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/caja/**").hasAnyRole("ADMINISTRADOR", "RECEPCION")
+                        // Medios de pago: la recepción los ve para cobrar; configurarlos (y todo /api/cobros), el admin.
+                        .requestMatchers(HttpMethod.GET, "/api/cobros/medios").hasAnyRole("ADMINISTRADOR", "RECEPCION")
+                        .requestMatchers("/api/cobros/**").hasRole("ADMINISTRADOR")
                         // Postulación de profesores (ADR-0013): el formulario y la confirmación, públicos. La bandeja y
                         // las fichas, solo el administrador (contratar es decisión de la dirección, no de la recepción).
                         .requestMatchers(HttpMethod.POST, "/api/postulacion", "/api/postulacion/confirmar").permitAll()

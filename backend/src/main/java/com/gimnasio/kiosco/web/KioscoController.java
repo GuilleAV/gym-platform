@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gimnasio.comercial.ReglaDeAcceso;
 import com.gimnasio.entrenamiento.Entrenamientos;
 import com.gimnasio.inscripcion.DirectorioAlumnos;
 import com.gimnasio.kiosco.Asistencias;
@@ -53,15 +54,17 @@ class KioscoController {
     private final Autorizaciones autorizaciones;
     private final DirectorioAlumnos alumnos;
     private final Entrenamientos entrenamientos;
+    private final ReglaDeAcceso reglaDeAcceso;
 
     KioscoController(Terminales terminales, PinesDeKiosco pines, Asistencias asistencias, Autorizaciones autorizaciones,
-            DirectorioAlumnos alumnos, Entrenamientos entrenamientos) {
+            DirectorioAlumnos alumnos, Entrenamientos entrenamientos, ReglaDeAcceso reglaDeAcceso) {
         this.terminales = terminales;
         this.pines = pines;
         this.asistencias = asistencias;
         this.autorizaciones = autorizaciones;
         this.alumnos = alumnos;
         this.entrenamientos = entrenamientos;
+        this.reglaDeAcceso = reglaDeAcceso;
     }
 
     record Codigo(String codigo) {
@@ -106,6 +109,11 @@ class KioscoController {
             Optional<Long> alumno = alumnos.idActivoPorDni(pedido.dni());
             return switch (pines.verificar(alumno, t.id(), pedido.pin())) {
                 case PinesDeKiosco.Verificacion.Correcto() -> {
+                    // ACC-04: si el gimnasio lo configuró, quien debe una cuota vencida no entra (pasa por recepción).
+                    Optional<String> bloqueo = reglaDeAcceso.motivoDeBloqueo(alumno.get());
+                    if (bloqueo.isPresent()) {
+                        yield ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", bloqueo.get(), "motivo", "DEUDA"));
+                    }
                     asistencias.entrar(alumno.get(), t.id());
                     yield ResponseEntity.ok(Map.of("nombre", alumnos.porId(alumno.get()).orElseThrow().nombre()));
                 }

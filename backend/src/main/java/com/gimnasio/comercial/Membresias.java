@@ -49,12 +49,14 @@ public class Membresias {
     private final BaseDelGimnasio base;
     private final Planes planes;
     private final Auditoria auditoria;
+    private final Cuotas cuotas;
     private final Clock reloj;
 
-    public Membresias(BaseDelGimnasio base, Planes planes, Auditoria auditoria, Clock reloj) {
+    public Membresias(BaseDelGimnasio base, Planes planes, Auditoria auditoria, Cuotas cuotas, Clock reloj) {
         this.base = base;
         this.planes = planes;
         this.auditoria = auditoria;
+        this.cuotas = cuotas;
         this.reloj = reloj;
     }
 
@@ -285,6 +287,8 @@ public class Membresias {
         }
         long id = base.jdbc().queryForObject("SELECT LAST_INSERT_ID()", Long.class);
         auditoria.registrar(actor, "MEMBRESIA_ASIGNADA", "alumno", alumnoId, plan.nombre() + " desde " + desde);
+        // El cargo del paquete, o la cuota del mes si el mensual ya empezó (ADR-0018 §3). Misma transacción.
+        cuotas.alAsignar(id, actor);
         return id;
     }
 
