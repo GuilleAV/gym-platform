@@ -52,8 +52,9 @@ const MOSTRADOR: OpcionMenu[] = [
     ruta: '/alumnos',
     texto: 'Alumnos',
     icono: 'alumnos',
-    detalle: 'Buscar, ver fichas y revisar pendientes',
+    detalle: 'Buscar, ver fichas, cobrar y revisar pendientes',
   },
+  { ruta: '/caja', texto: 'Caja', icono: 'caja', detalle: 'Abrir, ver y cerrar tu turno' },
 ];
 
 const ENTRENAMIENTO: OpcionMenu[] = [
@@ -91,6 +92,12 @@ const GIMNASIO: OpcionMenu[] = [
     texto: 'Planes y precios',
     icono: 'planes',
     detalle: 'Cuotas, paquetes y aumentos',
+  },
+  {
+    ruta: '/cobros',
+    texto: 'Cobros',
+    icono: 'cobros',
+    detalle: 'Vencimiento, recargos y medios de pago',
   },
   {
     ruta: '/kiosco/terminales',

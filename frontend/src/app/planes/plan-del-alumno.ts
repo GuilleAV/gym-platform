@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import {
   EstadoMembresia,
   Membresia,
@@ -132,6 +141,8 @@ export class PlanDelAlumno {
   readonly alumnoId = input.required<number>();
   /** false si el alumno está dado de baja: no se le asigna nada. */
   readonly activo = input(true);
+  /** Avisa que se asignó, cambió o terminó un plan (la cuenta corriente de la ficha se recarga). */
+  readonly cambio = output<void>();
 
   protected readonly pesos = pesos;
   protected readonly hoy = hoyIso();
@@ -167,7 +178,7 @@ export class PlanDelAlumno {
     effect(() => {
       const id = this.alumnoId();
       this.activo();
-      void this.cargar(id);
+      untracked(() => void this.cargar(id));
     });
   }
 
@@ -253,6 +264,7 @@ export class PlanDelAlumno {
     this.aviso.set('');
     try {
       await accion();
+      if (!this.errores().length) this.cambio.emit();
       await this.cargar(this.alumnoId());
     } catch {
       this.errores.set(['No se pudo conectar con el servidor. Probá de nuevo.']);

@@ -42,8 +42,10 @@ public class Asistencias {
     /**
      * Registra la entrada. Si ya entró y sigue presente, no hace nada (tocar dos veces no duplica). Si quedó una
      * abierta vieja (se fue sin marcar), se cierra como AUTOMATICA y se abre la nueva.
+     *
+     * @param terminalId la tablet, o null si la cargó la recepción a mano
      */
-    public void entrar(long alumnoId, long terminalId) {
+    public void entrar(long alumnoId, Long terminalId) {
         long ahora = reloj.millis();
         base.enTransaccion(() -> {
             base.jdbc().queryForList("SELECT id FROM alumno WHERE id = ? FOR UPDATE", Long.class, alumnoId);

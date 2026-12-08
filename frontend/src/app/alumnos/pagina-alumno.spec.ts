@@ -1,17 +1,25 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { DetalleAlumno } from './alumnos.service';
 import { PaginaAlumno } from './pagina-alumno';
 import { PlanDelAlumno } from '../planes/plan-del-alumno';
+import { CuentaDelAlumno } from '../cobros/cuenta-del-alumno';
 
 /** El plan del alumno se prueba aparte (plan-del-alumno.spec.ts): acá se reemplaza por uno vacío. */
 @Component({ selector: 'app-plan-del-alumno', template: '' })
 class PlanDelAlumnoFalso {
   readonly alumnoId = input.required<number>();
   readonly activo = input(true);
+  readonly cambio = output<void>();
+}
+
+@Component({ selector: 'app-cuenta-del-alumno', template: '' })
+class CuentaDelAlumnoFalsa {
+  readonly alumnoId = input.required<number>();
+  readonly version = input(0);
 }
 
 const esperar = () => new Promise((resolver) => setTimeout(resolver, 0));
@@ -63,8 +71,8 @@ describe('PaginaAlumno (/alumnos/:id)', () => {
       ],
     })
       .overrideComponent(PaginaAlumno, {
-        remove: { imports: [PlanDelAlumno] },
-        add: { imports: [PlanDelAlumnoFalso] },
+        remove: { imports: [PlanDelAlumno, CuentaDelAlumno] },
+        add: { imports: [PlanDelAlumnoFalso, CuentaDelAlumnoFalsa] },
       })
       .compileComponents();
     http = TestBed.inject(HttpTestingController);

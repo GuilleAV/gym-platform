@@ -245,6 +245,14 @@ export class KioscoService {
       ) {
         return { tipo: 'incorrecto', mensaje: error.error.error };
       }
+      // ACC-04: el gimnasio frena la entrada de quien debe una cuota vencida (ADR-0018).
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 403 &&
+        error.error?.motivo === 'DEUDA'
+      ) {
+        return { tipo: 'bloqueado', mensaje: error.error.error };
+      }
       if (error instanceof HttpErrorResponse && error.status === 429) {
         return { tipo: 'bloqueado', mensaje: error.error?.error ?? 'Demasiados intentos.' };
       }

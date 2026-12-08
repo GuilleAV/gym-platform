@@ -8,7 +8,7 @@ describe('menú según el rol', () => {
   });
 
   it('la recepción ve el mostrador, pero no personal, profesores ni la página', () => {
-    expect(rutas(['RECEPCION'])).toEqual(['/recepcion', '/alumnos']);
+    expect(rutas(['RECEPCION'])).toEqual(['/recepcion', '/alumnos', '/caja']);
   });
 
   it('el administrador ve mostrador, entrenamiento y gimnasio, pero no las fotos de la página', () => {
@@ -18,6 +18,8 @@ describe('menú según el rol', () => {
     expect(r).toContain('/personal');
     expect(r).toContain('/kiosco/terminales');
     expect(r).toContain('/planes');
+    expect(r).toContain('/cobros');
+    expect(r).toContain('/caja');
     expect(r).not.toContain('/fotos');
     expect(r).not.toContain('/mi-perfil');
   });
