@@ -1,0 +1,6 @@
+{
+  // Usar el TypeScript del proyecto (node_modules) y no el que trae VS Code.
+  // Así el editor y "ng build" compilan con la misma versión (6.0.3).
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+}
