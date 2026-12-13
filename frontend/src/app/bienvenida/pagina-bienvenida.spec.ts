@@ -99,7 +99,7 @@ describe('PaginaBienvenida (/bienvenida#t=...)', () => {
     http.expectOne('/api/sesion/csrf').flush(null);
     await esperar();
     http
-      .expectOne('/api/sesion/yo')
+      .expectOne('/api/sesion/actual')
       .flush({ email: 'ana@gym-sur.com', nombre: 'Ana', gimnasio: 'gym-sur' });
     await refrescar();
 

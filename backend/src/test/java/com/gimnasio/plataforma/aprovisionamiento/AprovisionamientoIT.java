@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -153,6 +154,26 @@ class AprovisionamientoIT extends MysqlPlataformaContenedor {
         assertThat(migracionesAplicadas(norte.nombreBd())).isEqualTo(migracionesAntes);
         assertThat(catalogo.queryForObject("SELECT COUNT(*) FROM gimnasio WHERE slug = 'alta-norte'", Integer.class))
                 .isEqualTo(1);
+    }
+
+    /**
+     * BUG-011: si la migración del arranque ya dejó la base al día, el alta del perfil demo no la vuelve a migrar.
+     * Se le pasa una versión inventada: solo puede volver en el resultado si de verdad se salteó la migración.
+     */
+    @Test
+    void siLaBaseYaSeMigroEnEsteArranqueElAltaNoLaVuelveAMigrar() {
+        Integer migracionesAntes = migracionesAplicadas(norte.nombreBd());
+
+        ResultadoAlta salteada = servicio.darDeAlta(NORTE, Map.of(norte.gimnasioId(), "999"));
+
+        assertThat(salteada.versionEsquema()).as("usó la versión del arranque, sin migrar").isEqualTo("999");
+        assertThat(salteada.nombreBd()).isEqualTo(norte.nombreBd());
+        assertThat(migracionesAplicadas(norte.nombreBd())).isEqualTo(migracionesAntes);
+
+        // Un gimnasio que no está en el mapa (por ejemplo, porque su migración falló) se migra como siempre.
+        assertThat(servicio.darDeAlta(NORTE, Map.of(sur.gimnasioId(), "999"))).isEqualTo(norte);
+        // Y el catálogo vuelve a tener la versión real (los otros tests la usan).
+        assertThat(servicio.darDeAlta(NORTE)).isEqualTo(norte);
     }
 
     @Test

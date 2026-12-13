@@ -56,7 +56,7 @@ import { PaginaPublica } from './pagina.modelos';
             <app-bloque-portada [bloque]="bloque" />
           }
           @case ('QUIENES_SOMOS') {
-            <app-bloque-quienes-somos [bloque]="bloque" />
+            <app-bloque-quienes-somos [bloque]="bloque" [prioritaria]="$index === fotoPrioritaria()" />
           }
           @case ('ACTIVIDADES') {
             <app-bloque-actividades [bloque]="bloque" />
@@ -102,4 +102,38 @@ export class VistaPagina {
 
   protected readonly variables = computed(() => variablesDelTema(this.pagina().tema));
   protected readonly modo = computed(() => modoDe(this.pagina().tema));
+
+  /**
+   * Índice del bloque "Quiénes somos" que tiene la primera foto de la página, o -1. Esa foto es lo más grande que
+   * se ve al abrir (el LCP): no puede esperar como las de abajo (BUG-013). Si antes hay una portada con fotos, la
+   * prioridad ya la maneja la portada.
+   */
+  protected readonly fotoPrioritaria = computed(() => {
+    const bloques = this.pagina().bloques;
+    for (let i = 0; i < bloques.length; i++) {
+      const bloque = bloques[i];
+      if (bloque.tipo === 'QUIENES_SOMOS' && bloque.foto) {
+        return i;
+      }
+      if (tieneFotos(bloque)) {
+        return -1;
+      }
+    }
+    return -1;
+  });
+}
+
+/** Si el bloque muestra alguna foto (la que esté más arriba se lleva la prioridad de carga). */
+function tieneFotos(bloque: PaginaPublica['bloques'][number]): boolean {
+  switch (bloque.tipo) {
+    case 'PORTADA':
+      return bloque.fotos.length > 0;
+    case 'ACTIVIDADES':
+    case 'PROFESORES':
+      return bloque.items.some((item) => !!item.foto);
+    case 'GALERIA':
+      return bloque.fotos.length > 0;
+    default:
+      return false;
+  }
 }

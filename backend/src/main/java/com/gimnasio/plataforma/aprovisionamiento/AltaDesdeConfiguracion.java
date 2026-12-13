@@ -2,6 +2,9 @@ package com.gimnasio.plataforma.aprovisionamiento;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.Map;
+
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -22,16 +25,23 @@ class AltaDesdeConfiguracion implements ApplicationRunner {
 
     private final ServicioAprovisionamiento servicio;
     private final PropiedadesAprovisionamiento propiedades;
+    /** Solo existe si las migraciones corren al iniciar (desarrollo); ya corrió antes que este alta (orden 5 < 10). */
+    private final ObjectProvider<MigracionAlIniciar> migracionAlIniciar;
 
-    AltaDesdeConfiguracion(ServicioAprovisionamiento servicio, PropiedadesAprovisionamiento propiedades) {
+    AltaDesdeConfiguracion(ServicioAprovisionamiento servicio, PropiedadesAprovisionamiento propiedades,
+            ObjectProvider<MigracionAlIniciar> migracionAlIniciar) {
         this.servicio = servicio;
         this.propiedades = propiedades;
+        this.migracionAlIniciar = migracionAlIniciar;
     }
 
     @Override
     public void run(ApplicationArguments argumentos) {
+        // Las bases que la migración del arranque acaba de poner al día no se vuelven a migrar (BUG-011).
+        MigracionAlIniciar migracion = migracionAlIniciar.getIfAvailable();
+        Map<Long, String> alDia = migracion != null ? migracion.basesAlDia() : Map.of();
         for (AltaGimnasio alta : propiedades.gimnasios()) {
-            ResultadoAlta resultado = servicio.darDeAlta(alta);
+            ResultadoAlta resultado = servicio.darDeAlta(alta, alDia);
             LOG.info("Alta desde configuración: '{}' -> {} (esquema v{})",
                     alta.slug(), resultado.nombreBd(), resultado.versionEsquema());
         }

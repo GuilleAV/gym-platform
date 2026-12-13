@@ -278,7 +278,7 @@ public class PostulacionesProfesor {
 
                 Si no fuiste vos, ignorá este mensaje: sin confirmar, la postulación se borra sola.
                 """.formatted(nombre, gimnasio, urlBase + "/postulacion/confirmar#t=" + token);
-        return new Correo(para, "Confirmá tu correo para postularte en " + gimnasio, texto);
+        return new Correo(para, "Confirmá tu correo para postularte en " + gimnasio, texto, gimnasio);
     }
 
     static Correo correoYaRegistrado(String para, String nombre) {
@@ -290,7 +290,7 @@ public class PostulacionesProfesor {
 
                 Si fuiste vos, hablá directamente con la administración del gimnasio. Si no fuiste vos, ignorá este mensaje.
                 """.formatted(nombre, gimnasio);
-        return new Correo(para, "Tu postulación en " + gimnasio, texto);
+        return new Correo(para, "Tu postulación en " + gimnasio, texto, gimnasio);
     }
 
     static Correo correoRechazo(String para, String nombre) {
@@ -302,7 +302,7 @@ public class PostulacionesProfesor {
 
                 Guardamos tus datos solo para esta decisión. Si más adelante hay una búsqueda, podés volver a postularte.
                 """.formatted(nombre, gimnasio);
-        return new Correo(para, "Tu postulación en " + gimnasio, texto);
+        return new Correo(para, "Tu postulación en " + gimnasio, texto, gimnasio);
     }
 
     private String nuevoToken() {

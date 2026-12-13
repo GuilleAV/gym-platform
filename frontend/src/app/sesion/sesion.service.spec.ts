@@ -37,10 +37,43 @@ describe('SesionService con SSR', () => {
     http.expectOne('/api/sesion/csrf').flush(null);
     await esperar();
     http
-      .expectOne('/api/sesion/yo')
+      .expectOne('/api/sesion/actual')
       .flush({ email: 'a@x.com', nombre: 'Ana', gimnasio: 'gym-norte' });
     await carga;
     expect(sesion.usuario()?.nombre).toBe('Ana');
+  });
+
+  it('un visitante sin sesión recibe 204 y queda sin usuario, sin ningún error (BUG-012)', async () => {
+    configurar();
+    TestBed.inject(TransferState).set(GIMNASIO_INICIAL, { gimnasio: GYM, bienvenida: 'Hola' });
+    const sesion = TestBed.inject(SesionService);
+
+    const carga = sesion.iniciar();
+    await esperar();
+    http.expectOne('/api/sesion/csrf').flush(null);
+    await esperar();
+    http.expectOne('/api/sesion/actual').flush(null, { status: 204, statusText: 'No Content' });
+    await carga;
+
+    expect(sesion.usuario()).toBeNull();
+    expect(sesion.estado()).toBe('listo');
+    http.expectNone('/api/sesion/yo'); // la pregunta estricta (401 sin sesión) ya no se usa al arrancar
+  });
+
+  it('si la sesión venció en el medio y llega un 401, también queda sin usuario', async () => {
+    configurar();
+    TestBed.inject(TransferState).set(GIMNASIO_INICIAL, { gimnasio: GYM, bienvenida: 'Hola' });
+    const sesion = TestBed.inject(SesionService);
+
+    const carga = sesion.iniciar();
+    await esperar();
+    http.expectOne('/api/sesion/csrf').flush(null);
+    await esperar();
+    http.expectOne('/api/sesion/actual').flush(null, { status: 401, statusText: 'Unauthorized' });
+    await carga;
+
+    expect(sesion.usuario()).toBeNull();
+    expect(sesion.estado()).toBe('listo');
   });
 
   it('en el servidor usa lo que trajo server.ts, no hace ningún pedido y lo deja para el navegador', async () => {

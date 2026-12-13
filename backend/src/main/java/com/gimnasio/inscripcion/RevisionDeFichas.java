@@ -119,7 +119,7 @@ public class RevisionDeFichas {
                 Hola %s,
 
                 Revisamos tu ficha y ya estás inscripto/a en %s. Entrá con tu correo y la contraseña que elegiste.
-                """.formatted(nombre, gimnasio));
+                """.formatted(nombre, gimnasio), gimnasio);
     }
 
     static Correo correoCorreccion(String para, String nombre, String motivo, String urlBase, String token) {
@@ -134,7 +134,7 @@ public class RevisionDeFichas {
                 Corregila en este enlace (vence en %d días):
 
                 %s
-                """.formatted(nombre, gimnasio, motivo, Invitaciones.VIGENCIA.toDays(), urlBase + "/invitacion#t=" + token));
+                """.formatted(nombre, gimnasio, motivo, Invitaciones.VIGENCIA.toDays(), urlBase + "/invitacion#t=" + token), gimnasio);
     }
 
     static Correo correoRechazada(String para, String nombre) {
@@ -143,6 +143,6 @@ public class RevisionDeFichas {
                 Hola %s,
 
                 Por ahora no podemos completar tu inscripción en %s. Si tenés dudas, acercate o comunicate con el gimnasio.
-                """.formatted(nombre, gimnasio));
+                """.formatted(nombre, gimnasio), gimnasio);
     }
 }

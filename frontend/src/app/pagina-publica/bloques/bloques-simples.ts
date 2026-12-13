@@ -25,11 +25,19 @@ import {
       <div class="dos-columnas">
         <p class="texto-largo">{{ bloque().texto }}</p>
         @if (bloque().foto; as foto) {
+          <!--
+            width/height: el navegador reserva el lugar (4:3) antes de bajar la foto, así la página no "salta" (CLS).
+            Si es la primera foto de la página, es lo más grande que se ve al abrirla (LCP): se pide enseguida y
+            con prioridad, en vez de esperar como las de abajo (BUG-013).
+          -->
           <img
             [src]="url(foto)"
             [attr.srcset]="srcset(foto)"
             sizes="(min-width: 800px) 50vw, 100vw"
-            loading="lazy"
+            width="800"
+            height="600"
+            [attr.loading]="prioritaria() ? 'eager' : 'lazy'"
+            [attr.fetchpriority]="prioritaria() ? 'high' : null"
             alt=""
           />
         }
@@ -39,6 +47,8 @@ import {
 })
 export class BloqueQuienesSomos {
   readonly bloque = input.required<QuienesSomos>();
+  /** true si esta es la primera foto de la página (la portada no tiene fotos): se carga sin esperar. */
+  readonly prioritaria = input(false);
   protected readonly url = (id: string) => urlFoto(id);
   protected readonly srcset = srcsetFoto;
 }

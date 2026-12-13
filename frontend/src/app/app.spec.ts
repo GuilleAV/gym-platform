@@ -56,11 +56,11 @@ describe('App (pantalla del gimnasio)', () => {
     await esperar();
     http.expectOne('/api/sesion/csrf').flush(null);
     await esperar();
-    const yo = http.expectOne('/api/sesion/yo');
+    const yo = http.expectOne('/api/sesion/actual');
     if (usuario) {
       yo.flush(usuario);
     } else {
-      yo.flush(null, { status: 401, statusText: 'Unauthorized' });
+      yo.flush(null, { status: 204, statusText: 'No Content' }); // visitante: sin error (BUG-012)
     }
     await esperar();
     await fixture.whenStable();
@@ -94,7 +94,7 @@ describe('App (pantalla del gimnasio)', () => {
     http.expectOne('/api/sesion/csrf').flush(null);
     await esperar();
     http
-      .expectOne('/api/sesion/yo')
+      .expectOne('/api/sesion/actual')
       .flush({ email: 'ana@correo.com', nombre, gimnasio: 'gym-norte' });
     await refrescar();
   }

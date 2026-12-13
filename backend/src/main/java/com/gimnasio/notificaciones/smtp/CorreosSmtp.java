@@ -1,5 +1,7 @@
 package com.gimnasio.notificaciones.smtp;
 
+import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -14,6 +16,8 @@ import org.springframework.stereotype.Component;
 
 import com.gimnasio.notificaciones.Correo;
 import com.gimnasio.notificaciones.Correos;
+
+import jakarta.mail.internet.InternetAddress;
 
 /**
  * Envía los correos por SMTP: Mailpit en desarrollo; en producción el SMTP del proveedor de correo
@@ -47,7 +51,7 @@ class CorreosSmtp implements Correos, DisposableBean {
 
     void enviarAhora(Correo correo) {
         SimpleMailMessage mensaje = new SimpleMailMessage();
-        mensaje.setFrom(remitente);
+        mensaje.setFrom(remitente(remitente, correo.nombreRemitente()));
         mensaje.setTo(correo.para());
         mensaje.setSubject(correo.asunto());
         mensaje.setText(correo.texto());
@@ -56,6 +60,34 @@ class CorreosSmtp implements Correos, DisposableBean {
         } catch (MailException e) {
             // Sin destinatario ni contenido en el log (datos personales, códigos). Solo el asunto y la causa.
             LOG.warn("No se pudo enviar el correo \"{}\": {}", correo.asunto(), e.getClass().getSimpleName());
+        }
+    }
+
+    /** Máximo de caracteres del nombre visible: un nombre de gimnasio razonable entra de sobra. */
+    static final int LARGO_MAXIMO_NOMBRE = 70;
+
+    /**
+     * Arma el "De:" con el nombre visible, por ejemplo {@code DARE Training <no-responder@...>} (BUG-014).
+     *
+     * <p><b>Seguridad:</b> el nombre del gimnasio lo escribe una persona. Un salto de línea en un encabezado de correo
+     * permitiría <i>inyectar</i> encabezados falsos (otro destinatario, otro asunto). Por eso se sacan los caracteres
+     * de control y se deja que {@link InternetAddress} lo codifique (comillas, acentos) según el estándar.</p>
+     */
+    static String remitente(String direccion, String nombre) {
+        if (nombre == null) {
+            return direccion;
+        }
+        String limpio = nombre.replaceAll("\\p{Cntrl}+", " ").strip();
+        if (limpio.length() > LARGO_MAXIMO_NOMBRE) {
+            limpio = limpio.substring(0, LARGO_MAXIMO_NOMBRE).strip();
+        }
+        if (limpio.isEmpty()) {
+            return direccion;
+        }
+        try {
+            return new InternetAddress(direccion, limpio, StandardCharsets.UTF_8.name()).toString();
+        } catch (UnsupportedEncodingException e) {
+            return direccion; // UTF-8 siempre existe; por las dudas, mejor sin nombre que sin correo
         }
     }
 

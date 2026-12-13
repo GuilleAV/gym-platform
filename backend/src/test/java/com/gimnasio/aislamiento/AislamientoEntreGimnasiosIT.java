@@ -98,6 +98,7 @@ class AislamientoEntreGimnasiosIT extends MysqlPlataformaContenedor {
             Map.entry("GET /api/gimnasio", Acceso.PUBLICO),
             Map.entry("GET /api/gimnasio/bienvenida", Acceso.PUBLICO),
             Map.entry("GET /api/sesion/csrf", Acceso.PUBLICO),
+            Map.entry("GET /api/sesion/actual", Acceso.PUBLICO),
             Map.entry("POST /api/sesion/ingresar", Acceso.PUBLICO),
             Map.entry("POST /api/sesion/clave/olvide", Acceso.PUBLICO),
             Map.entry("POST /api/sesion/clave/restablecer", Acceso.PUBLICO),

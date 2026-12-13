@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -190,6 +191,33 @@ class SesionIT extends MysqlPlataformaContenedor {
         assertThat(csrf.getAttribute("SameSite")).isEqualTo("Strict");
     }
 
+    // ------------------------------------------- sesión actual, para Angular (BUG-012)
+
+    @Test
+    void sinSesionLaSesionActualRespondeSinContenidoEnVezDeError() throws Exception {
+        mvc.perform(get("http://" + NORTE + "/api/sesion/actual"))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+    }
+
+    @Test
+    void conSesionLaSesionActualDevuelveLoMismoQueYo() throws Exception {
+        Cookie sesion = ingresar(NORTE, "ana@correo.com", CLAVE);
+
+        mvc.perform(get("http://" + NORTE + "/api/sesion/actual").cookie(sesion))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("ana@correo.com"))
+                .andExpect(jsonPath("$.nombre").value("Ana"))
+                .andExpect(jsonPath("$.gimnasio").value("ses-norte"))
+                .andExpect(jsonPath("$.soporte").value(false));
+
+        Cookie csrf = cookieCsrf(NORTE);
+        mvc.perform(post("http://" + NORTE + "/api/sesion/salir").cookie(sesion, csrf).header("X-XSRF-TOKEN", csrf.getValue()))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("http://" + NORTE + "/api/sesion/actual").cookie(sesion))
+                .andExpect(status().isNoContent());
+    }
+
     // ------------------------------------------------------------ OTRO GIMNASIO
 
     @Test
@@ -198,6 +226,15 @@ class SesionIT extends MysqlPlataformaContenedor {
 
         mvc.perform(get("http://" + SUR + "/api/sesion/yo").cookie(sesionNorte))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void conLaCookieDeOtroGimnasioLaSesionActualNoDevuelveNadie() throws Exception {
+        Cookie sesionNorte = ingresar(NORTE, "ana@correo.com", CLAVE);
+
+        mvc.perform(get("http://" + SUR + "/api/sesion/actual").cookie(sesionNorte))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
     }
 
     @Test

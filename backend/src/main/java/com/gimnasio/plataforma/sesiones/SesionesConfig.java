@@ -4,6 +4,7 @@ import javax.sql.DataSource;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.support.SQLErrorCodesFactory;
 import org.springframework.session.jdbc.config.annotation.SpringSessionDataSource;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.session.web.http.DefaultCookieSerializer;
@@ -27,7 +28,13 @@ class SesionesConfig {
     @Bean(defaultCandidate = false)
     @SpringSessionDataSource
     DataSource fuenteDeSesiones(PoolsPorGimnasio pools, DataSource catalogo) {
-        return new FuenteDeDatosDelGimnasioActual(pools, catalogo);
+        FuenteDeDatosDelGimnasioActual fuente = new FuenteDeDatosDelGimnasioActual(pools, catalogo);
+        // Al arrancar, Spring Session arma un JdbcTemplate y Spring le pregunta a la base "¿qué motor sos?" para
+        // traducir sus errores. Esa pregunta pide una conexión SIN gimnasio en el contexto: la fuente la niega
+        // (bien hecho, ante la duda se deniega) y quedaba un WARN con stack trace en cada arranque (BUG-010).
+        // Se lo decimos de antemano: todas las bases son MySQL, así que no hace falta preguntar.
+        SQLErrorCodesFactory.getInstance().registerDatabase(fuente, "MySQL");
+        return fuente;
     }
 
     /**

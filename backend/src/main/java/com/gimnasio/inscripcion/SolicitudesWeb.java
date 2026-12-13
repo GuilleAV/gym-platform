@@ -244,7 +244,7 @@ public class SolicitudesWeb {
 
                 Si no fuiste vos, ignorá este mensaje: sin confirmar, el pedido se borra solo.
                 """.formatted(nombre, gimnasio, urlBase + "/inscripcion/confirmar#t=" + token);
-        return new Correo(para, "Confirmá tu correo para inscribirte en " + gimnasio, texto);
+        return new Correo(para, "Confirmá tu correo para inscribirte en " + gimnasio, texto, gimnasio);
     }
 
     static Correo correoYaRegistrado(String para, String nombre, String urlBase) {
@@ -259,7 +259,7 @@ public class SolicitudesWeb {
 
                 Si no fuiste vos, ignorá este mensaje.
                 """.formatted(nombre, gimnasio, urlBase);
-        return new Correo(para, "Ya tenés una cuenta en " + gimnasio, texto);
+        return new Correo(para, "Ya tenés una cuenta en " + gimnasio, texto, gimnasio);
     }
 
     static Correo correoRechazo(String para, String nombre) {
@@ -271,7 +271,7 @@ public class SolicitudesWeb {
 
                 Si querés, acercate a la recepción y lo vemos juntos.
                 """.formatted(nombre, gimnasio);
-        return new Correo(para, "Tu pedido de inscripción en " + gimnasio, texto);
+        return new Correo(para, "Tu pedido de inscripción en " + gimnasio, texto, gimnasio);
     }
 
     // ------------------------------------------------------------------ utilidades
