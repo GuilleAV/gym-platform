@@ -111,8 +111,9 @@
 - [x] ~~Confirmar el stack~~ → ADR-0001 **Aceptado** (23/11/2026).
 - [x] ~~Crear el repo `gym-platform` en GitHub~~ → `GuilleAV/gym-platform`, flujo con PR y CI.
 - [x] ~~Copiar los 3 `.docx` a `docs/especificacion/`~~ → convertidos a Markdown (13/12/2026, rama `docs/especificacion-md`).
-- [ ] **Decidir el MVP:** ¿el "comercial mínimo + caja de recepción" cuenta como Fase 1? (revisión §2.1). En la práctica ya
-  se programó (ADR-0018); falta registrar la decisión.
+- [x] **MVP decidido (23/11/2026):** el "comercial mínimo + caja de recepción" (planes, membresía, cuota mensual, cobro
+  manual en recepción, saldo y caja del día) entra en la **Fase 1** (revisión §2.1). Ya está programado (ADR-0018).
+  Mercado Pago queda en la Fase 2.
 - [ ] **MCP Engram:** confirmar si ya aparece en Claude (detalle en las notas privadas).
 - [ ] **Dependabot:** revisar los PRs abiertos de Maven, npm y GitHub Actions.
 
@@ -139,17 +140,23 @@ Ramas abiertas al 13/12/2026, en este orden:
 
 Después: 7C (monitoreo con Uptime Kuma y guía del primer despliegue) o lo que siga de la Fase 2 (Mercado Pago, agenda).
 
-## Plan y avance por pasos
+**Antes de usar el sistema con datos reales (⚖️ = consultar con un abogado):**
 
+- [ ] ⚖️ Derecho de supresión, Ley 25.326: definir qué se borra y qué se conserva por obligación (ADR-0014).
+- [ ] Baja del personal y suspensión de profesores (ADR-0013).
+- [ ] ⚖️ Revisión legal de los documentos y de lo que muestra el tablero del kiosco (ADR-0016).
+- [ ] Content-Security-Policy en Caddy (`infra/produccion/Caddyfile`): todavía no hay ninguna.
+
+## Plan y avance por pasos
 
 | Paso | Contenido | Estado |
 |---|---|---|
 | 0.1 | docker-compose (MySQL, Mailpit), versiones fijadas, almacenamiento (ADR-0004), aviso de disco | ✅ cerrado |
-| 0.2 | Maven Wrapper + Spring Modulith + CI en GitHub Actions + Dependabot | 🔨 en curso |
-| 0.3 | Base `gym_platform` con Flyway (gimnasio, dominio, conexión) | |
-| 0.4 | Resolución del tenant (dominio → base), con limpieza del contexto | |
-| 0.5 | Aprovisionamiento idempotente de gym_001 y gym_002 | |
-| 0.6 | Spring Security: Argon2id, sesión en cookie, CSRF | |
+| 0.2 | Maven Wrapper + Spring Modulith + CI en GitHub Actions + Dependabot | ✅ PR #1 |
+| 0.3 | Base `gym_platform` con Flyway (gimnasio, dominio, conexión) | ✅ PR #2 |
+| 0.4 | Resolución del tenant (dominio → base), con limpieza del contexto | ✅ PR #3 |
+| 0.5 | Aprovisionamiento idempotente de gym_001 y gym_002 | ✅ PR #4 |
+| 0.6 | Spring Security: Argon2id, sesión en cookie, CSRF | ✅ PR #8 |
 | 0.7 | Suite de aislamiento entre tenants (rompe el build si falla) | ✅ PR #24: `AislamientoEntreGimnasiosIT` |
 | 2A | Panel: cuenta del superadmin e ingreso en `admin.localhost` (ADR-0003) | ✅ PR #25: `PanelSesionIT`. Pendiente: comando de consola `crear-superadmin` |
 | 2B | Alta de gimnasios desde el panel + invitación del primer administrador | ✅ PR #26: módulo `panel`, `InvitacionesDePersonal` (V9), `/api/bienvenida/*`, `AltaDeGimnasiosIT`. Pendiente: reenviar la invitación y reintentar un alta que falló a medias |
@@ -161,14 +168,14 @@ Después: 7C (monitoreo con Uptime Kuma y guía del primer despliegue) o lo que 
 | 5A | Página pública, backend (ADR-0009): bloques, borrador / publicar / historial, tema, permisos | ✅ PR #33: módulo `pagina`, V11, `ContenidoTest`, `PaginaIT`; fotos en uso no se borran |
 | 5B | Página pública en Angular; el ingreso pasa a `/ingresar` | ✅ PR #34: `VistaPagina` + 8 bloques, tema con variables CSS, portada mínima, `srcset`, 92 tests de Angular |
 | 5C | Editor del diseñador | ✅ PR #35: `/pagina` (bloques: campos, ordenar, prender/apagar, agregar, quitar; fotos de la galería; errores por bloque; vista previa con `VistaPagina`; publicar; historial), 101 tests de Angular |
-| 5D-1 | Diseñadores de la plataforma (invitación, asignación de gimnasios, entran solo a diseñar) y colores/logo para el superadmin en el editor | PR #36: catálogo V4, `DisenadoresDePlataforma`, `DisenadoresDePlataformaIT`, sección en el panel, 106 tests de Angular |
-| 5D-2 | La página pública se arma en el servidor (SSR) con etiquetas para compartir (Open Graph) | PR #37: `@angular/ssr`, `server.ts` con precarga sin cookies, hidratación, `probar-ssr.mjs` en la CI, 115 tests de Angular |
-| 6A | Inscripción pública, backend (ADR-0010): ALTCHA, campo trampa, límite por IP, confirmar el correo, bandeja aprobar/rechazar | PR #38: gimnasio V12, `Altcha`, `SolicitudesWeb`, `InscripcionPublicaIT`, `AltchaTest` |
-| 6B | Inscripción pública, pantallas: formulario con ALTCHA, confirmación y bandeja en la recepción | PR #39: `/inscripcion`, `/inscripcion/confirmar`, `BandejaSolicitudes`, botón de la portada, 129 tests de Angular |
-| 7A | Producción: imágenes Docker, Compose con Caddy (HTTPS a pedido), tareas `migrar` y `crear-superadmin`, correo SMTP real, prueba de despliegue en la CI | PR #40: ADR-0011, `infra/produccion/`, `OperacionesIT`, job "Despliegue" |
-| 7B | Backups con restic (local + externo S3), cifrados, con restauración probada en la CI; `migrar` recrea los usuarios de MySQL | PR #41: `infra/produccion/respaldos/`, `gp_respaldo`, `OperacionesIT` |
+| 5D-1 | Diseñadores de la plataforma (invitación, asignación de gimnasios, entran solo a diseñar) y colores/logo para el superadmin en el editor | ✅ PR #36: catálogo V4, `DisenadoresDePlataforma`, `DisenadoresDePlataformaIT`, sección en el panel, 106 tests de Angular |
+| 5D-2 | La página pública se arma en el servidor (SSR) con etiquetas para compartir (Open Graph) | ✅ PR #37: `@angular/ssr`, `server.ts` con precarga sin cookies, hidratación, `probar-ssr.mjs` en la CI, 115 tests de Angular |
+| 6A | Inscripción pública, backend (ADR-0010): ALTCHA, campo trampa, límite por IP, confirmar el correo, bandeja aprobar/rechazar | ✅ PR #38: gimnasio V12, `Altcha`, `SolicitudesWeb`, `InscripcionPublicaIT`, `AltchaTest` |
+| 6B | Inscripción pública, pantallas: formulario con ALTCHA, confirmación y bandeja en la recepción | ✅ PR #39: `/inscripcion`, `/inscripcion/confirmar`, `BandejaSolicitudes`, botón de la portada, 129 tests de Angular |
+| 7A | Producción: imágenes Docker, Compose con Caddy (HTTPS a pedido), tareas `migrar` y `crear-superadmin`, correo SMTP real, prueba de despliegue en la CI | ✅ PR #40: ADR-0011, `infra/produccion/`, `OperacionesIT`, job "Despliegue" |
+| 7B | Backups con restic (local + externo S3), cifrados, con restauración probada en la CI; `migrar` recrea los usuarios de MySQL | ✅ PR #41: `infra/produccion/respaldos/`, `gp_respaldo`, `OperacionesIT` |
 | 7C | Monitoreo (Uptime Kuma) y guía del primer despliegue | |
-| Demo | Contenido de ejemplo del perfil demo (página con ilustraciones propias, alumnos, solicitudes) y usuarios de recepción y diseño | PR #42: `operaciones/demo/ContenidoDemo`, `ContenidoDemoIT` |
+| Demo | Contenido de ejemplo del perfil demo (página con ilustraciones propias, alumnos, solicitudes) y usuarios de recepción y diseño | ✅ PR #42: `operaciones/demo/ContenidoDemo`, `ContenidoDemoIT` |
 | F1-1 | Catálogo de ejercicios (ADR-0012): 81 de fábrica con músculos, propios del gimnasio, buscar, ocultar | ✅ PR #43: módulo `entrenamiento`, gimnasio V13, `EjerciciosIT`, `/ejercicios` |
 | F1-2 | Rutinas versionadas por alumno: borrador → publicada → anterior; editor del profesor en /rutinas | ✅ PR #44 |
 | F1-3 | El alumno entrena: /entrenar (empezar un día), registra series con bloqueo optimista y descanso; /progreso con gráfico; el profesor ve el progreso | ✅ PR #45 |
@@ -177,11 +184,11 @@ Después: 7C (monitoreo con Uptime Kuma y guía del primer despliegue) o lo que 
 | F1-6 | Gestión de alumnos: /alumnos (búsqueda paginada), editar ficha, baja y reactivar; revisión final en /recepcion (ADR-0014) | ✅ PR #48 |
 | F1-7 | App instalable (PWA): manifiesto e íconos por gimnasio, service worker, aviso de versión nueva, botón "Instalar" (ADR-0015) | ✅ PR #49 |
 | F1-8 | Kiosco: tablet enrolada y revocable, PIN de 6 dígitos con bloqueo, "Entré", tablero con alias y consentimiento, rutina y series con autorización temporal, sincronización (ADR-0016) | ✅ PR #50 |
-| D-1 | Diseño profesional (ADR-0017): tokens por gimnasio con contraste automático, modo oscuro (V18), encabezado y pie de la página en los formularios, menú lateral / pestañas, inicio por rol, mapa muscular SVG, gimnasio demo DARE (dare.localhost) | PR #57 |
-| F2-1A | Planes e historial de precios (ADR-0018): MENSUAL / PAQUETE, precio con vigencia sin aumentos retroactivos, cancelar un aumento programado, desactivar; ver ADMINISTRADOR y RECEPCION, cambiar solo ADMINISTRADOR | PR #60: gimnasio V19, módulo `comercial`, `PlanesIT`, `HistorialDePreciosTest`, `DatosPlanTest` |
-| F2-1B | Pantalla /planes (solo administrador): lista con precio de hoy y aumento programado, alta de mensual o paquete con montos a la argentina ("30.000,50"), errores al lado de cada campo, historial, programar y cancelar aumentos, editar, desactivar con segundo clic; opción "Planes y precios" en el menú | PR #61: `PaginaPlanes`, `PlanesService`, 14 tests de Angular (264 en total) |
-| F2-2 | Membresías (ADR-0018 paso 2): asignar plan al alumno desde su ficha (recepción y administración), un solo mensual a la vez, cambiar de plan (cierra el actual el día anterior), paquetes que se suman y vencen solos, terminar/anular, la baja del alumno cierra su mensual; el primer precio de un plan nuevo puede regir desde el primero del mes | PR #62: gimnasio V20, `Membresias`, `Periodo`, `PlanDelAlumno`, `MembresiasIT`, `PeriodoTest` |
-| F2-3 a 7 | Cobros (ADR-0018): cuotas (día de generación, precio copiado, una por alumno y mes, job de madrugada y botón), cuenta corriente como libro que solo crece, cobros manuales con efectivo/transferencia/Mercado Pago/débito/crédito (idempotentes, imputación FIFO, saldo a favor, comprobante único), recargo escalonado fijado en el primer pago si vino después del vencimiento, recargo por medio, bonificaciones manuales, ingreso tardío (0 = apagado), anulación (admin), caja por turno con arqueo, bloqueo por deuda en el kiosco (configurable), entrada manual de recepción; pantallas: cuenta y cobro en la ficha, /caja, /cobros; datos de demo | PR #63: gimnasio V21, `Cuotas`, `Libro`, `Cobros`, `Caja`, `Bonificaciones`, `CuentaCorriente`, `ReglaDeAcceso`, `CobrosIT`, `ReglasDeCobroTest`, `CobrosDemo` |
+| D-1 | Diseño profesional (ADR-0017): tokens por gimnasio con contraste automático, modo oscuro (V18), encabezado y pie de la página en los formularios, menú lateral / pestañas, inicio por rol, mapa muscular SVG, gimnasio demo DARE (dare.localhost) | ✅ PR #57 |
+| F2-1A | Planes e historial de precios (ADR-0018): MENSUAL / PAQUETE, precio con vigencia sin aumentos retroactivos, cancelar un aumento programado, desactivar; ver ADMINISTRADOR y RECEPCION, cambiar solo ADMINISTRADOR | ✅ PR #60: gimnasio V19, módulo `comercial`, `PlanesIT`, `HistorialDePreciosTest`, `DatosPlanTest` |
+| F2-1B | Pantalla /planes (solo administrador): lista con precio de hoy y aumento programado, alta de mensual o paquete con montos a la argentina ("30.000,50"), errores al lado de cada campo, historial, programar y cancelar aumentos, editar, desactivar con segundo clic; opción "Planes y precios" en el menú | ✅ PR #61: `PaginaPlanes`, `PlanesService`, 14 tests de Angular (264 en total) |
+| F2-2 | Membresías (ADR-0018 paso 2): asignar plan al alumno desde su ficha (recepción y administración), un solo mensual a la vez, cambiar de plan (cierra el actual el día anterior), paquetes que se suman y vencen solos, terminar/anular, la baja del alumno cierra su mensual; el primer precio de un plan nuevo puede regir desde el primero del mes | ✅ PR #62: gimnasio V20, `Membresias`, `Periodo`, `PlanDelAlumno`, `MembresiasIT`, `PeriodoTest` |
+| F2-3 a 7 | Cobros (ADR-0018): cuotas (día de generación, precio copiado, una por alumno y mes, job de madrugada y botón), cuenta corriente como libro que solo crece, cobros manuales con efectivo/transferencia/Mercado Pago/débito/crédito (idempotentes, imputación FIFO, saldo a favor, comprobante único), recargo escalonado fijado en el primer pago si vino después del vencimiento, recargo por medio, bonificaciones manuales, ingreso tardío (0 = apagado), anulación (admin), caja por turno con arqueo, bloqueo por deuda en el kiosco (configurable), entrada manual de recepción; pantallas: cuenta y cobro en la ficha, /caja, /cobros; datos de demo | ✅ PR #63: gimnasio V21, `Cuotas`, `Libro`, `Cobros`, `Caja`, `Bonificaciones`, `CuentaCorriente`, `ReglaDeAcceso`, `CobrosIT`, `ReglasDeCobroTest`, `CobrosDemo` |
 
 ## Entorno
 
