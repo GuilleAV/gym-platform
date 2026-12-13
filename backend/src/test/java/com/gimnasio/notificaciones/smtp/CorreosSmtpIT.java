@@ -48,6 +48,17 @@ class CorreosSmtpIT {
     }
 
     @Test
+    void elRemitenteMuestraElNombreDelGimnasio() throws Exception {
+        CorreosSmtp correos = new CorreosSmtp(smtp(MAILPIT.getMappedPort(SMTP)), "no-responder@gimnasio.test");
+
+        correos.enviar(new Correo("beto@gimnasio.test", "Asunto", "Texto", "Gym Ñandú"));
+
+        String buzon = esperarBuzonCon("beto@gimnasio.test");
+        assertThat(buzon).contains("\"Name\":\"Gym Ñandú\"").contains("no-responder@gimnasio.test");
+        correos.destroy();
+    }
+
+    @Test
     void conElSmtpCaidoQuienEnviaNoSeEnteraNiFalla() {
         CorreosSmtp correos = new CorreosSmtp(smtp(1), "no-responder@gimnasio.test"); // puerto 1: nadie escucha
 

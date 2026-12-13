@@ -125,7 +125,7 @@ public class ServicioCodigoPorCorreo {
                 Nunca te vamos a pedir este código por teléfono ni por WhatsApp.
                 """.formatted(gimnasio, codigo, minutos);
         // El código va en el asunto: en el celular se ve en la notificación sin abrir el correo.
-        return new Correo(para, codigo + " es tu código para cambiar la contraseña de " + gimnasio, texto);
+        return new Correo(para, codigo + " es tu código para cambiar la contraseña de " + gimnasio, texto, gimnasio);
     }
 
     /** Con el id del usuario adentro: el mismo código de dos usuarios da hashes distintos. */

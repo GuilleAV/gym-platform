@@ -75,7 +75,7 @@ class Invitaciones {
 
                 Si no te inscribiste en %s, ignorá este mensaje.
                 """.formatted(nombre, gimnasio, enlace, VIGENCIA.toDays(), gimnasio);
-        return new Correo(para, "Completá tu inscripción en " + gimnasio, texto);
+        return new Correo(para, "Completá tu inscripción en " + gimnasio, texto, gimnasio);
     }
 
     static String hash(String token) {

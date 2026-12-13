@@ -154,7 +154,7 @@ public class InvitacionesDePersonal {
 
                 Si no esperabas este mensaje, ignoralo.
                 """.formatted(nombre, gimnasio, rol, enlace, VIGENCIA.toDays());
-        return new Correo(para, "Activá tu cuenta en " + gimnasio, texto);
+        return new Correo(para, "Activá tu cuenta en " + gimnasio, texto, gimnasio);
     }
 
     private boolean esInvitacionPendiente(long usuarioId) {

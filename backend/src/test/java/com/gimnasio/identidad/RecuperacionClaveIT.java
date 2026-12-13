@@ -75,6 +75,7 @@ class RecuperacionClaveIT extends MysqlPlataformaContenedor {
         Correo correo = CorreosEnMemoria.ultimoPara("ana@correo.com").orElseThrow();
         assertThat(correo.asunto()).matches("\\d{6} es tu código para cambiar la contraseña de Rec Norte");
         assertThat(correo.texto()).contains(codigoDe(correo)).contains("10 minutos");
+        assertThat(correo.nombreRemitente()).as("el De: muestra el gimnasio (BUG-014)").isEqualTo("Rec Norte");
     }
 
     @Test
