@@ -880,6 +880,15 @@ button.secundaria:hover:not(:disabled) {
   align-items: center;
 }
 
+/* La foto de "Quiénes somos" ocupa su lugar (4:3) desde antes de bajar: sin saltos al cargar (BUG-013). */
+.pagina-publica .dos-columnas img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
 .pagina-publica img {
   max-width: 100%;
   border-radius: 12px;

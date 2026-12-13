@@ -124,6 +124,36 @@ describe('PaginaPublica (/)', () => {
     expect(uno<HTMLImageElement>('.logo').getAttribute('src')).toBe(`/api/media/${FOTO}/320`);
   });
 
+  it('sin fotos en la portada, la de "Quiénes somos" se carga primero y con su lugar reservado (BUG-013)', async () => {
+    const base = pagina();
+    await abrirCon(
+      pagina({
+        bloques: base.bloques.map((b) =>
+          b.tipo === 'PORTADA' ? { ...b, fotos: [] } : b.tipo === 'QUIENES_SOMOS' ? { ...b, foto: FOTO } : b,
+        ),
+      }),
+    );
+
+    const foto = uno<HTMLImageElement>('app-bloque-quienes-somos img');
+    expect(foto.getAttribute('loading')).toBe('eager');
+    expect(foto.getAttribute('fetchpriority')).toBe('high');
+    expect(foto.getAttribute('width')).toBe('800');
+    expect(foto.getAttribute('height')).toBe('600');
+    expect(uno<HTMLImageElement>('app-bloque-galeria img').getAttribute('loading')).toBe('lazy');
+  });
+
+  it('si la portada tiene fotos, la de "Quiénes somos" espera su turno', async () => {
+    const base = pagina();
+    await abrirCon(
+      pagina({ bloques: base.bloques.map((b) => (b.tipo === 'QUIENES_SOMOS' ? { ...b, foto: FOTO } : b)) }),
+    );
+
+    const foto = uno<HTMLImageElement>('app-bloque-quienes-somos img');
+    expect(foto.getAttribute('loading')).toBe('lazy');
+    expect(foto.hasAttribute('fetchpriority')).toBe(false);
+    expect(foto.getAttribute('width')).toBe('800'); // el lugar se reserva igual
+  });
+
   it('el contacto arma los enlaces con el número y el usuario, y abre afuera sin pasar datos', async () => {
     await abrirCon(pagina());
 
