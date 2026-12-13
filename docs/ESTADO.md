@@ -2,7 +2,7 @@
 
 > **Leer esto primero al empezar cada conversación nueva.** Se actualiza al cerrar cada sesión de trabajo.
 
-**Última actualización:** 13/12/2026 · **Fase actual:** Fase 2 (operación comercial). En `main`: Fase 0 completa, Fase 1 (sin 7C monitoreo) y cobros (ADR-0018, PR #63). Ramas abiertas: ver "Próximo paso".
+**Última actualización:** 13/12/2026 · **Fase actual:** Fase 2 (operación comercial). En `main`: Fase 0 completa, Fase 1 (sin 7C monitoreo) y cobros (ADR-0018, PR #63). Ronda 0 de QA cerrada (PR #64). Lo que sigue: ver "Próximo paso".
 
 ---
 
@@ -110,7 +110,7 @@
 
 - [x] ~~Confirmar el stack~~ → ADR-0001 **Aceptado** (23/11/2026).
 - [x] ~~Crear el repo `gym-platform` en GitHub~~ → `GuilleAV/gym-platform`, flujo con PR y CI.
-- [x] ~~Copiar los 3 `.docx` a `docs/especificacion/`~~ → convertidos a Markdown (13/12/2026, rama `docs/especificacion-md`).
+- [x] ~~Copiar los 3 `.docx` a `docs/especificacion/`~~ → convertidos a Markdown (13/12/2026, PR #65).
 - [x] **MVP decidido (23/11/2026):** el "comercial mínimo + caja de recepción" (planes, membresía, cuota mensual, cobro
   manual en recepción, saldo y caja del día) entra en la **Fase 1** (revisión §2.1). Ya está programado (ADR-0018).
   Mercado Pago queda en la Fase 2.
@@ -130,13 +130,18 @@ registran como ADR en `docs/adr/`.
 **Forma de trabajo:** un tema por rama (`feature/*`, `fix/*`, `docs/*`, `chore/*`) → probar → PR → CI en verde →
 merge a `main` con el OK del usuario. Nunca mezclar temas en una rama.
 
-Ramas abiertas al 13/12/2026, en este orden:
+**QA manual:** la guía, los casos y los bugs están en Notion ("Guía de QA manual"). Ronda 0 (humo) cerrada: BUG-010 a
+BUG-014 en `main` (PR #64). Cada bug se corrige empezando por un test que falla.
 
-1. `fix/ronda-0-humo` — BUG-010 a BUG-014 (sesión 204, foto de Quiénes somos, remitente de correos, WARN de Spring
-   Session, migración única por base). **Probar y mergear.**
-2. `docs/especificacion-md` — especificación en Markdown, CLAUDE.md con orden de lectura y rol de tutor, este archivo.
-3. `chore/vscode-typescript-del-proyecto` — `frontend/.vscode/settings.json` (VS Code usa el TypeScript del proyecto).
-4. PRs de Dependabot.
+Bugs abiertos, en este orden (una rama por grupo):
+
+1. Cobros: BUG-006 (el saldo no incluye ni explica el recargo).
+2. Fechas: BUG-001 (versión de la rutina en UTC) y BUG-002 (fecha de publicación sin formato).
+3. Kiosco: BUG-003, BUG-004 y BUG-005 (textos ilegibles, contraste, no toma el tema del gimnasio).
+4. Visuales: BUG-007 (etiquetas de Entrenar) y BUG-008 (enlaces pegados en tablets autorizadas).
+5. Panel: BUG-009 (confirmar primero en Chrome si "Entrar" abre DARE).
+
+También: seguir con la ronda 1 de QA (ingreso, contraseña y sesión) y revisar los PRs de Dependabot.
 
 Después: 7C (monitoreo con Uptime Kuma y guía del primer despliegue) o lo que siga de la Fase 2 (Mercado Pago, agenda).
 
