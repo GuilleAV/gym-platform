@@ -19,7 +19,7 @@ export interface Gimnasio {
   zonaHoraria: string;
 }
 
-/** Usuario conectado (GET /api/sesion/yo). */
+/** Usuario conectado (GET /api/sesion/actual). */
 export interface Usuario {
   email: string;
   nombre: string;
@@ -284,9 +284,16 @@ export class SesionService {
     await firstValueFrom(this.http.get<void>('/api/sesion/csrf'));
   }
 
+  /**
+   * Pregunta quién está conectado. Sin sesión, /api/sesion/actual responde 204 sin cuerpo (llega como null):
+   * para un visitante "no hay nadie" es normal, no un error, así que no ensucia la consola (BUG-012).
+   * El 401 se sigue tolerando: lo puede responder un filtro de seguridad si la sesión venció en el medio.
+   */
   private async cargarUsuario(): Promise<void> {
     try {
-      this.usuario.set(await firstValueFrom(this.http.get<Usuario>('/api/sesion/yo')));
+      this.usuario.set(
+        (await firstValueFrom(this.http.get<Usuario | null>('/api/sesion/actual'))) ?? null,
+      );
     } catch (error) {
       if (esEstado(error, 401)) {
         this.usuario.set(null);

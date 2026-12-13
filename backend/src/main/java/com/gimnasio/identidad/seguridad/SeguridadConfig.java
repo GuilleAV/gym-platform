@@ -59,7 +59,8 @@ class SeguridadConfig {
             SecurityContextRepository contextos, Clock reloj, PropiedadesSeguridad propiedades) throws Exception {
         http
                 .authorizeHttpRequests(permisos -> permisos
-                        .requestMatchers(HttpMethod.GET, "/api/gimnasio", "/api/gimnasio/bienvenida", "/api/sesion/csrf").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/gimnasio", "/api/gimnasio/bienvenida", "/api/sesion/csrf",
+                                "/api/sesion/actual").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/sesion/ingresar").permitAll()
                         // "Olvidé mi contraseña" (ADR-0008 §3).
                         .requestMatchers(HttpMethod.POST, "/api/sesion/clave/olvide", "/api/sesion/clave/restablecer")

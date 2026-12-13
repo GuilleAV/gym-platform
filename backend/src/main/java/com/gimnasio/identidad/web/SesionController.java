@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -120,9 +121,37 @@ class SesionController {
      *
      * <p>Los roles le sirven a Angular para mostrar u ocultar menús. <b>No son seguridad:</b> quien los
      * cambie en el navegador ve un botón de más, pero el backend le responde 403 igual (SEG-02).</p>
+     *
+     * <p>Sin sesión responde 401: es la forma estricta de preguntar, la que usan los tests para comprobar que
+     * una sesión ya no sirve. Angular, al arrancar, usa {@link #actual} en su lugar.</p>
      */
     @GetMapping("/api/sesion/yo")
     Map<String, Object> yo(Authentication autenticado) {
+        return datosDe(autenticado);
+    }
+
+    /**
+     * {@code GET /api/sesion/actual}: lo mismo que {@code /yo}, pero <b>público</b>. Con sesión responde 200 con
+     * el usuario; sin sesión, 204 sin cuerpo (BUG-012).
+     *
+     * <p><b>Por qué existe:</b> al abrir la página, Angular pregunta "¿hay alguien conectado?". Para un visitante
+     * la respuesta "no hay nadie" es normal, no un error. Con {@code /yo} el navegador recibía un 401 y lo pintaba
+     * en rojo en la consola de cada visitante: ruido que tapa los errores de verdad.</p>
+     *
+     * <p><b>Por qué es seguro:</b> no devuelve nada que la sesión no pueda ver con {@code /yo}. Una cookie de otro
+     * gimnasio no existe en la base de este (cada sesión vive en la base de su gimnasio), así que acá cuenta como
+     * "sin sesión": 204, sin datos ajenos.</p>
+     */
+    @GetMapping("/api/sesion/actual")
+    ResponseEntity<Map<String, Object>> actual(Authentication autenticado) {
+        if (autenticado == null || !autenticado.isAuthenticated()
+                || autenticado instanceof AnonymousAuthenticationToken) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(datosDe(autenticado));
+    }
+
+    private Map<String, Object> datosDe(Authentication autenticado) {
         List<String> roles = autenticado.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                 .filter(a -> a.startsWith("ROLE_")).map(a -> a.substring("ROLE_".length())).sorted().toList();
         // El superadmin que entró con "Entrar a Gym X" no tiene cuenta en el gimnasio (ADR-0003 §2).
