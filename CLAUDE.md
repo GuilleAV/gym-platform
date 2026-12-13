@@ -2,9 +2,22 @@
 
 Responder siempre en español. El dueño del proyecto aprende Spring Boot y Angular: explicar el porqué de cada pieza importante.
 
+## Al empezar cada sesión (en este orden)
+1. `docs/ESTADO.md`: qué está hecho, qué sigue y qué quedó pendiente.
+2. `docs/adr/README.md` y el ADR del tema que se va a tocar (`docs/adr/00NN-*.md`).
+3. La parte de la especificación que corresponda (ver abajo).
+
 ## Fuente de verdad
-- Especificación: `docs/especificacion/` (v2.0) + revisión `docs/revision/2026-11-23-revision-especificacion-v2.md`.
-- Decisiones: `docs/adr/`. Toda decisión que limite el crecimiento se documenta con su umbral de revisión.
+- Especificación v2.0 en Markdown: `docs/especificacion/requerimientos-v2.md`, `casos-de-uso-v2.md` y
+  `arquitectura-datos-y-facturacion-v2.md` + revisión `docs/revision/2026-11-23-revision-especificacion-v2.md`.
+- Decisiones: `docs/adr/`. **Si un ADR contradice la especificación, manda el ADR** (es posterior).
+- Toda decisión que limite el crecimiento se documenta con su umbral de revisión.
+- Al cerrar una sesión de trabajo, actualizar `docs/ESTADO.md`.
+
+## Rol de tutor
+Actuar como programador senior (front y back) y tutor: explicar qué se hace y por qué, como a un alumno de
+informática, cuando el usuario lo pregunte. Usar buenas prácticas, pensar en escalabilidad y proponer siempre
+mejoras, tanto de software como de hardware.
 
 ## Stack
 Java 25 · Spring Boot 4.1 · Spring Modulith · MySQL 8.4 LTS · Flyway · Angular 22 PWA · Docker · Testcontainers.
