@@ -2,7 +2,7 @@
 
 > **Leer esto primero al empezar cada conversación nueva.** Se actualiza al cerrar cada sesión de trabajo.
 
-**Última actualización:** 04/12/2026 · **Fase actual:** Fase 0 — ADR-0008: ingreso con contraseña y sin MFA, 0.7 suite de aislamiento en `main` (PR #24); paso 2 (panel del superadmin): 2A en `main` (PR #25); 2B en `main` (PR #26); 2C en `main` (PR #27); 2D, "Entrar a Gym X", en PR #28
+**Última actualización:** 13/12/2026 · **Fase actual:** Fase 2 (operación comercial). En `main`: Fase 0 completa, Fase 1 (sin 7C monitoreo) y cobros (ADR-0018, PR #63). Ramas abiertas: ver "Próximo paso".
 
 ---
 
@@ -108,50 +108,39 @@
 
 > Las notas personales y de la PC están en `docs/privado/notas-personales.md` (fuera de Git).
 
-- [ ] **Confirmar el stack:** Java 25 LTS, Spring Boot 4.1, MySQL 8.4 LTS, Angular 22. Si se aprueba, ADR-0001 pasa a **Aceptado**.
-- [ ] **Decidir el MVP:** ¿pasar el "comercial mínimo + caja de recepción" a la Fase 1? (ver revisión §2.1).
-- [ ] **Copiar los 3 `.docx` originales** a `docs/especificacion/`.
-- [ ] **MCP Engram:** instalado pero todavía no aparece en Claude (detalle en las notas privadas).
-- [ ] **Crear el repo privado `gym-platform` en GitHub** (vacío, sin README) y hacer:
-  ```powershell
-  cd C:\Gimnasio
-  git remote add origin https://github.com/GuilleAV/gym-platform.git
-  git push -u origin main
-  ```
+- [x] ~~Confirmar el stack~~ → ADR-0001 **Aceptado** (23/11/2026).
+- [x] ~~Crear el repo `gym-platform` en GitHub~~ → `GuilleAV/gym-platform`, flujo con PR y CI.
+- [x] ~~Copiar los 3 `.docx` a `docs/especificacion/`~~ → convertidos a Markdown (13/12/2026, rama `docs/especificacion-md`).
+- [ ] **Decidir el MVP:** ¿el "comercial mínimo + caja de recepción" cuenta como Fase 1? (revisión §2.1). En la práctica ya
+  se programó (ADR-0018); falta registrar la decisión.
+- [ ] **MCP Engram:** confirmar si ya aparece en Claude (detalle en las notas privadas).
+- [ ] **Dependabot:** revisar los PRs abiertos de Maven, npm y GitHub Actions.
 
-## Decisiones abiertas (bloquean la Fase 0, ver revisión §3)
+## Decisiones abiertas
 
-> **ADR-0002 ACEPTADO (23/11/2026)** → `docs/adr/0002-sesiones-secretos-y-conexiones-por-tenant.md`.
-> Cubre las decisiones 1 a 4. Cambio respecto de la revisión: los secretos generados por el alta
-> automática van **cifrados en `gym_platform`** (AES-256-GCM, clave maestra fuera de la base), porque
-> con solo variables de entorno el alta automática no puede funcionar sin reiniciar la app.
-> **ADR-0003 redactado (Propuesto)** → `docs/adr/0003-superadministrador-y-sesion-de-soporte.md` (decisión 5,
-> sesión de soporte con aprobación del gimnasio, modo emergencia, recuperación del único admin).
-> Falta: que el usuario apruebe ADR-0003. Con eso arranca el paso 0.3.
-
-| # | Decisión | Propuesta | ADR |
-|---|---|---|---|
-| 1 | Dónde viven las sesiones | Spring Session JDBC en la base de cada tenant | 0002 |
-| 2 | Gestor de secretos | Variables de entorno / Docker secrets ahora; Vault en SaaS productivo | 0002 |
-| 3 | Usuario de BD de aprovisionamiento | Credencial separada, solo para el job de alta | 0002 |
-| 4 | Pools por tenant | HikariCP de 3 a 5 conexiones, mínimo 0 y desalojo de inactivos; revisar a ~50 tenants | 0002 |
-| 5 | Rol del superadmin | Plantillas desde la plataforma + "sesión de soporte" auditada dentro del tenant | 0003 |
+Las 5 decisiones que bloqueaban la Fase 0 están resueltas: ADR-0002 (sesiones, secretos, aprovisionamiento, pools) y
+ADR-0003 (superadmin con acceso total; MFA e ingreso reemplazados después por ADR-0008). Las nuevas decisiones se
+registran como ADR en `docs/adr/`.
 
 ## Próximo paso (empezar acá en la próxima sesión)
 
 **Al arrancar:** leer este archivo y el `CLAUDE.md`, y decirle al usuario "arrancá docker" si hace falta la base.
 
-1. **Verificar los tests de integración** (no se confirmó al cerrar el 0.1): con Docker abierto, en IntelliJ →
-   Maven → Lifecycle → `verify`. Tienen que pasar `MysqlVersionIT` y `CorreoNotificadorAlertasIT`.
-   Si fallan, es lo primero que se corrige.
-2. **Cerrar el paso 0.2** (rama `feature/paso-0-2`):
-   - Generar el wrapper en IntelliJ: Maven → *Execute Maven Goal* → `mvn -N wrapper:wrapper -Dmaven=3.9.14 -Dtype=only-script`
-     (con `backend` como proyecto). Claude lo commitea y marca `mvnw` como ejecutable (`git update-index --chmod=+x`).
-   - `verify` en IntelliJ: tienen que pasar `ModularidadTest`, `MysqlVersionIT` y `CorreoNotificadorAlertasIT`.
-   - Subir a GitHub, abrir PR a `main`, ver la CI en verde. Activar *Dependabot alerts* y *branch protection* en `main`.
-3. **Antes del 0.3:** redactar ADR-0002 (sesiones, secretos, usuario de aprovisionamiento, pools) y ADR-0003 (superadmin). Son las decisiones abiertas de la tabla de arriba.
+**Forma de trabajo:** un tema por rama (`feature/*`, `fix/*`, `docs/*`, `chore/*`) → probar → PR → CI en verde →
+merge a `main` con el OK del usuario. Nunca mezclar temas en una rama.
 
-Plan completo de la Fase 0:
+Ramas abiertas al 13/12/2026, en este orden:
+
+1. `fix/ronda-0-humo` — BUG-010 a BUG-014 (sesión 204, foto de Quiénes somos, remitente de correos, WARN de Spring
+   Session, migración única por base). **Probar y mergear.**
+2. `docs/especificacion-md` — especificación en Markdown, CLAUDE.md con orden de lectura y rol de tutor, este archivo.
+3. `chore/vscode-typescript-del-proyecto` — `frontend/.vscode/settings.json` (VS Code usa el TypeScript del proyecto).
+4. PRs de Dependabot.
+
+Después: 7C (monitoreo con Uptime Kuma y guía del primer despliegue) o lo que siga de la Fase 2 (Mercado Pago, agenda).
+
+## Plan y avance por pasos
+
 
 | Paso | Contenido | Estado |
 |---|---|---|
