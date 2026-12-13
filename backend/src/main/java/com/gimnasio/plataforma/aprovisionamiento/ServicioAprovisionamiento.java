@@ -9,6 +9,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -74,6 +75,21 @@ public class ServicioAprovisionamiento {
     }
 
     public ResultadoAlta darDeAlta(AltaGimnasio alta) {
+        return darDeAlta(alta, Map.of());
+    }
+
+    /**
+     * Como {@link #darDeAlta(AltaGimnasio)}, pero sin volver a migrar las bases que ya se pusieron al día en este
+     * mismo arranque (BUG-011).
+     *
+     * <p>Al iniciar en desarrollo, {@link MigracionAlIniciar} migra todas las bases y enseguida
+     * {@link AltaDesdeConfiguracion} da de alta los gimnasios del perfil demo, que ya existen: cada base se validaba
+     * dos veces (unos segundos de arranque de más por gimnasio). Solo se saltea la migración de las bases que
+     * <b>salieron bien</b> recién; las que fallaron, o los gimnasios nuevos, se migran como siempre.</p>
+     *
+     * @param basesAlDia id del gimnasio → versión del esquema, de las bases migradas con éxito en este arranque
+     */
+    ResultadoAlta darDeAlta(AltaGimnasio alta, Map<Long, String> basesAlDia) {
         validar(alta);
         List<String> dominios = normalizarDominios(alta.dominios());
         verificarQueLosDominiosNoSeanDeOtro(alta.slug(), dominios);
@@ -88,8 +104,11 @@ public class ServicioAprovisionamiento {
 
         String clave = asegurarConexion(gimnasioId, nombreBd, usuarioBd);
         try {
-            crearBaseYUsuario(nombreBd, usuarioBd, clave);
-            String version = MigracionesGimnasio.migrar(bd.urlPara(nombreBd), propiedades.usuario(), clavePropia());
+            String version = basesAlDia.get(gimnasioId);
+            if (version == null) {
+                crearBaseYUsuario(nombreBd, usuarioBd, clave);
+                version = MigracionesGimnasio.migrar(bd.urlPara(nombreBd), propiedades.usuario(), clavePropia());
+            }
             cargarDatosIniciales(nombreBd, alta.nombre());
 
             conexiones.marcar(gimnasioId, "LISTA", version);

@@ -1,10 +1,16 @@
 package com.gimnasio.plataforma.aprovisionamiento;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+
+import com.gimnasio.plataforma.aprovisionamiento.ServicioAprovisionamiento.ResultadoMigracion;
 
 /**
  * En desarrollo, al arrancar, pone al día las bases de TODOS los gimnasios (no solo las del perfil demo).
@@ -19,6 +25,7 @@ import org.springframework.stereotype.Component;
 class MigracionAlIniciar implements ApplicationRunner {
 
     private final ServicioAprovisionamiento aprovisionamiento;
+    private volatile List<ResultadoMigracion> resultados = List.of();
 
     MigracionAlIniciar(ServicioAprovisionamiento aprovisionamiento) {
         this.aprovisionamiento = aprovisionamiento;
@@ -26,6 +33,15 @@ class MigracionAlIniciar implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments argumentos) {
-        aprovisionamiento.migrarTodos();
+        resultados = aprovisionamiento.migrarTodos();
+    }
+
+    /**
+     * Las bases que quedaron al día en este arranque (id → versión). Las usa el alta del perfil demo para no
+     * migrarlas otra vez (BUG-011). Las que fallaron no están: esas se vuelven a intentar.
+     */
+    Map<Long, String> basesAlDia() {
+        return resultados.stream().filter(r -> r.ok() && r.versionEsquema() != null)
+                .collect(Collectors.toUnmodifiableMap(ResultadoMigracion::gimnasioId, ResultadoMigracion::versionEsquema));
     }
 }
