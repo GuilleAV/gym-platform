@@ -15,7 +15,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -39,17 +39,17 @@
         <!-- Imagen de Mailpit para los tests de integración. DEBE coincidir con infra/docker-compose.yml. -->
         <mailpit.image>axllent/mailpit:v1.34.0</mailpit.image>
         <!-- Lectura de imágenes (ADR-0004): JPEG de cualquier cámara (CMYK, dañados) y WebP. Java puro, sin nativos. -->
-        <twelvemonkeys.version>3.15.0</twelvemonkeys.version>
+        <twelvemonkeys.version>3.15.3</twelvemonkeys.version>
 
         <!--
             Spring Modulith NO está en el BOM de Spring Boot, por eso fijamos su versión acá.
             La línea 2.1.x es la que se compila contra Spring Boot 4.1 (ver ADR-0001).
             Al subir Spring Boot de versión menor (4.2, ...), revisar la tabla de compatibilidad.
         -->
-        <spring-modulith.version>2.1.1</spring-modulith.version>
+        <spring-modulith.version>2.2.0</spring-modulith.version>
         <!-- BouncyCastle: Argon2 de Spring Security lo necesita. NO está en el BOM de Boot.
              1.85+ corrige CVEs de 2026; Dependabot avisa las nuevas. -->
-        <bouncycastle.version>1.85.2</bouncycastle.version>
+        <bouncycastle.version>1.87</bouncycastle.version>
     </properties>
 
     <!--
